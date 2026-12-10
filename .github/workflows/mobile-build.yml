@@ -39,7 +39,7 @@ jobs:
           path: android/app/build/outputs/apk/debug/app-debug.apk
 
   ios-device:
-    runs-on: macos-15-intel
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
