@@ -1,43 +1,47 @@
 workflows:
-  champsword-ios:
-    name: CHAMPSWORD iPhone build (downloadable ZIP)
-    max_build_duration: 60
+  ios-unsigned:
+    name: Build Champsword Unsigned IPA
     instance_type: mac_mini_m2
+    max_build_duration: 30
     environment:
-      vars:
-        APP_NAME: CHAMPSWORD
+      node: latest
+      xcode: latest
+      cocoapods: default
     scripts:
-      - name: Install JavaScript dependencies
-        script: npm install
-      - name: Prepare CHAMPSWORD web files
-        script: npm run prepare:web
-      - name: Create iOS project
-        script: npx cap add ios
-      - name: Sync Capacitor iOS project
-        script: npx cap sync ios
-      - name: Install iOS pods
+      - name: Prepare web assets and Capacitor config
         script: |
-          cd ios/App
-          pod install
-      - name: Lock iPhone and iPad to landscape
+          mkdir -p www
+          cp index.html www/
+          cp *.svg www/ 2>/dev/null || true
+          cp *.css www/ 2>/dev/null || true
+          cp *.js www/ 2>/dev/null || true
+          cat << 'EOF' > capacitor.config.json
+          {
+            "appId": "com.champsword.letteruno",
+            "appName": "Champsword",
+            "webDir": "www"
+          }
+          EOF
+      - name: Install dependencies and add iOS platform
         script: |
-          /usr/libexec/PlistBuddy -c 'Delete :UISupportedInterfaceOrientations' ios/App/App/Info.plist || true
-          /usr/libexec/PlistBuddy -c 'Add :UISupportedInterfaceOrientations array' ios/App/App/Info.plist
-          /usr/libexec/PlistBuddy -c 'Add :UISupportedInterfaceOrientations:0 string UIInterfaceOrientationLandscapeLeft' ios/App/App/Info.plist
-          /usr/libexec/PlistBuddy -c 'Add :UISupportedInterfaceOrientations:1 string UIInterfaceOrientationLandscapeRight' ios/App/App/Info.plist
-          /usr/libexec/PlistBuddy -c 'Delete :UISupportedInterfaceOrientations~ipad' ios/App/App/Info.plist || true
-          /usr/libexec/PlistBuddy -c 'Add :UISupportedInterfaceOrientations~ipad array' ios/App/App/Info.plist
-          /usr/libexec/PlistBuddy -c 'Add :UISupportedInterfaceOrientations~ipad:0 string UIInterfaceOrientationLandscapeLeft' ios/App/App/Info.plist
-          /usr/libexec/PlistBuddy -c 'Add :UISupportedInterfaceOrientations~ipad:1 string UIInterfaceOrientationLandscapeRight' ios/App/App/Info.plist
+          npm install @capacitor/core @capacitor/cli @capacitor/ios
+          rm -rf ios
+          npx cap add ios
+          npx cap sync ios
       - name: Build unsigned iOS app
         script: |
-          xcodebuild -workspace ios/App/App.xcworkspace -scheme App -sdk iphoneos -configuration Debug -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+          xcodebuild -workspace ios/App/App.xcworkspace \
+            -scheme App \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO
+      - name: Package valid IPA
+        script: |
           mkdir -p Payload
-          cp -R build/Build/Products/Debug-iphoneos/App.app Payload/
-          /usr/bin/zip -r champsword-ios-unsigned.ipa Payload
-          /usr/bin/zip -j champsword-download.zip champsword-ios-unsigned.ipa
+          cp -r build/Build/Products/Release-iphoneos/App.app Payload/
+          zip -r champsword-ios-unsigned.ipa Payload
     artifacts:
-      - champsword-download.zip
       - champsword-ios-unsigned.ipa
-      - build/Build/Products/Debug-iphoneos/*.app
-      - /tmp/xcodebuild_logs/*.log
