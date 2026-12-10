@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1648 928" role="img" aria-label="CHAMPSWORD loading screen">
+<defs>
+ <radialGradient id="bg"><stop stop-color="#ff5b0b"/><stop offset=".34" stop-color="#e51b08"/><stop offset=".72" stop-color="#b80012"/><stop offset="1" stop-color="#79000d"/></radialGradient>
+ <radialGradient id="sun"><stop stop-color="#fff9a6" stop-opacity=".98"/><stop offset=".25" stop-color="#ffb51f" stop-opacity=".85"/><stop offset="1" stop-color="#ff6a00" stop-opacity="0"/></radialGradient>
+ <radialGradient id="ocean" cx=".34" cy=".22" r=".8"><stop stop-color="#38e9ff"/><stop offset=".38" stop-color="#087bdc"/><stop offset=".78" stop-color="#073c9d"/><stop offset="1" stop-color="#061c58"/></radialGradient>
+ <linearGradient id="land" x2=".8" y2="1"><stop stop-color="#d2ff37"/><stop offset=".35" stop-color="#48d52c"/><stop offset=".72" stop-color="#098b42"/><stop offset="1" stop-color="#064d3b"/></linearGradient>
+ <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff8ad"/><stop offset=".32" stop-color="#ffdf45"/><stop offset=".7" stop-color="#f4a900"/><stop offset="1" stop-color="#a94a00"/></linearGradient>
+ <linearGradient id="redcard" x2="1" y2="1"><stop stop-color="#ff5d52"/><stop offset=".5" stop-color="#df081e"/><stop offset="1" stop-color="#810016"/></linearGradient>
+ <linearGradient id="bluecard" x2="1" y2="1"><stop stop-color="#59d7ff"/><stop offset=".5" stop-color="#0878e5"/><stop offset="1" stop-color="#062c88"/></linearGradient>
+ <linearGradient id="greencard" x2="1" y2="1"><stop stop-color="#9eff56"/><stop offset=".5" stop-color="#14b84c"/><stop offset="1" stop-color="#075b2c"/></linearGradient>
+ <linearGradient id="yellowcard" x2="1" y2="1"><stop stop-color="#fff6a0"/><stop offset=".5" stop-color="#ffba27"/><stop offset="1" stop-color="#b65b08"/></linearGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="24"/></filter>
+ <filter id="shadow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur in="SourceAlpha" stdDeviation="9"/><feOffset dy="12"/><feComponentTransfer><feFuncA type="linear" slope=".65"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <clipPath id="globeClip"><circle cx="824" cy="390" r="263"/></clipPath>
+ <clipPath id="logoClip"><ellipse cx="824" cy="388" rx="380" ry="127"/></clipPath>
+</defs>
+<rect width="1648" height="928" fill="url(#bg)"/>
+<path d="M0 0H1648V928H0Z" fill="none" stroke="#ff6b24" stroke-opacity=".22" stroke-width="3"/>
+<circle cx="824" cy="390" r="380" fill="url(#sun)" filter="url(#glow)"/>
+<g opacity=".45" stroke="#ffb52b" stroke-width="3">
+ <path d="M824 12V122M824 658V790M446 390H300M1202 390h146M557 122l72 104M1091 554l72 104M1091 122l-72 104M557 554l-72 104"/>
+</g>
+<g fill="none" stroke="#ffb329" stroke-width="5" opacity=".65">
+ <path d="M360 450Q824 170 1288 450" />
+ <path d="M330 485Q824 200 1318 485" opacity=".55"/>
+ <path d="M360 515Q824 690 1288 515" opacity=".4"/>
+</g>
+<circle cx="824" cy="390" r="263" fill="url(#ocean)" stroke="#ffdb63" stroke-width="8" filter="url(#shadow)"/>
+<g clip-path="url(#globeClip)">
+ <path d="M555 245l48-38 28 13 22-20 40 15 18 37-24 21-2 30-40 20-8 37-36 18-38-19-15-48-27-22z" fill="url(#land)"/>
+ <path d="M690 185l45-34 36 18 18-24 55 18 12 42-32 25-5 42-39 16-14 44-47-9-25-36-45-7-15-47z" fill="url(#land)"/>
+ <path d="M905 175l53-22 32 29 47-5 28 39-19 35-45 4-22 40-52 2-20-32-44-5-18-39z" fill="url(#land)"/>
+ <path d="M1030 315l48-14 40 26 7 47-35 18-9 55-38 21-32-31 10-47-24-33z" fill="url(#land)"/>
+ <path d="M675 432l44-27 39 24 9 52-24 50-18 54-35 28-29-48-15-64z" fill="url(#land)"/>
+ <path d="M870 485l40-25 37 17 18 48-30 39-17 52-44-8-22-48z" fill="url(#land)"/>
+ <path d="M520 355Q824 285 1128 355M520 430Q824 500 1128 430M580 185Q690 390 580 595M1068 185Q958 390 1068 595" fill="none" stroke="#a8eaff" stroke-opacity=".2" stroke-width="3"/>
+ <g fill="#f5f5eb" opacity=".95">
+  <path d="M740 143l22-51 21 50 18-26 22 40z"/><path d="M920 153l25-67 26 65 18-32 25 53z"/><path d="M620 215l22-48 18 46z"/>
+ </g>
+ <g fill="#203e5a" stroke="#f8cf7c" stroke-width="2">
+  <path d="M718 139v-39l17-15 17 15v39z"/><path d="M758 133V83l22-17 20 17v50z"/><path d="M965 145V91l20-17 20 17v54z"/>
+ </g>
+</g>
+<g fill="none" stroke="#ffca32" stroke-width="9" opacity=".95">
+ <ellipse cx="824" cy="390" rx="430" ry="112" transform="rotate(-10 824 390)"/>
+ <ellipse cx="824" cy="390" rx="455" ry="128" transform="rotate(-10 824 390)" stroke-width="3" opacity=".65"/>
+</g>
+<!-- Cards -->
+<g filter="url(#shadow)" transform="translate(390 125) rotate(-39)">
+ <rect x="-75" y="-103" width="150" height="206" rx="18" fill="#fff4d9" stroke="#d6c9ae" stroke-width="5"/>
+ <rect x="-66" y="-94" width="132" height="188" rx="13" fill="url(#redcard)" stroke="#fff" stroke-width="3"/>
+ <ellipse rx="46" ry="71" fill="none" stroke="#fff" stroke-width="5" transform="rotate(25)"/>
+ <text text-anchor="middle" y="27" font-family="Arial Black,Arial" font-size="100" font-weight="900" fill="#fff" stroke="#181818" stroke-width="5" paint-order="stroke">A</text>
+ <text x="-49" y="-65" font-family="Arial" font-size="24" font-weight="900" fill="#fff">A</text><text x="34" y="79" font-family="Arial" font-size="24" font-weight="900" fill="#fff">A</text>
+</g>
+<g filter="url(#shadow)" transform="translate(1320 123) rotate(12)">
+ <rect x="-75" y="-103" width="150" height="206" rx="18" fill="#fff4d9" stroke="#d6c9ae" stroke-width="5"/>
+ <rect x="-66" y="-94" width="132" height="188" rx="13" fill="url(#yellowcard)" stroke="#fff" stroke-width="3"/>
+ <ellipse rx="46" ry="71" fill="none" stroke="#fff" stroke-width="5" transform="rotate(25)"/>
+ <text text-anchor="middle" y="27" font-family="Arial Black,Arial" font-size="100" font-weight="900" fill="#fff" stroke="#7a3b00" stroke-width="5" paint-order="stroke">B</text>
+ <text x="-49" y="-65" font-family="Arial" font-size="24" font-weight="900" fill="#fff">B</text><text x="34" y="79" font-family="Arial" font-size="24" font-weight="900" fill="#fff">B</text>
+</g>
+<g filter="url(#shadow)" transform="translate(202 528) rotate(-28)">
+ <rect x="-75" y="-103" width="150" height="206" rx="18" fill="#fff4d9" stroke="#d6c9ae" stroke-width="5"/>
+ <rect x="-66" y="-94" width="132" height="188" rx="13" fill="url(#bluecard)" stroke="#fff" stroke-width="3"/>
+ <ellipse rx="46" ry="71" fill="none" stroke="#fff" stroke-width="5" transform="rotate(25)"/>
+ <text text-anchor="middle" y="27" font-family="Arial Black,Arial" font-size="100" font-weight="900" fill="#fff" stroke="#08254d" stroke-width="5" paint-order="stroke">C</text>
+ <text x="-49" y="-65" font-family="Arial" font-size="24" font-weight="900" fill="#fff">C</text><text x="34" y="79" font-family="Arial" font-size="24" font-weight="900" fill="#fff">C</text>
+</g>
+<g filter="url(#shadow)" transform="translate(1404 522) rotate(24)">
+ <rect x="-75" y="-103" width="150" height="206" rx="18" fill="#fff4d9" stroke="#d6c9ae" stroke-width="5"/>
+ <rect x="-66" y="-94" width="132" height="188" rx="13" fill="url(#greencard)" stroke="#fff" stroke-width="3"/>
+ <ellipse rx="46" ry="71" fill="none" stroke="#fff" stroke-width="5" transform="rotate(25)"/>
+ <text text-anchor="middle" y="27" font-family="Arial Black,Arial" font-size="100" font-weight="900" fill="#fff" stroke="#073b20" stroke-width="5" paint-order="stroke">D</text>
+ <text x="-49" y="-65" font-family="Arial" font-size="24" font-weight="900" fill="#fff">D</text><text x="34" y="79" font-family="Arial" font-size="24" font-weight="900" fill="#fff">D</text>
+</g>
+<!-- Brand banner -->
+<g filter="url(#shadow)" transform="translate(824 389) rotate(-10)">
+ <path d="M-370-88Q-350-132-298-132H332Q383-132 380-82L367 76Q360 119 309 119H-326Q-382 119-379 65Z" fill="#101018" stroke="#fff4d3" stroke-width="9"/>
+ <path d="M-360-76Q-345-116-292-116H327Q367-116 365-75L352 62Q347 100 302 101H-322Q-365 101-365 59Z" fill="url(#redcard)" stroke="#ffd95b" stroke-width="5"/>
+ <text x="0" y="37" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-size="112" font-weight="1000" letter-spacing="-5" fill="url(#gold)" stroke="#121016" stroke-width="17" paint-order="stroke" style="filter:drop-shadow(4px 7px 0 #151515)">CHAMPSWORD</text>
+ <text x="376" y="-100" font-family="Arial" font-size="26" font-weight="900" fill="#090909">TM</text>
+</g>
+<!-- Loading dots -->
+<g fill="#fff" filter="url(#shadow)"><circle cx="768" cy="515" r="15"/><circle cx="807" cy="500" r="15"/><circle cx="847" cy="484" r="15"/><circle cx="884" cy="469" r="11"/></g>
+<!-- Progress bar -->
+<g filter="url(#shadow)">
+ <rect x="450" y="710" width="748" height="82" rx="39" fill="#a40013" stroke="#40100d" stroke-width="5"/>
+ <rect x="460" y="718" width="728" height="65" rx="31" fill="url(#gold)" stroke="#fff3a1" stroke-width="5"/>
+ <rect x="474" y="727" width="700" height="15" rx="8" fill="#fff9c5" opacity=".78"/>
+</g>
+<g font-family="Arial,sans-serif" font-size="23" font-weight="800" fill="#fff2e7" stroke="#54110f" stroke-width="3" paint-order="stroke" text-anchor="end"><text x="1600" y="852">EngineVersion: 1.18.7042.0</text><text x="1600" y="888">GameVersion: 1.18.7042.0</text></g>
+</svg>
