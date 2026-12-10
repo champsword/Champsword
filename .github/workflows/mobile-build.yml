@@ -38,7 +38,7 @@ jobs:
           name: champsword-android-debug
           path: android/app/build/outputs/apk/debug/app-debug.apk
 
-  ios-simulator:
+  ios-device:
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
@@ -59,10 +59,13 @@ jobs:
           /usr/libexec/PlistBuddy -c 'Add :UISupportedInterfaceOrientations~ipad array' ios/App/App/Info.plist
           /usr/libexec/PlistBuddy -c 'Add :UISupportedInterfaceOrientations~ipad:0 string UIInterfaceOrientationLandscapeLeft' ios/App/App/Info.plist
           /usr/libexec/PlistBuddy -c 'Add :UISupportedInterfaceOrientations~ipad:1 string UIInterfaceOrientationLandscapeRight' ios/App/App/Info.plist
-      - name: Build iOS simulator app
+      - name: Build unsigned iPhone app
         run: |
-          xcodebuild -project ios/App/App.xcodeproj -scheme App -sdk iphonesimulator -configuration Debug -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -sdk iphoneos -configuration Debug -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+          mkdir -p Payload
+          cp -R build/Build/Products/Debug-iphoneos/App.app Payload/
+          /usr/bin/zip -r champsword-ios-unsigned.ipa Payload
       - uses: actions/upload-artifact@v4
         with:
-          name: champsword-ios-simulator-build
-          path: ~/Library/Developer/Xcode/DerivedData/**/Build/Products/Debug-iphonesimulator/App.app
+          name: champsword-ios-unsigned-ipa
+          path: champsword-ios-unsigned.ipa
