@@ -1,0 +1,65 @@
+name: CHAMPSWORD mobile builds
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'loading-screen.svg'
+      - 'package.json'
+      - 'capacitor.config.json'
+      - 'scripts/**'
+      - '.github/workflows/mobile-build.yml'
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm install
+      - run: npm run prepare:web
+      - run: npx cap add android
+      - run: npx cap sync android
+      - name: Lock Android app to landscape
+        run: |
+          sed -i 's/<activity android:name=".MainActivity"/<activity android:screenOrientation="landscape" android:name=".MainActivity"/' android/app/src/main/AndroidManifest.xml
+      - run: cd android && ./gradlew assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: champsword-android-debug
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+
+  ios-simulator:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm install
+      - run: npm run prepare:web
+      - run: npx cap add ios
+      - run: npx cap sync ios
+      - name: Lock iOS app to landscape
+        run: |
+          /usr/libexec/PlistBuddy -c 'Delete :UISupportedInterfaceOrientations' ios/App/App/Info.plist || true
+          /usr/libexec/PlistBuddy -c 'Add :UISupportedInterfaceOrientations array' ios/App/App/Info.plist
+          /usr/libexec/PlistBuddy -c 'Add :UISupportedInterfaceOrientations:0 string UIInterfaceOrientationLandscapeLeft' ios/App/App/Info.plist
+          /usr/libexec/PlistBuddy -c 'Add :UISupportedInterfaceOrientations:1 string UIInterfaceOrientationLandscapeRight' ios/App/App/Info.plist
+          /usr/libexec/PlistBuddy -c 'Delete :UISupportedInterfaceOrientations~ipad' ios/App/App/Info.plist || true
+          /usr/libexec/PlistBuddy -c 'Add :UISupportedInterfaceOrientations~ipad array' ios/App/App/Info.plist
+          /usr/libexec/PlistBuddy -c 'Add :UISupportedInterfaceOrientations~ipad:0 string UIInterfaceOrientationLandscapeLeft' ios/App/App/Info.plist
+          /usr/libexec/PlistBuddy -c 'Add :UISupportedInterfaceOrientations~ipad:1 string UIInterfaceOrientationLandscapeRight' ios/App/App/Info.plist
+      - name: Build iOS simulator app
+        run: |
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -sdk iphonesimulator -configuration Debug -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: champsword-ios-simulator-build
+          path: ~/Library/Developer/Xcode/DerivedData/**/Build/Products/Debug-iphonesimulator/App.app
