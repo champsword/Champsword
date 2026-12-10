@@ -39,40 +39,6 @@ jobs:
           path: android/app/build/outputs/apk/debug/app-debug.apk
 
   ios-device:
-    runs-on: macos-15
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - run: npm install
-      - run: npm run prepare:web
-      - run: npx cap add ios
-      - run: npx cap sync ios
-      - name: Lock iOS app to landscape
-        run: |
-          /usr/libexec/PlistBuddy -c 'Delete :UISupportedInterfaceOrientations' ios/App/App/Info.plist || true
-          /usr/libexec/PlistBuddy -c 'Add :UISupportedInterfaceOrientations array' ios/App/App/Info.plist
-          /usr/libexec/PlistBuddy -c 'Add :UISupportedInterfaceOrientations:0 string UIInterfaceOrientationLandscapeLeft' ios/App/App/Info.plist
-          /usr/libexec/PlistBuddy -c 'Add :UISupportedInterfaceOrientations:1 string UIInterfaceOrientationLandscapeRight' ios/App/App/Info.plist
-          /usr/libexec/PlistBuddy -c 'Delete :UISupportedInterfaceOrientations~ipad' ios/App/App/Info.plist || true
-          /usr/libexec/PlistBuddy -c 'Add :UISupportedInterfaceOrientations~ipad array' ios/App/App/Info.plist
-          /usr/libexec/PlistBuddy -c 'Add :UISupportedInterfaceOrientations~ipad:0 string UIInterfaceOrientationLandscapeLeft' ios/App/App/Info.plist
-          /usr/libexec/PlistBuddy -c 'Add :UISupportedInterfaceOrientations~ipad:1 string UIInterfaceOrientationLandscapeRight' ios/App/App/Info.plist
-      - name: Build unsigned iPhone app
-        run: |
-          xcodebuild -project ios/App/App.xcodeproj -scheme App -sdk iphoneos -configuration Debug -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
-          mkdir -p Payload
-          cp -R build/Build/Products/Debug-iphoneos/App.app Payload/
-          /usr/bin/zip -r champsword-ios-unsigned.ipa Payload
-      - uses: actions/upload-artifact@v4
-        with:
-          name: champsword-ios-unsigned-ipa
-          path: champsword-ios-unsigned.ipa
-
-  ios-device-intel-fallback:
-    needs: ios-device
-    if: ${{ always() && needs.ios-device.result == 'cancelled' }}
     runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v4
@@ -103,3 +69,4 @@ jobs:
         with:
           name: champsword-ios-unsigned-ipa
           path: champsword-ios-unsigned.ipa
+
