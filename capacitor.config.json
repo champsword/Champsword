@@ -1,0 +1,13 @@
+{
+  "appId": "com.champsword.game",
+  "appName": "CHAMPSWORD",
+  "webDir": "www",
+  "backgroundColor": "#0755a8",
+  "ios": {
+    "contentInset": "automatic",
+    "preferredContentMode": "mobile"
+  },
+  "android": {
+    "allowMixedContent": false
+  }
+}
