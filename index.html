@@ -148,153 +148,71 @@ button.secondary{background:linear-gradient(180deg,#367fb6,#124775);box-shadow:0
 #loading-screen img{display:block;width:100%;height:100%;object-fit:fill;max-width:none;max-height:none}
 @media(prefers-reduced-motion:reduce){#loading-screen{transition:none}}
 </style><style id="champsword-home-page">
-#home{display:none;position:absolute;inset:0;overflow:hidden;padding:clamp(8px,1.5vw,22px);isolation:isolate;background:#0878c9}
-#home.active{display:flex;flex-direction:column;justify-content:space-between}
-.home-scenery,.home-vignette{position:absolute;inset:0;z-index:-2;overflow:hidden}
-.home-scenery svg{width:100%;height:100%;display:block}
-.home-vignette{z-index:-1;background:linear-gradient(180deg,#003c7c22 0%,transparent 35%,#05345b20 67%,#032b5ab8 100%),linear-gradient(90deg,#06376c44,transparent 24%,transparent 76%,#06376c44)}
-.home-topbar{height:clamp(58px,15vh,105px);display:grid;grid-template-columns:minmax(190px,1fr) auto minmax(190px,1fr);align-items:start;gap:clamp(8px,1.6vw,22px);z-index:5}
-.profile-panel,.pass-panel,.wallet-item,.bank-button{border:2px solid #83cfff;border-radius:17px;background:linear-gradient(145deg,#126ac0ed,#073c86f5);box-shadow:0 4px 0 #062b63,0 8px 18px #002b5d66,inset 0 1px #fff9;color:white;display:flex;align-items:center;position:relative}
-.profile-panel{height:clamp(54px,12vh,91px);width:min(100%,390px);padding:5px 12px 5px 5px;text-align:left;gap:10px}
-.profile-avatar{width:clamp(44px,7.5vw,78px);height:clamp(44px,7.5vw,78px);border-radius:14px;border:3px solid #fce6a0;background:linear-gradient(145deg,#ffe7a2,#a84c24);display:grid;place-items:center;font-size:clamp(28px,4vw,43px);box-shadow:0 2px 8px #0018}
-.profile-info{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px;line-height:1.1}
-.profile-info b{font-size:clamp(13px,1.8vw,21px);text-shadow:0 2px #073268}
-.profile-info strong{font-size:clamp(12px,1.7vw,19px);color:#ffe45e;text-shadow:0 2px #673900}
-.profile-info i{height:8px;border:2px solid #fff;border-radius:8px;background:#173b75;overflow:hidden;width:80%}
-.profile-info i span{display:block;width:43%;height:100%;background:linear-gradient(#ffe77b,#ff9c1a)}
-.rank-medal{font-size:clamp(24px,3.5vw,38px);color:#ffe46a;text-shadow:0 2px 3px #552b00}
-.alert-dot,.footer-alert{position:absolute;right:-4px;top:-7px;border:2px solid #fff;border-radius:50%;width:25px;height:25px;display:grid;place-items:center;background:#f33;color:white;font-style:normal;font-weight:1000;box-shadow:0 2px 5px #0018}
-.wallet{display:flex;align-items:center;gap:clamp(5px,1vw,14px);height:clamp(42px,8vh,65px);padding:0 5px}
-.wallet-item{gap:clamp(5px,1vw,13px);padding:5px 9px;border:0;background:linear-gradient(180deg,#0d65b4cc,#073a7ccc);box-shadow:none;font-size:clamp(13px,1.8vw,22px)}
-.currency-icon{width:clamp(32px,4.2vw,52px);height:clamp(32px,4.2vw,52px);display:grid;place-items:center;border-radius:50%;font-size:clamp(20px,2.7vw,33px);border:3px solid #fff2;box-shadow:inset 0 2px 3px #fff9,0 2px 5px #0018}
-.currency-icon.coin{color:#fff3a2;background:radial-gradient(circle at 35% 25%,#fff6b0,#ffae19 58%,#b65b0a)}
-.currency-icon.gem{color:#d8faff;background:linear-gradient(145deg,#5ff2ff,#087bdc 55%,#073f9c);clip-path:polygon(50% 0,95% 24%,85% 78%,50% 100%,12% 78%,0 24%)}
-.wallet-item b{color:#fff;text-shadow:0 2px #073268}
-.plus{display:grid;place-items:center;width:clamp(26px,3.5vw,42px);height:clamp(26px,3.5vw,42px);border-radius:9px;background:linear-gradient(#fff18a,#ffab16);color:#9c4d00;font-size:clamp(20px,2.7vw,32px);box-shadow:0 3px 0 #9d590d}
-.bank-button{height:clamp(38px,6vh,54px);padding:5px 13px;gap:6px;font-size:clamp(12px,1.5vw,18px);white-space:nowrap}
-.pass-panel{justify-self:end;width:min(100%,350px);height:clamp(52px,10vh,76px);padding:6px 12px;justify-content:space-between;text-align:left;background:linear-gradient(110deg,#3827a7,#8151ed 55%,#321c92);border-color:#b9b5ff;box-shadow:0 4px 0 #24136f,0 7px 15px #0018}
-.pass-panel>span:first-child{display:flex;flex-direction:column;gap:4px}
-.pass-panel b{font-size:clamp(14px,1.8vw,21px);color:#fff66a;text-shadow:0 2px #332078}
-.pass-panel small{font-size:clamp(11px,1.3vw,15px);font-weight:900;color:#fff}
-.pass-panel small strong{display:inline-block;background:#30206e;padding:2px 15px;border-radius:20px}
-.pass-shield{font-size:clamp(30px,4.5vw,50px);color:#ffdf63;text-shadow:0 3px #48269c}
-.home-brand{position:absolute;left:50%;top:17%;transform:translateX(-50%);width:min(46vw,710px);height:clamp(72px,15vh,145px);display:grid;place-items:center;z-index:2;filter:drop-shadow(0 8px 6px #092c6b88)}
-.brand-ribbon{position:relative;width:100%;height:75%;display:grid;place-items:center;transform:skew(-7deg);border:clamp(4px,.6vw,8px) solid #7b2d19;border-radius:15px;background:linear-gradient(180deg,#ffec63 0%,#f7a91d 32%,#e66a12 72%,#9d2e22 100%);box-shadow:inset 0 3px 0 #fff8,inset 0 -7px 0 #8b321c,0 5px 0 #3c236e}
-.brand-ribbon:before,.brand-ribbon:after{content:"";position:absolute;z-index:-1;top:12%;width:21%;height:88%;background:linear-gradient(#f44a3d,#bd1326);border:4px solid #9d301e;box-shadow:inset 0 2px #ffb56a}
-.brand-ribbon:before{left:-16%;clip-path:polygon(0 0,100% 10%,100% 75%,60% 100%,0 80%,20% 50%)}
-.brand-ribbon:after{right:-16%;transform:scaleX(-1);clip-path:polygon(0 0,100% 10%,100% 75%,60% 100%,0 80%,20% 50%)}
-.brand-ribbon span{font-size:clamp(27px,5.5vw,68px);font-weight:1000;letter-spacing:-.045em;white-space:nowrap;color:#ffe84c;-webkit-text-stroke:clamp(1px,.25vw,3px)#552078;text-shadow:0 4px 0 #512176,0 7px 0 #241b59,2px 9px 8px #061c4d;transform:skew(7deg)}
-.brand-crown{position:absolute;z-index:2;top:-20%;font-size:clamp(40px,6vw,70px);line-height:1;color:#ffdc4a;text-shadow:0 3px 0 #a34c16,0 6px 5px #16326b}
-.mode-grid{position:absolute;left:5.5%;right:5.5%;top:39%;bottom:19%;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(8px,1.2vw,19px);z-index:3}
-.mode-card{position:relative;overflow:hidden;min-width:0;border:clamp(5px,.7vw,9px) solid #fff8e8;border-radius:clamp(20px,3vw,42px);padding:clamp(7px,1vw,14px);display:flex;flex-direction:column;align-items:center;justify-content:space-between;color:white;box-shadow:0 7px 0 #6b4a3b,0 12px 23px #002b5d88,inset 0 2px 0 #fff;background:#d92742;transition:transform .15s,filter .15s}
-.mode-card:active{transform:translateY(4px) scale(.985);filter:brightness(1.12)}
-.mode-card:before{content:"";position:absolute;inset:0;background:linear-gradient(145deg,#ffffff4d,transparent 38%,#0002 100%);pointer-events:none}
-.mode-card.classic{background:linear-gradient(145deg,#ff6672,#ed233e 58%,#c50931)}
-.mode-card.quick{background:linear-gradient(145deg,#d85bff,#8b24e6 58%,#5410a8)}
-.mode-card.team{background:linear-gradient(145deg,#38b9ff,#087ce0 60%,#06469e)}
-.mode-card.tournament{background:linear-gradient(145deg,#ffcf48,#ff9418 58%,#ce4a0b)}
-.mode-card.friends{background:linear-gradient(145deg,#8be94b,#39c33a 58%,#07833c)}
-.mode-art{position:relative;width:100%;height:65%;display:grid;place-items:center;min-height:0}
-.mode-title{position:relative;z-index:2;font-size:clamp(13px,2.05vw,28px);font-weight:1000;line-height:1.03;text-align:center;font-style:italic;letter-spacing:-.035em;color:white;-webkit-text-stroke:.5px #fff;text-shadow:0 3px 0 #4b185b,0 5px 0 #192c52,0 7px 7px #08224d;white-space:nowrap}
-.mode-spark{position:absolute;bottom:5%;left:0;right:0;text-align:center;color:#fff1a5;font-weight:1000;font-size:clamp(10px,1.25vw,16px);text-shadow:0 2px 4px #5a2500}
-.card-fan{position:relative;width:58%;height:85%;display:flex;align-items:center;justify-content:center}
-.card-fan i{position:absolute;width:48%;height:75%;border:5px solid #fff;border-radius:15px;background:linear-gradient(145deg,#16b4fa,#064dba);box-shadow:0 7px 10px #0029;display:grid;place-items:center;font-size:clamp(28px,4vw,52px);font-weight:1000;font-style:normal;color:#fff;text-shadow:0 3px #003}
-.card-fan i:nth-child(1){transform:rotate(-25deg) translate(-38%,7%);background:linear-gradient(145deg,#46c9ff,#0863b8)}
-.card-fan i:nth-child(2){transform:rotate(25deg) translate(38%,7%);background:linear-gradient(145deg,#ffe86b,#ef9c12)}
-.card-fan i:nth-child(3){transform:rotate(0deg) translateY(-8%);background:linear-gradient(145deg,#df7aff,#8028cf);border-color:#fff}
-.crown-mark{position:absolute;top:2%;font-size:clamp(20px,3vw,36px);color:#ffdf49;text-shadow:0 3px #a44a15}
-.lightning{font-size:clamp(76px,12vw,145px);font-weight:1000;color:#fff16b;-webkit-text-stroke:5px #9c4be8;text-shadow:0 6px 0 #4b1a9b,0 10px 15px #3c087b;z-index:2}
-.orbit{position:absolute;width:105%;height:38%;border:7px solid #ffe9a3;border-radius:50%;transform:rotate(-28deg);box-shadow:0 0 10px #fff}
-.orbit-b{transform:rotate(35deg);width:90%;border-color:#ffb5f6}
-.flag{position:absolute;top:8%;width:43%;height:70%;border:5px solid #ffe4a1;border-radius:12px 12px 4px 4px;display:grid;place-items:center;font-size:clamp(25px,4vw,48px);color:#ffeb76;text-shadow:0 3px #a45b0a;box-shadow:0 7px 10px #0028}
-.flag-blue{left:8%;transform:rotate(-15deg);background:linear-gradient(145deg,#13a9ff,#034cbe)}
-.flag-red{right:8%;transform:rotate(15deg);background:linear-gradient(145deg,#ff7165,#d91a34)}
-.cross-swords{position:absolute;bottom:2%;font-size:clamp(45px,7vw,83px);color:#fff;text-shadow:0 4px 0 #475b77,0 6px 6px #001}
-.trophy{font-size:clamp(78px,12vw,145px);filter:drop-shadow(0 7px 3px #813900)}
-.laurel{position:absolute;bottom:2%;font-size:clamp(65px,9vw,105px);color:#fff37c;text-shadow:0 4px #a94b0b}
-.people{font-size:clamp(70px,11vw,130px);line-height:1;color:#ffe95c;text-shadow:0 5px #087a42,0 8px 8px #034}
-.people-small{position:absolute;top:28%;font-size:clamp(34px,5vw,58px);color:#a6e9ff;text-shadow:0 4px #075f9c}
-.people-plus{position:absolute;bottom:4%;right:16%;width:30%;aspect-ratio:1;border:4px solid #fff;border-radius:50%;background:linear-gradient(#ffe977,#ff9e17);color:white;font-size:clamp(27px,4vw,48px);font-weight:1000;display:grid;place-items:center;text-shadow:0 2px #9b5000}
-.home-footer{position:absolute;left:16%;right:7%;bottom:2.5%;height:13%;display:grid;grid-template-columns:repeat(6,1fr);align-items:center;border-top:2px solid #a7dfff55;border-bottom:2px solid #a7dfff55;background:linear-gradient(90deg,#0752a455,#0b6bb255,#0752a455);z-index:4}
-.footer-action{position:relative;height:100%;border:0;border-radius:0;background:transparent;box-shadow:none;color:white;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:2px;min-width:0;text-shadow:0 2px 3px #002}
-.footer-action+.footer-action{border-left:1px solid #d2eeff26}
-.footer-icon{font-size:clamp(29px,5.3vw,61px);line-height:1.05;color:#ffc83d;-webkit-text-stroke:1px #a75a10;filter:drop-shadow(0 3px 2px #002)}
-.footer-action b{font-size:clamp(9px,1.35vw,16px);font-weight:1000}
-.footer-alert{width:clamp(17px,2.2vw,25px);height:clamp(17px,2.2vw,25px);font-size:13px;right:18%;top:4%}
-.home-mascot{position:absolute;left:-.8%;bottom:-1%;width:clamp(95px,14vw,190px);height:clamp(130px,24vh,220px);z-index:4;pointer-events:none;display:flex;align-items:center;justify-content:center}
-.mascot-face{font-size:clamp(83px,12vw,145px);filter:drop-shadow(0 6px 5px #0029);transform:scaleX(-1)}
-.mascot-scarf{position:absolute;left:0;bottom:25%;width:88%;height:20%;border-radius:50%;background:linear-gradient(180deg,#ff4c52,#b20f32);transform:rotate(9deg);box-shadow:0 4px 0 #6c1530}
-.mascot-medal{position:absolute;right:12%;bottom:19%;width:27px;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:linear-gradient(#fff16e,#f4a20b);color:#fff;border:2px solid #fff;box-shadow:0 2px 4px #001}
-.home-dialog{position:absolute;inset:0;z-index:20;background:#001a38aa;display:grid;place-items:center;padding:20px;backdrop-filter:blur(5px)}
-.home-dialog[hidden]{display:none}
-.home-dialog-box{position:relative;width:min(390px,90vw);padding:28px 24px 24px;text-align:center;border:2px solid #bde4ff;border-radius:24px;background:linear-gradient(145deg,#1767b1,#082b63);box-shadow:0 15px 45px #001b}
-.home-dialog-box h2{margin:8px 0;color:#ffe66b;font-size:24px;text-shadow:0 2px #17336b}
-.home-dialog-box p{color:#e2f4ff;line-height:1.45}
-.dialog-emblem{font-size:42px}
-.dialog-close{position:absolute;right:9px;top:8px;padding:0;width:34px;height:34px;border-radius:50%;font-size:24px;line-height:1}
-@media(max-height:560px) and (orientation:landscape){#home{padding:6px 12px}.home-topbar{height:13vh}.profile-panel{height:11vh}.pass-panel{height:10vh}.home-brand{top:14%;height:13vh}.mode-grid{top:33%;bottom:17%;left:5%;right:5%;gap:9px}.mode-card{border-radius:22px;padding:5px}.mode-art{height:67%}.mode-title{font-size:clamp(12px,2.5vh,19px)}.home-footer{height:14%;bottom:1%;left:15%;right:6%}.footer-icon{font-size:clamp(25px,5.5vh,40px)}.home-mascot{height:19vh;width:13vw}.mascot-face{font-size:12vh}.brand-crown{font-size:7vh}}
-@media(max-width:760px) and (orientation:landscape){.home-topbar{grid-template-columns:minmax(135px,1fr) auto minmax(135px,1fr);gap:5px}.profile-panel{width:100%;gap:5px;padding:4px}.profile-avatar{width:42px;height:42px}.wallet{gap:3px}.wallet-item{gap:4px;padding:3px 5px}.bank-button{padding:4px 6px}.pass-panel{width:100%;padding:4px 7px}.mode-grid{left:4%;right:4%;gap:6px}.mode-title{font-size:clamp(11px,2.2vw,17px)}.home-footer{left:13%;right:4%}}
-@media(orientation:portrait){#home .home-topbar{transform:scale(.9);transform-origin:top center}.home-brand{top:17%}.mode-grid{top:36%;bottom:20%;left:3%;right:3%;gap:5px}.mode-card{border-width:4px;border-radius:15px;padding:3px}.mode-title{font-size:clamp(10px,2.7vw,16px);white-space:normal}.home-footer{left:4%;right:4%;bottom:2%;height:12%}.home-mascot{display:none}.wallet{gap:2px}.bank-button{display:none}.profile-panel{min-width:0}.pass-panel{min-width:0}}
+#home{display:none;position:absolute;inset:0;overflow:hidden;padding:clamp(8px,1.2vw,18px) clamp(14px,3vw,44px) 0;background:linear-gradient(180deg,#0754a4 0%,#0876c8 58%,#034a91 100%);isolation:isolate}
+#home.active{display:flex;flex-direction:column}
+.home-scenery{position:absolute;inset:0;z-index:-2;overflow:hidden;background:radial-gradient(ellipse at 50% 70%,#6bbce7 0,transparent 50%),linear-gradient(180deg,#0755a8,#087acb 60%,#064c91)}
+.home-scenery:before{content:"";position:absolute;left:14%;right:12%;bottom:12%;height:55%;background:linear-gradient(145deg,#8ec7e9aa,#0c5e9c);filter:blur(20px);clip-path:polygon(0 75%,14% 48%,25% 67%,42% 10%,57% 63%,73% 22%,100% 76%,100% 100%,0 100%)}
+.home-scenery:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#002d6922 0%,transparent 42%,#002d6944 100%)}
+.home-topbar{height:clamp(76px,17vh,130px);display:grid;grid-template-columns:minmax(210px,1fr) auto minmax(220px,1fr);align-items:start;gap:clamp(8px,1.5vw,22px);z-index:5}
+.profile-panel{height:clamp(54px,10vh,82px);width:min(100%,350px);padding:4px 12px 4px 4px;gap:10px;border:2px solid #164b85;border-radius:16px;background:linear-gradient(110deg,#06448a,#0875c7);box-shadow:0 4px 0 #06366d,0 7px 14px #00254c88;color:#fff;display:flex;align-items:center;position:relative;text-align:left}
+.profile-avatar{width:clamp(48px,7vw,76px);height:clamp(48px,7vw,76px);flex:none;border:3px solid #f4d879;border-radius:13px;background:linear-gradient(145deg,#ffe9a1,#e6a04a);display:grid;place-items:center;font-size:clamp(28px,4vw,43px)}
+.profile-info{display:flex;flex:1;min-width:0;flex-direction:column;gap:4px;line-height:1.1}.profile-info b{font-size:clamp(14px,1.7vw,21px)}.profile-info strong{font-size:clamp(12px,1.45vw,18px);color:#ffe45e}.profile-info i{height:7px;width:78%;border:1px solid #fff9;border-radius:8px;background:#173b75;overflow:hidden}.profile-info i span{display:block;width:43%;height:100%;background:linear-gradient(#ffe77b,#ff9c1a)}
+.rank-medal{font-size:clamp(22px,3vw,36px);color:#ffe46a;text-shadow:0 2px 3px #552b00}.alert-dot,.footer-alert{position:absolute;right:-4px;top:-7px;border:2px solid #fff;border-radius:50%;width:23px;height:23px;display:grid;place-items:center;background:#f33;color:#fff;font-style:normal;font-weight:1000}
+.wallet{display:flex;align-items:center;justify-content:center;gap:clamp(4px,.7vw,10px);height:clamp(45px,8vh,65px);padding:0 5px;background:#063c79aa;border-radius:18px}
+.wallet-item{display:flex;align-items:center;gap:8px;padding:3px 8px;border:0;background:transparent;color:#fff;font-size:clamp(14px,1.8vw,22px);box-shadow:none;white-space:nowrap}
+.currency-icon{width:clamp(32px,4vw,49px);height:clamp(32px,4vw,49px);display:grid;place-items:center;border-radius:50%;font-size:clamp(20px,2.6vw,31px);border:2px solid #fff5;box-shadow:inset 0 2px 3px #fff9,0 2px 5px #0018}.currency-icon.coin{color:#fff3a2;background:radial-gradient(circle at 35% 25%,#fff6b0,#ffae19 58%,#b65b0a)}.currency-icon.gem{color:#d8faff;background:linear-gradient(145deg,#5ff2ff,#087bdc 55%,#073f9c);clip-path:polygon(50% 0,95% 24%,85% 78%,50% 100%,12% 78%,0 24%)}
+.wallet-item b{color:#fff;text-shadow:0 2px #073268}.plus{display:grid;place-items:center;width:clamp(25px,3.2vw,39px);height:clamp(25px,3.2vw,39px);border-radius:8px;background:linear-gradient(#fff18a,#ffab16);color:#9c4d00;font-size:clamp(19px,2.5vw,29px);box-shadow:0 3px 0 #9d590d}
+.bank-button{height:clamp(38px,6vh,53px);padding:5px 12px;gap:6px;border:0;border-radius:14px;background:#164a83;color:#fff;font-size:clamp(12px,1.4vw,17px);white-space:nowrap}
+.pass-panel{justify-self:end;width:min(100%,300px);height:clamp(52px,9vh,73px);padding:6px 12px;display:flex;align-items:center;justify-content:space-between;text-align:left;border:2px solid #9abaff;border-radius:15px;background:linear-gradient(110deg,#3927a7,#8151ed 55%,#321c92);box-shadow:0 4px 0 #24136f,0 7px 15px #0018;color:#fff}.pass-panel>span:first-child{display:flex;flex-direction:column;gap:4px}.pass-panel b{font-size:clamp(14px,1.7vw,20px);color:#fff66a}.pass-panel small{font-size:clamp(11px,1.3vw,15px);font-weight:900}.pass-panel small strong{display:inline-block;background:#30206e;padding:2px 13px;border-radius:20px}.pass-shield{font-size:clamp(28px,4vw,46px);color:#ffdf63}
+.mode-grid{position:absolute;left:13%;right:13%;top:27%;height:53%;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(12px,1.7vw,27px);align-items:center;z-index:3}
+.mode-card{position:relative;overflow:hidden;min-width:0;height:100%;max-height:clamp(220px,47vh,355px);border:clamp(5px,.65vw,8px) solid #f7f2e9;border-radius:clamp(17px,2.1vw,29px);padding:clamp(8px,1.2vw,16px);display:flex;flex-direction:column;align-items:center;justify-content:space-between;color:#fff;box-shadow:0 5px 0 #6d7780,0 9px 17px #001f4d99,inset 0 2px 0 #fff;background:#d92742;transition:transform .15s}
+.mode-card:active{transform:translateY(4px) scale(.985)}
+.mode-card:before{content:"";position:absolute;inset:0;background:linear-gradient(145deg,#ffffff55,transparent 40%,#0002);pointer-events:none}
+.mode-card.classic{background:linear-gradient(145deg,#25252c,#08090e 70%)}.mode-card.quick{background:linear-gradient(145deg,#9d56e9,#6221ae 70%)}.mode-card.team{background:linear-gradient(145deg,#fff,#e7f5ff 70%)}.mode-card.tournament{background:linear-gradient(145deg,#ffc44c,#f47a18 75%)}.mode-card.friends{background:linear-gradient(145deg,#73dc48,#199c39 75%)}
+.mode-art{position:relative;width:100%;height:72%;display:grid;place-items:center;min-height:0}
+.mode-title{position:relative;z-index:2;font-size:clamp(13px,1.7vw,23px);font-weight:1000;line-height:1.04;text-align:center;font-style:italic;letter-spacing:-.025em;color:white;text-shadow:0 2px 0 #333,0 4px 0 #222,0 5px 6px #0008;max-width:100%}
+.mode-spark{position:absolute;bottom:4%;left:0;right:0;text-align:center;color:#fff2a1;font-weight:1000;font-size:clamp(9px,1.1vw,14px);text-shadow:0 2px 4px #5a2500}
+.card-fan{position:relative;width:76%;height:82%;display:flex;align-items:center;justify-content:center}.card-fan i{position:absolute;width:45%;height:75%;border:4px solid #fff;border-radius:12px;background:linear-gradient(145deg,#16b4fa,#064dba);box-shadow:0 6px 10px #0029;display:grid;place-items:center;font-size:clamp(25px,3vw,43px);font-weight:1000;font-style:normal;color:#fff;text-shadow:0 3px #003}.card-fan i:nth-child(1){transform:rotate(-23deg) translate(-38%,7%);background:linear-gradient(145deg,#46c9ff,#0863b8)}.card-fan i:nth-child(2){transform:rotate(23deg) translate(38%,7%);background:linear-gradient(145deg,#ffe86b,#ef9c12)}.card-fan i:nth-child(3){transform:translateY(-8%);background:linear-gradient(145deg,#df7aff,#8028cf)}
+.mode-coin-stack{font-size:clamp(48px,7vw,88px);line-height:1.2;filter:drop-shadow(0 6px 4px #4220)}.mode-multiplier{position:absolute;bottom:3%;font-size:clamp(35px,5vw,65px);font-weight:1000;color:#fff;text-shadow:3px 4px #7d267c,-2px -2px #7d267c}
+.pack-stack{font-size:clamp(50px,7vw,88px);filter:drop-shadow(0 6px 3px #2225)}.contest-crown{font-size:clamp(65px,9vw,110px);filter:drop-shadow(0 6px 3px #7d3900)}.friends-symbol{font-size:clamp(65px,9vw,105px);color:#fff;text-shadow:0 5px #16722b}
+.home-footer{position:absolute;left:5%;right:5%;bottom:2.5%;height:clamp(74px,16vh,125px);display:flex;align-items:flex-end;justify-content:space-between;z-index:4}
+.footer-action{position:relative;min-width:clamp(66px,9vw,120px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0 5px;border:0;background:transparent;color:#ffe66a;box-shadow:none;text-shadow:0 2px 3px #052c67}
+.footer-icon{font-size:clamp(31px,4.8vw,58px);line-height:1.1;filter:drop-shadow(0 3px 2px #002b5c)}.footer-action b{font-size:clamp(10px,1.2vw,15px);font-weight:1000;color:#ffe66a}.footer-alert{right:12%;top:-5%;width:20px;height:20px}
+.home-dialog{position:absolute;inset:0;z-index:20;background:#001b45aa;display:grid;place-items:center}.home-dialog[hidden]{display:none}.home-dialog-box{position:relative;width:min(88vw,420px);padding:28px;border:4px solid #f5d66c;border-radius:24px;background:linear-gradient(145deg,#126ac0,#06356f);text-align:center;box-shadow:0 12px 35px #0018}.dialog-close{position:absolute;right:10px;top:10px;padding:3px 10px}.dialog-emblem{font-size:42px}.home-dialog-box h2{color:#ffe56a}.home-dialog-box p{color:#fff;line-height:1.5}
+@media(max-height:520px){.home-topbar{height:17vh}.mode-grid{top:25%;height:59%;left:12%;right:12%}.mode-card{max-height:57vh}.home-footer{height:14vh;bottom:1%}.profile-panel{height:12vh}.pass-panel{height:10vh}}
+@media(max-width:760px){.mode-grid{left:7%;right:7%;gap:7px}.home-topbar{grid-template-columns:1fr auto 1fr}.wallet{gap:2px}.wallet-item{padding:2px 3px}.bank-button{display:none}.pass-panel{width:auto}.home-footer{left:2%;right:2%}}
 </style></head>
 <body>
 <div id="app">
 
 <div id="loading-screen" aria-label="Loading CHAMPSWORD"><img src="./loading-screen.svg" alt="CHAMPSWORD loading screen" fetchpriority="high" decoding="async"></div>
 <section id="home" class="screen active">
- <div class="home-scenery" aria-hidden="true">
-  <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
-   <defs>
-    <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#0873d5"/><stop offset=".48" stop-color="#40b9f5"/><stop offset="1" stop-color="#c5efff"/></linearGradient>
-    <linearGradient id="far" x2="0" y2="1"><stop stop-color="#d8f5ff"/><stop offset=".22" stop-color="#7eb7d9"/><stop offset="1" stop-color="#286a9e"/></linearGradient>
-    <linearGradient id="near" x2="0" y2="1"><stop stop-color="#4aa6bb"/><stop offset="1" stop-color="#164f79"/></linearGradient>
-    <linearGradient id="snow" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#c9e7f5"/></linearGradient>
-    <linearGradient id="ground" x2="0" y2="1"><stop stop-color="#3b9a70"/><stop offset="1" stop-color="#0c4e62"/></linearGradient>
-   </defs>
-   <rect width="1600" height="900" fill="url(#sky)"/>
-   <g fill="#fff" opacity=".65"><path d="M-60 245q60-65 125-8 46-66 105-4 70-6 78 62H-65z"/><path d="M1230 225q60-65 125-8 46-66 105-4 70-6 78 62h-310z"/><path d="M550 205q40-48 85-4 34-46 77-4 53-5 62 44H540z"/></g>
-   <path fill="url(#far)" d="M0 485 150 300 230 390 390 170 535 405 690 235 830 420 1015 145 1170 405 1330 225 1600 455V900H0Z"/>
-   <path fill="url(#snow)" d="m150 300 40 50-40-19-33 39zm240-130 77 126-70-47-47 54zm300 65 61 93-59-39-43 43zm325-90 91 149-83-58-57 65zm315 80 66 91-65-37-42 42z"/>
-   <path fill="#4c89ad" opacity=".65" d="m0 535 230-145 160 105 180-170 190 185 180-160 190 180 210-150 260 170v250H0z"/>
-   <path fill="url(#near)" d="M0 635 180 480 330 570 505 420 680 610 865 455 1040 620 1225 455 1420 605 1600 480V900H0Z"/>
-   <path fill="url(#ground)" d="M0 690q240-95 470-10t460-6 670 5v221H0z"/>
-   <g transform="translate(1300 270)" stroke="#603f2b" stroke-width="8" stroke-linejoin="round">
-    <path fill="#e7c28a" d="M20 130h230v105H20z"/><path fill="#9d4b2d" d="m-5 135 140-95 140 95z"/><path fill="#e4b55e" d="m35 80 100-75 100 75z"/><path fill="#b34d2c" d="m85 28 50-60 50 60z"/><path fill="#f0d9a2" d="M52 155h30v80H52zm68 0h30v80h-30zm68 0h30v80h-30z"/>
-   </g>
-   <g fill="#f5d36f" opacity=".9"><path d="M0 530h1600v8H0z"/></g>
-  </svg>
- </div>
- <div class="home-vignette"></div>
+ <div class="home-scenery" aria-hidden="true"></div>
  <header class="home-topbar">
-  <button class="profile-panel home-nav-action" data-panel="Player profile">
-   <span class="profile-avatar">👑</span><span class="profile-info"><b>Champ</b><strong>🏆 15,684</strong><i><span></span></i></span><span class="rank-medal">Ⅳ</span><em class="alert-dot">!</em>
-  </button>
+  <button class="profile-panel home-nav-action" data-panel="Player profile"><span class="profile-avatar">👑</span><span class="profile-info"><b>Champ</b><strong>🏆 15,684</strong><i><span></span></i></span><span class="rank-medal">Ⅳ</span><em class="alert-dot">!</em></button>
   <div class="wallet">
-   <button class="wallet-item home-nav-action" data-panel="Coins"><span class="currency-icon coin">★</span><b>300</b><span class="plus">+</span></button>
+   <button class="wallet-item home-nav-action" data-panel="Coins"><span class="currency-icon coin">◉</span><b>300</b><span class="plus">+</span></button>
    <button class="wallet-item home-nav-action" data-panel="Gems"><span class="currency-icon gem">◆</span><b>6</b><span class="plus">+</span></button>
    <button class="bank-button home-nav-action" data-panel="Bank">🪙 <b>BANK</b></button>
   </div>
-  <button class="pass-panel home-nav-action" data-panel="CHAMP PASS"><span><b>Champ Pass</b><small>19　 <strong>10/20</strong></small></span><span class="pass-shield">♛</span></button>
+  <button class="pass-panel home-nav-action" data-panel="CHAMP PASS"><span><b>Champ Pass</b><small>19　<strong>10/20</strong></small></span><span class="pass-shield">♛</span></button>
  </header>
- <div class="home-brand" aria-label="CHAMPSWORD">
-  <div class="brand-crown">♛</div><div class="brand-ribbon"><span>CHAMPSWORD</span></div>
- </div>
  <main class="mode-grid">
-  <button class="mode-card classic" id="startGame"><span class="mode-art"><span class="card-fan"><i>A</i><i>H</i><i>C</i></span><span class="crown-mark">♛</span></span><span class="mode-title">CLASSIC<br>MODE</span><span class="mode-spark">✦　✧</span></button>
-  <button class="mode-card quick" id="quickPlay"><span class="mode-art"><span class="lightning">ϟ</span><span class="orbit orbit-a"></span><span class="orbit orbit-b"></span></span><span class="mode-title">QUICK<br>PLAY</span><span class="mode-spark">✧　✦</span></button>
-  <button class="mode-card team home-nav-action" data-panel="Team Battle"><span class="mode-art"><span class="flag flag-blue">♛</span><span class="flag flag-red">♛</span><span class="cross-swords">⚔</span></span><span class="mode-title">TEAM<br>BATTLE</span><span class="mode-spark">2 VS 2</span></button>
-  <button class="mode-card tournament home-nav-action" data-panel="Tournament"><span class="mode-art"><span class="trophy">🏆</span><span class="laurel">❧</span></span><span class="mode-title">TOURNAMENT</span><span class="mode-spark">★</span></button>
-  <button class="mode-card friends home-nav-action" data-panel="Play with friends"><span class="mode-art"><span class="people">●</span><span class="people-small">●　●</span><span class="people-plus">+</span></span><span class="mode-title">PLAY WITH<br>FRIENDS</span><span class="mode-spark">INVITE</span></button>
+  <button class="mode-card classic" id="startGame"><span class="mode-art"><span class="card-fan"><i>A</i><i>H</i><i>C</i></span></span><span class="mode-title">CLASSIC<br>MODE</span><span class="mode-spark">CHAMPSWORD</span></button>
+  <button class="mode-card quick home-nav-action" id="quickPlay" data-panel="Quick Play"><span class="mode-art"><span class="mode-coin-stack">🪙</span><span class="mode-multiplier">×2</span></span><span class="mode-title">GO WILD</span><span class="mode-spark">MORE REWARDS</span></button>
+  <button class="mode-card team home-nav-action" data-panel="Fun Pack"><span class="mode-art"><span class="pack-stack">🃏</span></span><span class="mode-title" style="color:#172b49;text-shadow:0 2px #fff">FUN PACK</span><span class="mode-spark" style="color:#22518a">SPECIAL CARDS</span></button>
+  <button class="mode-card tournament home-nav-action" data-panel="Tournament"><span class="mode-art"><span class="contest-crown">👑</span></span><span class="mode-title">CHAMPSWORD<br>CONTEST</span><span class="mode-spark">WIN THE CROWN</span></button>
+  <button class="mode-card friends home-nav-action" data-panel="Play with friends"><span class="mode-art"><span class="friends-symbol">♟</span></span><span class="mode-title">PLAY WITH<br>FRIENDS</span><span class="mode-spark">INVITE FRIENDS</span></button>
  </main>
  <footer class="home-footer">
-  <button class="footer-action home-nav-action" data-panel="Settings"><span class="footer-icon">⚙</span><b>SETTINGS</b></button>
-  <button class="footer-action home-nav-action" data-panel="Friends"><span class="footer-icon">♟</span><b>FRIENDS</b><em class="footer-alert">!</em></button>
-  <button class="footer-action home-nav-action" data-panel="League"><span class="footer-icon">🛡</span><b>LEAGUE</b></button>
-  <button class="footer-action home-nav-action" data-panel="Events"><span class="footer-icon">▣</span><b>EVENTS</b><em class="footer-alert">!</em></button>
-  <button class="footer-action home-nav-action" data-panel="Rewards"><span class="footer-icon">🎁</span><b>REWARDS</b><em class="footer-alert">!</em></button>
-  <button class="footer-action home-nav-action" data-panel="Store"><span class="footer-icon">▤</span><b>STORE</b></button>
+  <button class="footer-action home-nav-action" data-panel="Settings"><span class="footer-icon">⚙️</span><b>SETTINGS</b></button>
+  <button class="footer-action home-nav-action" data-panel="Friends"><span class="footer-icon">🫂</span><b>FRIENDS</b><em class="footer-alert">!</em></button>
+  <button class="footer-action home-nav-action" data-panel="League"><span class="footer-icon">🛡️</span><b>LEAGUE</b></button>
+  <button class="footer-action home-nav-action" data-panel="Events"><span class="footer-icon">⚒️</span><b>EVENTS</b><em class="footer-alert">!</em></button>
+  <button class="footer-action home-nav-action" data-panel="Rewards"><span class="footer-icon">🎁</span><b>REWARDS</b></button>
+  <button class="footer-action home-nav-action" data-panel="Store"><span class="footer-icon">🛒</span><b>STORE</b><em class="footer-alert">!</em></button>
  </footer>
- <div class="home-mascot" aria-hidden="true"><div class="mascot-scarf"></div><div class="mascot-face">🐺</div><div class="mascot-medal">★</div></div>
- <div id="home-dialog" class="home-dialog" hidden><div class="home-dialog-box"><button class="dialog-close" id="closeHomeDialog">×</button><div class="dialog-emblem">🏔️</div><h2 id="home-dialog-title">CHAMPSWORD</h2><p id="home-dialog-copy">Welcome to the Himalayan Card Arena.</p><button id="home-dialog-ok">GOT IT</button></div></div>
+ <div id="home-dialog" class="home-dialog" hidden><div class="home-dialog-box"><button class="dialog-close" id="closeHomeDialog">×</button><div class="dialog-emblem">🏔️</div><h2 id="home-dialog-title">CHAMPSWORD</h2><p id="home-dialog-copy">Welcome to the CHAMPSWORD arena.</p><button id="home-dialog-ok">GOT IT</button></div></div>
 </section>
 <section id="game" class="screen">
  <div class="hud"><div class="mini-brand">🏔 CHAMPSWORD</div><div class="hud-right"><span class="chip" id="turnPill">YOUR TURN</span><span class="chip" id="deckCount">76 cards</span><button class="secondary" id="homeBtn" style="padding:7px 12px">HOME</button></div></div>
