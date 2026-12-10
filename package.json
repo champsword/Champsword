@@ -1,0 +1,21 @@
+{
+  "name": "champsword-mobile",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CHAMPSWORD mobile game built with Capacitor",
+  "scripts": {
+    "prepare:web": "node scripts/prepare-web.mjs",
+    "cap:add": "npm run prepare:web && cap add android && cap add ios",
+    "cap:sync": "npm run prepare:web && cap sync",
+    "android:debug": "npm run cap:sync && cd android && ./gradlew assembleDebug",
+    "ios:sync": "npm run cap:sync"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.4.3",
+    "@capacitor/core": "^7.4.3",
+    "@capacitor/ios": "^7.4.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.4.3"
+  }
+}
