@@ -61,7 +61,7 @@ jobs:
           /usr/libexec/PlistBuddy -c 'Add :UISupportedInterfaceOrientations~ipad:1 string UIInterfaceOrientationLandscapeRight' ios/App/App/Info.plist
       - name: Build unsigned iPhone app
         run: |
-          xcodebuild -project ios/App/App.xcodeproj -scheme App -sdk iphoneos -configuration Debug -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+          xcodebuild -workspace ios/App/App.xcworkspace -scheme App -sdk iphoneos -configuration Debug -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
           mkdir -p Payload
           cp -R build/Build/Products/Debug-iphoneos/App.app Payload/
           /usr/bin/zip -r champsword-ios-unsigned.ipa Payload
