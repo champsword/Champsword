@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101522">
+<title>Letter UNO</title>
+<style>
+:root{color-scheme:dark;--bg:#101522;--panel:#1a2233;--muted:#aab4c7;--line:#303b50;--gold:#f6c85f}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#202b42,#101522 65%);color:#f6f7fb;font:16px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+header{padding:22px 18px 10px;text-align:center}h1{margin:0;font-size:clamp(2rem,6vw,3.5rem);letter-spacing:.04em}h1 span{color:var(--gold)}.sub{color:var(--muted);margin:4px 0 0}
+main{max-width:1100px;margin:auto;padding:12px 16px 40px}.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:10px 0 16px}.pill{background:#263249;border:1px solid var(--line);border-radius:999px;padding:7px 12px;color:#dce4f2;font-size:.9rem}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:11px 16px;font-weight:750;background:var(--gold);color:#20202a}button:disabled{opacity:.35;cursor:not-allowed}.secondary{background:#34425b;color:white;border:1px solid #50617d}.danger{background:#a93c4b;color:white}
+.table{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:stretch}.player{background:linear-gradient(145deg,#202b40,#192234);border:1px solid var(--line);border-radius:18px;padding:14px;min-height:105px}.player.you{border:2px solid var(--gold)}.player.active{box-shadow:0 0 0 2px #69c7a4 inset}.player h3{margin:0 0 5px;font-size:1rem}.player p{margin:0;color:var(--muted);font-size:.9rem}.center{grid-column:2;grid-row:1 / span 2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#141d2d;border:1px dashed #53617a;border-radius:18px;padding:16px;min-height:190px}.pile-label{color:var(--muted);font-size:.8rem;text-transform:uppercase;letter-spacing:.12em}.card{width:94px;height:132px;border:4px solid #fff;border-radius:15px;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 6px 14px #0006;color:white;font-weight:900;position:relative;flex-shrink:0}.card .letter{font-size:2.7rem;line-height:1}.card .small{font-size:.62rem;letter-spacing:.08em;margin-top:5px}.card.red{background:#d83b4c}.card.blue{background:#2875d5}.card.green{background:#218b61}.card.yellow{background:#d7a91f;color:#171717}.card.special .letter{font-size:1.4rem;text-align:center;padding:0 5px}.discard-area{display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:center}.hand-section{margin-top:24px;background:#171f30;border:1px solid var(--line);border-radius:18px;padding:16px}.hand-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.hand-head h2{margin:0;font-size:1.2rem}.hand{display:flex;gap:10px;overflow-x:auto;padding:16px 4px 10px;min-height:170px}.hand .card{width:82px;height:116px;cursor:pointer;transition:transform .15s,outline .15s}.hand .card .letter{font-size:2.2rem}.hand .card:hover{transform:translateY(-7px)}.hand .card.legal{outline:3px solid var(--gold);outline-offset:2px}.hand .card.selected{transform:translateY(-9px);box-shadow:0 0 0 3px white,0 10px 22px #0008}.actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px}.hint{color:var(--muted);font-size:.9rem;margin:10px 0 0}.log{margin-top:16px;background:#131b2a;border:1px solid var(--line);border-radius:14px;padding:12px}.log h3{margin:0 0 8px}.log ul{margin:0;padding-left:20px;color:#c4cede;font-size:.88rem}.log li{margin:4px 0}.message{font-weight:700;color:var(--gold);min-height:24px;margin:10px 0}
+@media(max-width:650px){main{padding:8px 10px 28px}.table{grid-template-columns:1fr 1fr}.center{grid-column:1 / -1;grid-row:2;min-height:150px;flex-direction:row}.player{min-height:85px;padding:11px}.card{width:78px;height:110px}.card .letter{font-size:2.2rem}.hand{gap:8px}.hand .card{width:72px;height:103px}.hand .card .letter{font-size:1.9rem}}
+</style>
+</head>
+<body>
+<header><h1>LETTER <span>UNO</span></h1><p class="sub">Four players · 76 cards · A to I</p></header>
+<main>
+<div class="topbar"><div class="pill" id="turnPill">Your turn</div><div class="pill" id="deckCount">Draw pile: 0</div><button class="secondary" id="newGame">New game</button></div>
+<section class="table" aria-label="Game table">
+<div class="player" id="p1"><h3>Opponent 1</h3><p>7 cards</p></div>
+<div class="center"><div><div class="pile-label">Top discard</div><div class="discard-area" id="topCard"></div></div><div><div class="pile-label">Draw pile</div><button id="drawBtn">Draw a card</button></div></div>
+<div class="player" id="p2"><h3>Opponent 2</h3><p>7 cards</p></div>
+<div class="player you active" id="p0"><h3>You</h3><p>7 cards</p></div>
+<div class="player" id="p3"><h3>Opponent 3</h3><p>7 cards</p></div>
+</section>
+<div class="message" id="message" role="status" aria-live="polite">Choose any highlighted card, or draw a card.</div>
+<section class="hand-section"><div class="hand-head"><h2>Your hand <span id="handCount"></span></h2><span class="pill">Gold outline = playable</span></div><div class="hand" id="hand"></div><div class="actions"><button id="playBtn" disabled>Play selected card</button><button class="secondary" id="drawBtn2">Draw instead</button></div><p class="hint" id="ruleHint">Match the colour or letter. You may draw even when you can play.</p></section>
+<section class="log"><h3>Game activity</h3><ul id="history"><li>Game ready.</li></ul></section>
+</main>
+<script>
+(() => {
+const COLORS=['red','blue','green','yellow'], LETTERS=['A','B','C','D','E','F','G','H','I'], NAMES=['You','Opponent 1','Opponent 2','Opponent 3'];
+let players,deck,discard,current,selected,gameOver,history;
+const $=id=>document.getElementById(id);
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const card=(color,letter,special=false)=>({id:Math.random().toString(36).slice(2),color,letter,special});
+function makeDeck(){const d=[];for(const c of COLORS){for(const l of LETTERS){d.push(card(c,l),card(c,l));}d.push(card(c,'DISCARD ALL',true));}return shuffle(d);}
+function note(s){history.unshift(s);history=history.slice(0,7);$('history').innerHTML=history.map(x=>'<li>'+x+'</li>').join('');}
+function top(){return discard[discard.length-1];}
+function playable(c){const t=top();if(t.special)return c.special||(!c.special&&c.color===t.color);if(c.special)return c.color===t.color;return c.color===t.color||c.letter===t.letter;}
+function legalCards(){return players[0].filter(playable);}
+function cardNode(c,small=false){const el=document.createElement('div');el.className='card '+c.color+(c.special?' special':'');el.innerHTML='<div class="letter">'+(c.special?'DISCARD<br>ALL':c.letter)+'</div><div class="small">'+c.color.toUpperCase()+'</div>';return el;}
+function render(){const t=top();$('topCard').replaceChildren(cardNode(t));$('deckCount').textContent='Draw pile: '+deck.length;$('turnPill').textContent=gameOver?'Game over':current===0?'Your turn':NAMES[current]+' is playing';$('handCount').textContent='('+players[0].length+')';$('hand').replaceChildren();players[0].forEach(c=>{const el=cardNode(c);if(playable(c))el.classList.add('legal');if(selected===c.id)el.classList.add('selected');el.addEventListener('click',()=>{selected=selected===c.id?null:c.id;render();});$('hand').append(el);});for(let i=1;i<4;i++){$('p'+i).innerHTML='<h3>'+NAMES[i]+'</h3><p>'+players[i].length+' cards</p>';$('p'+i).classList.toggle('active',current===i);}$('p0').innerHTML='<h3>You</h3><p>'+players[0].length+' cards</p>';$('p0').classList.add('you');$('p0').classList.toggle('active',current===0);$('playBtn').disabled=gameOver||current!==0||!selected||!players[0].some(c=>c.id===selected&&playable(c));$('drawBtn').disabled=gameOver||current!==0||deck.length===0;$('drawBtn2').disabled=$('drawBtn').disabled;$('ruleHint').textContent=t.special?'Top is Discard All: play any Discard All or any '+t.color+' letter.':'Match '+t.color+' or '+t.letter+'. Discard All must match the current colour.';}
+function refill(){if(deck.length===0&&discard.length>1){const keep=discard.pop();deck=shuffle(discard);discard=[keep];}}
+function drawOne(p){refill();if(deck.length)players[p].push(deck.pop());}
+function finishIfWon(p){if(players[p].length===0){gameOver=true;$('message').textContent=NAMES[p]+' wins!';note(NAMES[p]+' wins the game.');return true;}return false;}
+function applyPlay(p,c){const hand=players[p],idx=hand.findIndex(x=>x.id===c.id);if(idx<0||!playable(c))return false;hand.splice(idx,1);discard.push(c);let detail=NAMES[p]+' played '+(c.special?c.color.toUpperCase()+' Discard All':c.color.toUpperCase()+' '+c.letter)+'.';if(c.special){const before=hand.length;players[p]=hand.filter(x=>!(x.color===c.color&&!x.special));detail+=' Discard All removed '+(before-players[p].length)+' '+c.color+' letter card(s) from '+(p===0?'your': 'their')+' hand.';}note(detail);selected=null;if(finishIfWon(p)){render();return true;}render();return true;}
+function advance(){current=(current+1)%4;selected=null;render();if(current!==0&&!gameOver)setTimeout(opponentTurn,650);}
+function opponentTurn(){if(gameOver||current===0)return;const p=current,options=players[p].filter(playable);if(options.length){const c=options[Math.floor(Math.random()*options.length)];applyPlay(p,c);}else{drawOne(p);note(NAMES[p]+' drew a card.');if(players[p].length===0){finishIfWon(p);render();return;}}if(!gameOver){advance();}}
+function userPlay(){if(gameOver||current!==0)return;const c=players[0].find(x=>x.id===selected);if(!c||!playable(c))return;applyPlay(0,c);if(!gameOver)advance();}
+function userDraw(){if(gameOver||current!==0||deck.length===0)return;drawOne(0);const c=players[0][players[0].length-1];note('You drew '+c.color.toUpperCase()+' '+(c.special?'Discard All':c.letter)+'.');$('message').textContent='You drew '+c.color.toUpperCase()+' '+(c.special?'Discard All':c.letter)+'. Your turn ends.';render();if(!gameOver)advance();}
+function start(){players=[[],[],[],[]];deck=makeDeck();discard=[];current=0;selected=null;gameOver=false;history=[];for(let p=0;p<4;p++)for(let n=0;n<7;n++)players[p].push(deck.pop());discard.push(deck.pop());note('New game started.');$('message').textContent='Your turn. Choose a playable card or draw.';render();}
+$('playBtn').addEventListener('click',userPlay);$('drawBtn').addEventListener('click',userDraw);$('drawBtn2').addEventListener('click',userDraw);$('newGame').addEventListener('click',start);start();
+})();
+</script>
+</body></html>
