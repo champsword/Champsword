@@ -114,22 +114,50 @@ button.secondary{background:linear-gradient(180deg,#367fb6,#124775);box-shadow:0
 @media(max-height:520px){.loading-content{padding:8px 12px 4vh}.loading-emblem{width:clamp(112px,22vh,185px);height:clamp(112px,22vh,185px);margin-bottom:3px}.loading-subtitle{margin-bottom:12px}.loading-card{width:clamp(42px,6vh,62px);height:clamp(60px,8vh,82px)}.lc-one{left:12%;top:14%}.lc-two{right:12%;top:13%}.lc-three{left:8%;bottom:13%}.lc-four{right:8%;bottom:13%}.loading-progress{height:14px}.loading-caption{margin-top:6px}}
 @media(prefers-reduced-motion:reduce){.loading-emblem,.loading-card,.loading-progress-fill{animation-duration:.01ms;animation-iteration-count:1}}
 </style>
-</head>
+<style id="champsword-exact-splash">
+#loading-screen{position:fixed;inset:0;z-index:9999;display:block;overflow:hidden;background:#a90012;background:radial-gradient(ellipse at 50% 43%,#ed3218 0%,#c70b16 44%,#a40012 100%);opacity:1;visibility:visible;transition:opacity .5s ease,visibility .5s ease}
+#loading-screen.done{opacity:0;visibility:hidden;pointer-events:none}
+.cs-red-glow{position:absolute;left:50%;top:43%;width:min(58vw,650px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,#ffb52c66 0%,#ff762b38 48%,transparent 70%);filter:blur(14px)}
+.cs-globe{position:absolute;left:50%;top:42%;width:clamp(210px,33vw,440px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;overflow:hidden;background:radial-gradient(circle at 34% 25%,#46e76b 0 8%,#168b4c 28%,#0752ad 57%,#042f81 76%,#061d59 100%);box-shadow:0 0 0 5px #ffbd39aa,0 0 35px 18px #ff9d25a0,0 16px 30px #4b001b88,inset -22px -20px 35px #00194c99,inset 12px 9px 28px #b5ff7c66}
+.cs-globe:before{content:"";position:absolute;inset:-8%;border-radius:50%;background:repeating-linear-gradient(20deg,transparent 0 22px,#b9ffb51a 23px 25px,transparent 26px 48px);transform:rotate(-18deg)}
+.cs-land{position:absolute;left:12%;top:13%;width:56%;height:45%;background:linear-gradient(145deg,#b0f04b,#2cba36 55%,#08703c);clip-path:polygon(12% 18%,35% 0,52% 12%,75% 5%,100% 28%,82% 49%,88% 68%,62% 72%,53% 100%,35% 76%,12% 81%,0 48%);filter:drop-shadow(0 5px 4px #003a3c)}
+.cs-land.two{left:57%;top:54%;width:37%;height:34%;background:linear-gradient(145deg,#56dc55,#087c48);transform:rotate(25deg);clip-path:polygon(0 20%,42% 0,100% 18%,82% 54%,100% 80%,42% 100%,19% 64%)}
+.cs-logo{position:absolute;z-index:4;left:50%;top:42%;width:min(64vw,690px);min-height:clamp(86px,16vw,180px);transform:translate(-50%,-50%) rotate(-17deg);display:flex;align-items:center;justify-content:center;padding:0 2.4vw;border:clamp(5px,.8vw,10px) solid #171717;border-radius:48% 42% 48% 43%/50%;background:linear-gradient(165deg,#f32627 0%,#d60017 72%,#9b0016 100%);box-shadow:0 0 0 4px #f6d54e,0 7px 0 #111,0 13px 20px #35000c99,inset 0 3px 8px #ffb2a066}
+.cs-logo span{font-family:Arial Black,Arial,sans-serif;font-size:clamp(34px,7.8vw,91px);font-weight:1000;letter-spacing:-.055em;white-space:nowrap;color:#ffe33b;-webkit-text-stroke:clamp(2px,.45vw,5px)#111;text-shadow:3px 4px 0 #111,6px 7px 0 #252525,0 0 2px #fff;transform:scaleX(.95)}
+.cs-logo small{position:absolute;right:1%;top:-9%;font-size:clamp(10px,1.6vw,18px);font-weight:900;color:#111;transform:rotate(17deg)}
+.cs-floating-card{position:absolute;width:clamp(70px,9vw,120px);height:clamp(100px,13vw,165px);border:4px solid #f7f2df;border-radius:12px;box-shadow:0 7px 16px #45000c88,inset 0 0 0 2px #0003;display:grid;place-items:center;overflow:hidden}
+.cs-floating-card:before{content:"";position:absolute;inset:9px;border:2px solid #fff;border-radius:50% 42% 50% 42%;transform:rotate(-28deg)}
+.cs-floating-card:after{content:"";position:absolute;inset:18% 12%;border:2px solid #fff9;border-radius:50%;transform:rotate(35deg)}
+.cs-floating-card span{position:relative;z-index:2;font-family:Arial Black,Arial,sans-serif;font-size:clamp(32px,5vw,58px);font-weight:1000;color:#fff;text-shadow:2px 3px 0 #111,-1px -1px 0 #111,1px -1px 0 #111,-1px 1px 0 #111;transform:rotate(-12deg)}
+.cs-card-one{left:24%;top:5%;transform:rotate(-39deg);background:linear-gradient(145deg,#ff6251,#a90018)}
+.cs-card-two{right:17%;top:5%;transform:rotate(15deg);background:conic-gradient(#ed3434 0 25%,#ffdc4a 25% 50%,#2376d8 50% 75%,#36bd70 75%)}
+.cs-card-three{left:12%;top:52%;transform:rotate(-34deg);background:linear-gradient(145deg,#f7a72c,#b15b19)}
+.cs-card-four{right:13%;top:42%;transform:rotate(31deg);background:linear-gradient(145deg,#ff6455,#a90018)}
+.cs-loading-dots{position:absolute;left:52%;top:48%;z-index:7;width:66px;height:92px;transform:translate(-50%,-50%) rotate(22deg)}
+.cs-loading-dots i{position:absolute;width:clamp(7px,1.05vw,13px);height:clamp(7px,1.05vw,13px);border-radius:50%;background:#fff;box-shadow:0 1px 4px #66000a66;animation:cs-dot 1s ease-in-out infinite}
+.cs-loading-dots i:nth-child(1){left:5px;top:0;opacity:.45}.cs-loading-dots i:nth-child(2){left:17px;top:18px;opacity:.6;animation-delay:.12s}.cs-loading-dots i:nth-child(3){left:29px;top:36px;opacity:.75;animation-delay:.24s}.cs-loading-dots i:nth-child(4){left:41px;top:54px;opacity:.9;animation-delay:.36s}.cs-loading-dots i:nth-child(5){left:53px;top:72px;animation-delay:.48s}
+.cs-progress{position:absolute;left:50%;top:85%;transform:translate(-50%,-50%);width:min(27vw,420px);height:clamp(28px,6vw,55px);padding:3px;border:3px solid #5c1b15;border-radius:18px;background:linear-gradient(#f5ce52,#d68a17);box-shadow:0 0 0 2px #f6c54e,0 4px 10px #51000a99,inset 0 2px 5px #fff8}
+.cs-progress-fill{height:100%;width:0;border-radius:12px;background:linear-gradient(180deg,#fff17a,#ffbd22 55%,#e98a0a);box-shadow:inset 0 2px 2px #fff9;animation:cs-load 3s ease-out forwards}
+.cs-version{position:absolute;right:4%;bottom:2.5%;color:#f1d8d2;font-family:Arial,sans-serif;font-size:clamp(11px,1.45vw,18px);font-weight:800;line-height:1.7;text-align:right;text-shadow:0 2px 3px #40000b}
+@keyframes cs-load{to{width:100%}}@keyframes cs-dot{0%,100%{transform:scale(.8);opacity:.55}50%{transform:scale(1.2);opacity:1}}
+@media(max-height:520px){.cs-globe{width:min(32vh,260px);top:42%}.cs-logo{width:min(64vw,520px);min-height:clamp(66px,15vh,112px)}.cs-logo span{font-size:clamp(32px,8vh,58px)}.cs-floating-card{width:clamp(52px,9vh,76px);height:clamp(75px,13vh,104px)}.cs-card-one{left:23%;top:3%}.cs-card-two{right:16%;top:3%}.cs-card-three{left:11%;top:51%}.cs-card-four{right:12%;top:40%}.cs-progress{top:85%;height:clamp(22px,6vh,36px)}}
+@media(prefers-reduced-motion:reduce){.cs-loading-dots i,.cs-progress-fill{animation-duration:.01ms;animation-iteration-count:1}}
+</style></head>
 <body>
 <div id="app">
 
 <div id="loading-screen" aria-label="Loading CHAMPSWORD">
- <div class="loading-sky"></div><div class="loading-glow"></div>
- <div class="loading-card lc-one">A</div><div class="loading-card lc-two">H</div><div class="loading-card lc-three">C</div><div class="loading-card lc-four">I</div>
- <div class="loading-content">
-  <div class="loading-emblem"><div class="loading-mountain"></div><div class="loading-wordmark">CHAMP<span>SWORD</span></div></div>
-  <div class="loading-subtitle">The Himalayan Card Arena</div>
-  <div class="loading-progress"><div class="loading-progress-fill"></div></div>
-  <div class="loading-caption">Preparing your table…</div>
- </div>
- <div class="loading-version">CHAMPSWORD · ALPHA</div>
-</div>
-<section id="home" class="screen active">
+ <div class="cs-red-glow"></div>
+ <div class="cs-globe"><div class="cs-land"></div><div class="cs-land two"></div></div>
+ <div class="cs-floating-card cs-card-one"><span>A</span></div>
+ <div class="cs-floating-card cs-card-two"><span>I</span></div>
+ <div class="cs-floating-card cs-card-three"><span>H</span></div>
+ <div class="cs-floating-card cs-card-four"><span>C</span></div>
+ <div class="cs-logo"><span>CHAMPSWORD</span><small>™</small></div>
+ <div class="cs-loading-dots"><i></i><i></i><i></i><i></i><i></i></div>
+ <div class="cs-progress"><div class="cs-progress-fill"></div></div>
+ <div class="cs-version"><div>EngineVersion: 1.0.0</div><div>GameVersion: 1.0.0</div></div>
+</div><section id="home" class="screen active">
  <div class="home-card"><div class="mountain-mark">🏔️</div><div class="brand">CHAMP<em>SWORD</em></div><div class="tag">The Himalayan Card Arena</div><p>Four players. 76 cards. One champion.</p><div class="home-actions"><button id="startGame">PLAY NOW</button><button class="secondary" id="howBtn">HOW TO PLAY</button></div><p style="font-size:12px;margin-top:22px">A–I · Red · Blue · Green · Yellow</p></div>
 </section>
 <section id="game" class="screen">
