@@ -142,22 +142,17 @@ button.secondary{background:linear-gradient(180deg,#367fb6,#124775);box-shadow:0
 @keyframes cs-load{to{width:100%}}@keyframes cs-dot{0%,100%{transform:scale(.8);opacity:.55}50%{transform:scale(1.2);opacity:1}}
 @media(max-height:520px){.cs-globe{width:min(32vh,260px);top:42%}.cs-logo{width:min(64vw,520px);min-height:clamp(66px,15vh,112px)}.cs-logo span{font-size:clamp(32px,8vh,58px)}.cs-floating-card{width:clamp(52px,9vh,76px);height:clamp(75px,13vh,104px)}.cs-card-one{left:23%;top:3%}.cs-card-two{right:16%;top:3%}.cs-card-three{left:11%;top:51%}.cs-card-four{right:12%;top:40%}.cs-progress{top:85%;height:clamp(22px,6vh,36px)}}
 @media(prefers-reduced-motion:reduce){.cs-loading-dots i,.cs-progress-fill{animation-duration:.01ms;animation-iteration-count:1}}
+</style><style id="champsword-splash-production">
+#loading-screen{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#9e0011;opacity:1;visibility:visible;transition:opacity .45s ease,visibility .45s ease}
+#loading-screen.done{opacity:0;visibility:hidden;pointer-events:none}
+#loading-screen img{display:block;width:100%;height:100%;object-fit:fill;max-width:none;max-height:none}
+@media(prefers-reduced-motion:reduce){#loading-screen{transition:none}}
 </style></head>
 <body>
 <div id="app">
 
-<div id="loading-screen" aria-label="Loading CHAMPSWORD">
- <div class="cs-red-glow"></div>
- <div class="cs-globe"><div class="cs-land"></div><div class="cs-land two"></div></div>
- <div class="cs-floating-card cs-card-one"><span>A</span></div>
- <div class="cs-floating-card cs-card-two"><span>I</span></div>
- <div class="cs-floating-card cs-card-three"><span>H</span></div>
- <div class="cs-floating-card cs-card-four"><span>C</span></div>
- <div class="cs-logo"><span>CHAMPSWORD</span><small>™</small></div>
- <div class="cs-loading-dots"><i></i><i></i><i></i><i></i><i></i></div>
- <div class="cs-progress"><div class="cs-progress-fill"></div></div>
- <div class="cs-version"><div>EngineVersion: 1.0.0</div><div>GameVersion: 1.0.0</div></div>
-</div><section id="home" class="screen active">
+<div id="loading-screen" aria-label="Loading CHAMPSWORD"><img src="./loading-screen.svg" alt="CHAMPSWORD loading screen" fetchpriority="high" decoding="async"></div>
+<section id="home" class="screen active">
  <div class="home-card"><div class="mountain-mark">🏔️</div><div class="brand">CHAMP<em>SWORD</em></div><div class="tag">The Himalayan Card Arena</div><p>Four players. 76 cards. One champion.</p><div class="home-actions"><button id="startGame">PLAY NOW</button><button class="secondary" id="howBtn">HOW TO PLAY</button></div><p style="font-size:12px;margin-top:22px">A–I · Red · Blue · Green · Yellow</p></div>
 </section>
 <section id="game" class="screen">
@@ -204,7 +199,7 @@ $('startGame').addEventListener('click',start);$('newGame').addEventListener('cl
 </script>
 
 <script>
-window.addEventListener('load',()=>{const splash=document.getElementById('loading-screen');if(!splash)return;window.setTimeout(()=>{splash.classList.add('done');window.setTimeout(()=>splash.remove(),750)},2900)});
+window.addEventListener('load',()=>{const splash=document.getElementById('loading-screen');if(!splash)return;window.setTimeout(()=>{splash.classList.add('done');window.setTimeout(()=>splash.remove(),500)},3200)});
 </script>
 
 </body></html>
