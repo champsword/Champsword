@@ -10,6 +10,12 @@ workflows:
       - name: Prepare web assets and Capacitor config
         script: |
           npm install
+          rm -rf www
+          mkdir -p www
+          cp index.html loading-screen.svg www/
+          cp -r scripts www/ 2>/dev/null || true
+          cp *.js *.css *.png *.svg *.json www/ 2>/dev/null || true
+          rm -f www/package.json www/package-lock.json www/capacitor.config.json
       - name: Add iOS platform and sync
         script: |
           rm -rf ios
