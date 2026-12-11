@@ -38,6 +38,7 @@ workflows:
             CODE_SIGN_IDENTITY="" \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGNING_ALLOWED=NO
+            IPHONEOS_DEPLOYMENT_TARGET=15.0
       - name: Package valid IPA
         script: |
           mkdir -p Payload
