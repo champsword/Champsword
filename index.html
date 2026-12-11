@@ -229,6 +229,47 @@ button.secondary{background:linear-gradient(180deg,#367fb6,#124775);box-shadow:0
  .controls{min-width:82px}
 }
 </style>
+
+<style id="champsword-ios-layout-correction">
+/* Keep the existing lobby design, but reserve a real top row for its HUD. */
+#home .home-topbar{
+  position:absolute!important;
+  top:max(2%,env(safe-area-inset-top,0px))!important;
+  left:3%!important;right:3%!important;width:94%!important;
+  height:14%!important;min-height:0!important;flex:none!important;
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important;
+  align-items:center!important;gap:clamp(6px,1vw,16px)!important;
+  z-index:6!important;
+}
+#home .profile-panel{width:min(100%,350px)!important;min-width:0!important}
+#home .wallet{min-width:0!important;max-width:100%!important}
+#home .pass-panel{width:min(100%,300px)!important;min-width:0!important}
+#home .mode-grid{top:23%!important;height:57%!important}
+#home .mode-card{min-height:0!important}
+#home .mode-title{margin-bottom:30px!important}
+#home .mode-spark{bottom:7px!important;line-height:1.05!important}
+#home .home-footer{bottom:max(2%,env(safe-area-inset-bottom,0px))!important}
+@media(max-width:760px){
+  #home .home-topbar{left:2%!important;right:2%!important;width:96%!important;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important}
+  #home .profile-panel{gap:5px!important;padding-right:5px!important}
+  #home .wallet{gap:1px!important}
+  #home .wallet-item{gap:3px!important;padding:2px!important;font-size:clamp(11px,1.5vw,16px)!important}
+  #home .pass-panel{padding:4px 6px!important}
+}
+#game .message{top:1%!important;max-width:44%!important}
+#game #p1{left:3%!important;top:8%!important}
+#game #p2{left:50%!important;top:22%!important}
+#game #p3{right:4%!important;top:8%!important;max-width:clamp(130px,15vw,180px)!important}
+#game #p0{left:3%!important;bottom:13%!important}
+@media(max-height:520px){
+  #game .message{top:1%!important;max-width:42%!important}
+  #game #p1,#game #p3{top:8%!important}
+  #game #p2{top:21%!important}
+  #game #p0{bottom:13%!important}
+}
+</style>
+
 </head>
 <body>
 <div id="app">
