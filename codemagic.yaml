@@ -1,48 +1,29 @@
 workflows:
-  ios-unsigned:
+  ios-unsigned-ipa:
     name: Build Champsword Unsigned IPA
+    max_build_duration: 60
     instance_type: mac_mini_m2
-    max_build_duration: 30
     environment:
       node: latest
       xcode: latest
-      cocoapods: default
     scripts:
       - name: Prepare web assets and Capacitor config
         script: |
-          mkdir -p www
-          cp index.html www/
-          cp *.svg www/ 2>/dev/null || true
-          cp *.css www/ 2>/dev/null || true
-          cp *.js www/ 2>/dev/null || true
-          cat << 'EOF' > capacitor.config.json
-          {
-            "appId": "com.champsword.letteruno",
-            "appName": "Champsword",
-            "webDir": "www"
-          }
-          EOF
-      - name: Install dependencies and add iOS platform
+          npm install
+      - name: Add iOS platform and sync
         script: |
-          npm install @capacitor/core @capacitor/cli @capacitor/ios
           rm -rf ios
           npx cap add ios
           npx cap sync ios
       - name: Build unsigned iOS app
         script: |
-          xcodebuild -workspace ios/App/App.xcworkspace \
-            -scheme App \
-            -configuration Release \
-            -sdk iphoneos \
-            -derivedDataPath build \
-            CODE_SIGN_IDENTITY="" \
-            CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGNING_ALLOWED=NO
-            IPHONEOS_DEPLOYMENT_TARGET=15.0
-      - name: Package valid IPA
+          xcodebuild -workspace ios/App/App.xcworkspace -scheme App -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO IPHONEOS_DEPLOYMENT_TARGET=15.0
+      - name: Package unsigned IPA
         script: |
+          rm -rf Payload Champsword.ipa
           mkdir -p Payload
-          cp -r build/Build/Products/Release-iphoneos/App.app Payload/
-          zip -r champsword-ios-unsigned.ipa Payload
+          cp -r build/Build/Products/Release-iphoneos/App.app Payload/App.app
+          zip -qry Champsword.ipa Payload
+          ls -lh Champsword.ipa
     artifacts:
-      - champsword-ios-unsigned.ipa
+      - Champsword.ipa
