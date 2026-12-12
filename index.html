@@ -270,6 +270,178 @@ button.secondary{background:linear-gradient(180deg,#367fb6,#124775);box-shadow:0
 }
 </style>
 
+
+<style id="champsword-screen-layout-final">
+/* Stable landscape layout: keep lobby regions separate and protect all four seats. */
+#home.active{
+  display:flex!important;
+  flex-direction:column!important;
+  justify-content:flex-start!important;
+  align-items:stretch!important;
+  overflow:hidden!important;
+}
+#home .home-topbar{
+  position:absolute!important;
+  top:max(2%,env(safe-area-inset-top,0px))!important;
+  left:2.5%!important;
+  right:2.5%!important;
+  width:95%!important;
+  height:15%!important;
+  min-height:0!important;
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important;
+  align-items:center!important;
+  gap:clamp(5px,1vw,14px)!important;
+  z-index:6!important;
+}
+#home .profile-panel,
+#home .pass-panel{min-width:0!important;max-width:100%!important}
+#home .profile-panel{width:min(100%,320px)!important;height:clamp(44px,11vh,76px)!important}
+#home .pass-panel{justify-self:end;width:min(100%,270px)!important;height:clamp(44px,10vh,70px)!important}
+#home .wallet{min-width:0!important;max-width:100%!important;height:auto!important;gap:clamp(2px,.5vw,7px)!important;padding:3px!important}
+#home .wallet-item{gap:clamp(3px,.6vw,8px)!important;padding:3px 5px!important}
+#home .bank-button{padding:4px 7px!important}
+#home .mode-grid{
+  top:20%!important;
+  left:5%!important;
+  right:5%!important;
+  width:90%!important;
+  height:62%!important;
+  grid-template-columns:repeat(5,minmax(0,1fr))!important;
+  align-items:stretch!important;
+  gap:clamp(5px,1.15vw,16px)!important;
+}
+#home .mode-card{
+  height:100%!important;
+  min-height:0!important;
+  max-height:none!important;
+  padding:clamp(5px,.8vw,12px)!important;
+  justify-content:space-between!important;
+  gap:3px!important;
+}
+#home .mode-art{height:auto!important;flex:1 1 0!important;min-height:0!important}
+#home .mode-title{
+  flex:0 0 auto!important;
+  margin:0 0 clamp(13px,3vh,24px)!important;
+  line-height:1.06!important;
+  overflow-wrap:anywhere!important;
+}
+#home .mode-spark{bottom:5px!important;line-height:1.05!important;padding:0 2px!important}
+#home .home-footer{
+  left:3%!important;right:3%!important;
+  bottom:max(1.5%,env(safe-area-inset-bottom,0px))!important;
+  height:13%!important;
+  min-height:0!important;
+  align-items:flex-end!important;
+  gap:clamp(2px,.8vw,12px)!important;
+}
+#home .footer-action{min-width:0!important;flex:1 1 0!important}
+#home .footer-icon{font-size:clamp(25px,4vw,48px)!important}
+#home .footer-action b{font-size:clamp(8px,1vw,13px)!important}
+@media(max-width:760px){
+  #home .home-topbar{left:1.5%!important;right:1.5%!important;width:97%!important;gap:3px!important}
+  #home .profile-panel{gap:4px!important;padding:3px 5px 3px 3px!important}
+  #home .profile-avatar{width:clamp(30px,6vh,48px)!important;height:clamp(30px,6vh,48px)!important}
+  #home .profile-info b{font-size:clamp(10px,1.35vw,15px)!important}
+  #home .profile-info strong{font-size:clamp(9px,1.15vw,13px)!important}
+  #home .rank-medal{font-size:clamp(17px,2.4vw,25px)!important}
+  #home .wallet-item{font-size:clamp(10px,1.25vw,15px)!important}
+  #home .currency-icon{width:clamp(22px,3.2vw,34px)!important;height:clamp(22px,3.2vw,34px)!important;font-size:clamp(14px,2vw,22px)!important}
+  #home .plus{width:clamp(17px,2.4vw,25px)!important;height:clamp(17px,2.4vw,25px)!important;font-size:15px!important}
+  #home .pass-panel{padding:4px 6px!important}
+  #home .pass-panel b{font-size:clamp(10px,1.35vw,15px)!important}
+  #home .pass-panel small{font-size:clamp(8px,1vw,12px)!important}
+  #home .mode-grid{left:3%;right:3%;width:94%;gap:5px!important}
+  #home .mode-card{border-width:4px!important;padding:4px!important}
+  #home .mode-title{font-size:clamp(10px,1.45vw,15px)!important}
+  #home .mode-spark{font-size:clamp(7px,.9vw,10px)!important}
+  #home .home-footer{left:2%;right:2%;gap:1px!important}
+}
+@media(max-height:520px){
+  #home .home-topbar{height:16%!important}
+  #home .mode-grid{top:20%!important;height:62%!important}
+  #home .home-footer{height:13%!important}
+  #home .mode-title{margin-bottom:clamp(12px,3vh,19px)!important}
+}
+/* Game table: keep the status pill clear of the north seat and keep seat labels inside. */
+#game{min-height:0!important;overflow:hidden!important}
+#game .hud{flex:0 0 auto!important;min-width:0!important}
+#game .arena{flex:1 1 0!important;min-height:0!important;overflow:hidden!important;position:relative!important}
+#game .message{
+  top:1.5%!important;
+  left:50%!important;
+  transform:translateX(-50%)!important;
+  max-width:min(42%,420px)!important;
+  padding:4px 10px!important;
+  font-size:clamp(8px,1vw,12px)!important;
+  z-index:8!important;
+}
+#game .player{
+  box-sizing:border-box!important;
+  width:clamp(108px,15vw,178px)!important;
+  min-width:0!important;
+  max-width:22%!important;
+  padding:clamp(3px,.55vw,7px) clamp(5px,.8vw,10px)!important;
+  gap:clamp(4px,.6vw,8px)!important;
+  z-index:6!important;
+}
+#game .player>div:last-child{min-width:0!important;overflow:hidden!important}
+#game .player strong,#game .player small{
+  display:block!important;
+  max-width:100%!important;
+  overflow:hidden!important;
+  text-overflow:ellipsis!important;
+  white-space:nowrap!important;
+}
+#game .player strong{font-size:clamp(10px,1.2vw,14px)!important}
+#game .player small{font-size:clamp(8px,.95vw,11px)!important}
+#game .player .avatar{
+  flex:0 0 auto!important;
+  width:clamp(27px,3.4vw,42px)!important;
+  height:clamp(27px,3.4vw,42px)!important;
+}
+#game #p1{left:2.5%!important;right:auto!important;top:9%!important;bottom:auto!important;transform:none!important}
+#game #p2{left:50%!important;right:auto!important;top:24%!important;bottom:auto!important;transform:translateX(-50%)!important}
+#game #p3{right:2.5%!important;left:auto!important;top:9%!important;bottom:auto!important;transform:none!important}
+#game #p0{left:2.5%!important;right:auto!important;top:auto!important;bottom:4%!important;transform:none!important}
+#game .backs1{left:18%!important;right:auto!important;top:48%!important}
+#game .backs2{left:50%!important;top:32%!important}
+#game .backs3{right:18%!important;left:auto!important;top:48%!important}
+#game .piles{top:58%!important;gap:clamp(22px,5vw,70px)!important}
+#game .bottom-area{flex:0 0 auto!important;min-height:clamp(94px,17vh,136px)!important;max-height:136px!important}
+#game .hand-panel{min-width:0!important;overflow:hidden!important}
+#game .hand{min-width:0!important;justify-content:flex-start!important}
+#game .controls{flex:0 0 clamp(82px,10vw,126px)!important;min-width:0!important}
+@media(max-height:520px){
+  #game .hud{min-height:25px!important}
+  #game .message{top:1%!important;padding:3px 8px!important}
+  #game #p1,#game #p3{top:8%!important}
+  #game #p2{top:25%!important}
+  #game #p0{bottom:3%!important}
+  #game .backs1,#game .backs3{top:49%!important}
+  #game .backs2{top:34%!important}
+  #game .piles{top:60%!important}
+  #game .bottom-area{min-height:88px!important;max-height:104px!important}
+  #game .hand{min-height:62px!important}
+  #game .hand .playing-card{height:56px!important;width:40px!important}
+}
+@media(max-width:700px) and (orientation:landscape){
+  #game .player{width:clamp(96px,16vw,132px)!important;max-width:22%!important}
+  #game #p1{left:2%!important}
+  #game #p3{right:2%!important}
+  #game .backs1{left:16%!important}
+  #game .backs3{right:16%!important}
+  #game .controls{flex-basis:76px!important}
+  #game .controls button{font-size:9px!important;padding:6px 3px!important}
+}
+/* Final seat spacing pass: reserve the top-center strip for the north player. */
+#game #p2{top:8%!important;left:50%!important;transform:translateX(-50%)!important}
+#game .backs2{top:31%!important}
+#game .piles{top:66%!important}
+#game .message{top:1%!important;max-width:min(38%,390px)!important}
+@media(max-height:520px){#game #p2{top:8%!important}#game .backs2{top:30%!important}#game .piles{top:66%!important}}
+</style>
+
 </head>
 <body>
 <div id="app">
