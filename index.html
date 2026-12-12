@@ -434,6 +434,12 @@ button.secondary{background:linear-gradient(180deg,#367fb6,#124775);box-shadow:0
   #game .controls{flex-basis:76px!important}
   #game .controls button{font-size:9px!important;padding:6px 3px!important}
 }
+/* Final seat spacing pass: reserve the top-center strip for the north player. */
+#game #p2{top:8%!important;left:50%!important;transform:translateX(-50%)!important}
+#game .backs2{top:31%!important}
+#game .piles{top:66%!important}
+#game .message{top:1%!important;max-width:min(38%,390px)!important}
+@media(max-height:520px){#game #p2{top:8%!important}#game .backs2{top:30%!important}#game .piles{top:66%!important}}
 </style>
 
 </head>
