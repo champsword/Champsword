@@ -1994,3 +1994,21 @@ body {
   pointer-events: none;
   opacity: 0;
 }
+
+/* the shout when a seat is down to its last card */
+.uno-call {
+  position: absolute;
+  z-index: 9;
+  font-family: var(--font-d);
+  font-size: 40px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  color: #ffffff;
+  -webkit-text-stroke: 5px #c22a00;
+  paint-order: stroke fill;
+  text-shadow: 0 8px 14px rgba(0, 0, 0, 0.45);
+  white-space: nowrap;
+  pointer-events: none;
+  will-change: transform, opacity;
+}

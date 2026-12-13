@@ -1200,6 +1200,7 @@ function play(pl, idx) {
     win(pl);
     return;
   }
+  if (getHand(pl).length === 1) unoCall(pl);
   next();
   if (prevX) reflowHand(prevX, idx);
 }
@@ -1312,6 +1313,59 @@ function ai(pl) {
       }
     });
   }
+}
+
+/* down to one card: the seat shouts UNO and the badge goes hot */
+function unoCall(pl) {
+  const face = seatFace(pl);
+  const layer = document.getElementById('fly-layer');
+  if (face && layer) {
+    const r = toStage(face.getBoundingClientRect());
+    const tag = document.createElement('span');
+    tag.className = 'uno-call';
+    tag.textContent = 'UNO!';
+    /* keep the shout on screen even when the seat hugs a corner */
+    const cx = Math.min(Math.max(r.x + r.w / 2, 108), STAGE_W - 108);
+    tag.style.left = cx + 'px';
+    tag.style.top = (r.y + r.h * 0.12) + 'px';
+    layer.appendChild(tag);
+    /* the corner seat has a speech bubble right above it, so its shout
+       stays put instead of drifting up through it */
+    const rise = pl === 0 ? 26 : 118;
+    tag.animate([
+      { transform: 'translate(-50%,-50%) scale(.3) rotate(-16deg)', opacity: 0, offset: 0 },
+      { transform: 'translate(-50%,-50%) scale(1.22) rotate(4deg)', opacity: 1, offset: 0.24 },
+      { transform: 'translate(-50%,-50%) scale(1) rotate(-2deg)', opacity: 1, offset: 0.42 },
+      { transform: `translate(-50%,-${rise}%) scale(1) rotate(-2deg)`, opacity: 1, offset: 0.72 },
+      { transform: `translate(-50%,-${rise + 32}%) scale(.92) rotate(-2deg)`, opacity: 0 }
+    ], { duration: 1250, fill: 'backwards', easing: 'cubic-bezier(.2,.8,.3,1)' });
+    setTimeout(() => tag.remove(), 1320);
+  }
+
+  const badge = document.getElementById('c-' + pl);
+  if (badge) {
+    badge.animate([
+      { transform: 'scale(1)', color: 'inherit' },
+      { transform: 'scale(1.7)', color: '#ff4b3c', offset: 0.3 },
+      { transform: 'scale(1.1)', color: '#ff4b3c', offset: 0.62 },
+      { transform: 'scale(1)', color: 'inherit' }
+    ], { duration: 620, easing: 'cubic-bezier(.2,.9,.3,1.3)' });
+  }
+
+  /* the human is on the hook: nudge the pumpkin that calls it */
+  if (pl === 0) {
+    const btn = document.getElementById('uno-btn');
+    if (btn) {
+      btn.animate([
+        { transform: 'scale(1)', filter: 'drop-shadow(0 12px 20px rgba(0,0,0,.5))' },
+        { transform: 'scale(1.18)', filter: 'drop-shadow(0 0 26px rgba(255,196,60,.95))', offset: 0.28 },
+        { transform: 'scale(.96)', filter: 'drop-shadow(0 0 10px rgba(255,196,60,.5))', offset: 0.62 },
+        { transform: 'scale(1.06)', filter: 'drop-shadow(0 0 20px rgba(255,196,60,.8))', offset: 0.82 },
+        { transform: 'scale(1)', filter: 'drop-shadow(0 12px 20px rgba(0,0,0,.5))' }
+      ], { duration: 1100, delay: 260, easing: 'cubic-bezier(.2,.8,.3,1)' });
+    }
+  }
+  beep(720, 'square', 0.18);
 }
 
 /* the round ends: the table throws a gold wave and the winner leaps */
