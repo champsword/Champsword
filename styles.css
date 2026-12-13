@@ -845,8 +845,8 @@ body {
 /* ---------- deck (white tray + card + arrow) ---------- */
 .deck-wrap {
   position: absolute;
-  left: 320px;
-  top: 214px;
+  left: 58px;
+  top: 176px;
   width: 90px;
   height: 140px;
 }
@@ -1535,6 +1535,26 @@ body {
   background: var(--gold-300);
   box-shadow: 0 0 8px rgba(255, 201, 77, 0.7);
 }
+
+.m-actions {
+  display: flex;
+  gap: 14px;
+  justify-content: center;
+  align-items: center;
+}
+
+.m-no {
+  padding: 13px 34px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #5a6672, #2c353d);
+  border: 3px solid #cdd6de;
+  font: 600 18px/1 var(--font-d);
+  letter-spacing: 1.4px;
+  color: #f2f6fa;
+  box-shadow: 0 6px 0 #1b222a, 0 12px 22px rgba(0, 0, 0, 0.45);
+}
+
+.m-no.hidden { display: none; }
 
 .m-ok {
   padding: 13px 42px;

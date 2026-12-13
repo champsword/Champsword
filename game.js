@@ -86,10 +86,29 @@ function sayBubble(msg) {
   b.style.animation = 'popBubble 0.25s ease-out';
 }
 
-function modal(t, h) {
+let modalChoice = null;
+
+function modal(t, h, opts) {
   document.getElementById('m-title').textContent = t;
   document.getElementById('m-body').innerHTML = h;
+  const ok = document.getElementById('m-ok');
+  const no = document.getElementById('m-no');
+  if (opts && opts.onYes) {
+    ok.textContent = opts.yes || 'YES';
+    no.textContent = opts.no || 'NO';
+    no.classList.remove('hidden');
+    modalChoice = opts;
+  } else {
+    ok.textContent = (opts && opts.ok) || 'GOT IT';
+    no.classList.add('hidden');
+    modalChoice = null;
+  }
   document.getElementById('modal').classList.remove('hidden');
+}
+
+function closeModal() {
+  document.getElementById('modal').classList.add('hidden');
+  document.getElementById('m-no').classList.add('hidden');
 }
 
 const sfxBtn = document.getElementById('sfx-btn');
@@ -136,7 +155,19 @@ document.getElementById('back-btn').onclick = () => {
   show('lobby-screen');
 };
 
-document.getElementById('m-ok').onclick = () => document.getElementById('modal').classList.add('hidden');
+document.getElementById('m-ok').onclick = () => {
+  const c = modalChoice;
+  modalChoice = null;
+  closeModal();
+  if (c && c.onYes) c.onYes();
+};
+
+document.getElementById('m-no').onclick = () => {
+  const c = modalChoice;
+  modalChoice = null;
+  closeModal();
+  if (c && c.onNo) c.onNo();
+};
 document.getElementById('uno-btn').onclick = () => { beep(880, 'triangle', 0.22); sayBubble('UNO! 🔥'); };
 document.getElementById('chat-btn').onclick = () => {
   beep(600, 'sine', 0.08);
@@ -172,6 +203,8 @@ function build(mode) {
 
 function start(mode) {
   clearAiTimers();
+  st.pending = false;
+  modalChoice = null;
   st.mode = mode;
   st.deck = build(mode);
   st.hands = [new Array(0), new Array(0), new Array(0), new Array(0)];
@@ -438,10 +471,11 @@ function drawCard() {
 }
 
 document.getElementById('draw-btn').onclick = () => {
-  if (st.turn !== 0 || st.over) return;
+  if (st.turn !== 0 || st.over || st.pending) return;
   beep(360);
-  getHand(0).push(drawCard());
-  next();
+  const drawn = drawCard();
+  getHand(0).push(drawn);
+  render();
   const last = document.querySelector('#h-0 .card:last-child');
   if (last) {
     const m = stageMetrics();
@@ -455,7 +489,28 @@ document.getElementById('draw-btn').onclick = () => {
       { duration: 400, easing: 'cubic-bezier(.2,.9,.3,1)' }
     );
   }
+
+  // a drawn card that fits may be thrown immediately — the player decides
+  if (ok(drawn)) {
+    st.pending = true;
+    setTimeout(() => {
+      modal('You drew ' + cardLabel(drawn),
+        '<p>It matches the pile. Throw it now, or keep it in your hand?</p>',
+        {
+          yes: 'THROW IT', no: 'KEEP IT',
+          onYes: () => { st.pending = false; play(0, getHand(0).length - 1); },
+          onNo: () => { st.pending = false; next(); }
+        });
+    }, 320);
+  } else {
+    setTimeout(() => next(), 320);
+  }
 };
+
+function cardLabel(c) {
+  const name = { red: 'Red', blue: 'Blue', green: 'Green', yellow: 'Yellow' }[c.c] || '';
+  return name + ' ' + (c.t === 'all' ? 'Discard All' : c.v);
+}
 
 function play(pl, idx) {
   if (st.over) return;
@@ -527,8 +582,16 @@ function ai(pl) {
   if (idx !== -1) {
     play(pl, idx);
   } else {
-    hand.push(drawCard());
-    next();
+    const drawn = drawCard();
+    hand.push(drawn);
+    render();
+    if (ok(drawn)) {
+      st.aiTimers.push(setTimeout(() => {
+        if (!st.over && st.turn === pl) play(pl, getHand(pl).length - 1);
+      }, 520));
+    } else {
+      st.aiTimers.push(setTimeout(() => { if (!st.over) next(); }, 320));
+    }
   }
 }
 
