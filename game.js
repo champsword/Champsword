@@ -614,6 +614,15 @@ function layoutFan(pl, n) {
   });
 }
 
+function handOffsets() {
+  const h0 = document.getElementById('h-0');
+  if (!h0) return [];
+  return Array.prototype.map.call(h0.querySelectorAll('.card'), el => {
+    const m = /translateX\((-?[\d.]+)px\)/.exec(el.style.transform || '');
+    return m ? parseFloat(m[1]) : undefined;
+  });
+}
+
 function layoutHand() {
   const h0 = document.getElementById('h-0');
   if (!h0) return;
@@ -624,6 +633,30 @@ function layoutHand() {
     const x = (i - (n - 1) / 2) * pitch;
     el.style.transform = 'translateX(' + x.toFixed(1) + 'px)';
     el.style.zIndex = String(10 + i);
+  });
+}
+
+/* the hand was rebuilt, so slide every card from its old slot to the new one;
+   called after the last render of a turn, before the next paint */
+function reflowHand(prevX, gone) {
+  const h0 = document.getElementById('h-0');
+  if (!h0 || !prevX || !prevX.length) return;
+  Array.prototype.forEach.call(h0.querySelectorAll('.card'), (el, i) => {
+    const m = /translateX\((-?[\d.]+)px\)/.exec(el.style.transform || '');
+    if (!m) return;
+    const x = parseFloat(m[1]);
+    /* every card after the one that left used to sit one slot to the right */
+    const from = prevX[i < gone ? i : i + 1];
+    if (from === undefined || Math.abs(from - x) < 1) return;
+    el.animate([
+      { transform: 'translateX(' + from.toFixed(1) + 'px)' },
+      { transform: 'translateX(' + x.toFixed(1) + 'px)' }
+    ], {
+      duration: 260,
+      delay: i * 26,
+      easing: 'cubic-bezier(.22,.9,.3,1)',
+      fill: 'backwards'
+    });
   });
 }
 
@@ -961,6 +994,7 @@ function play(pl, idx) {
   }
 
   const emptied = !getHand(pl).length;
+  const prevX = pl === 0 ? handOffsets() : null;
   render();
   throwToPile(srcFrom, c, pl, () => playFlourish(c));
 
@@ -971,6 +1005,7 @@ function play(pl, idx) {
     return;
   }
   next();
+  if (prevX) reflowHand(prevX, idx);
 }
 
 /* ---------- turn hand-off ---------- */
