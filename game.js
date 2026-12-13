@@ -171,6 +171,7 @@ function build(mode) {
 }
 
 function start(mode) {
+  clearAiTimers();
   st.mode = mode;
   st.deck = build(mode);
   st.hands = [new Array(0), new Array(0), new Array(0), new Array(0)];
@@ -282,16 +283,71 @@ function flyNode(node, from, to, opts) {
   setTimeout(() => el.remove(), (o.duration || 420) + 120);
 }
 
-function flyToPile(srcRect) {
-  const pile = document.getElementById('discard').getBoundingClientRect();
-  const m = stageMetrics();
-  const to = toStage(pile);
-  const card = document.querySelector('#discard .card');
-  if (!card || !srcRect) return;
+/* card leaves the hand, arcs across the table and lands on the pile */
+function throwToPile(srcRect, card) {
+  const to = toStage(document.getElementById('discard').getBoundingClientRect());
+  const landing = document.querySelector('#discard .card');
+  if (!srcRect || !landing) return;
   const from = toStage(srcRect);
-  // match the pile card's rendered size so the card lands exactly
-  from.w = from.w || to.w;
-  flyNode(card, from, to, { duration: 380, spin: -8, arc: -60 });
+  const layer = document.getElementById('fly-layer');
+  if (!layer) return;
+
+  const el = landing.cloneNode(true);
+  el.classList.add('flying-card');
+  el.style.position = 'absolute';
+  el.style.margin = '0';
+  el.style.left = '0';
+  el.style.top = '0';
+  el.style.width = from.w + 'px';
+  el.style.height = from.h + 'px';
+  el.style.animation = 'none';
+  el.style.zIndex = '5';
+  layer.appendChild(el);
+
+  const dx = to.x - from.x;
+  const dy = to.y - from.y;
+  const s = to.w / from.w;
+
+  const anim = el.animate([
+    { transform: `translate(${from.x}px, ${from.y}px) rotate(0deg) scale(1)`,
+      filter: 'drop-shadow(0 10px 14px rgba(0,0,0,.3))', offset: 0 },
+    { transform: `translate(${from.x + dx * 0.45}px, ${from.y + dy * 0.45 - 86}px) rotate(-17deg) scale(${Math.min(1.02, (1 + s) / 2 + 0.04)})`,
+      filter: 'drop-shadow(0 26px 26px rgba(0,0,0,.4))', offset: 0.46 },
+    { transform: `translate(${from.x + dx * 0.82}px, ${from.y + dy * 0.82 - 22}px) rotate(-6deg) scale(${s * 1.05})`,
+      offset: 0.82 },
+    { transform: `translate(${to.x}px, ${to.y}px) rotate(0deg) scale(${s})`,
+      filter: 'drop-shadow(0 8px 12px rgba(0,0,0,.35))', offset: 1 }
+  ], { duration: 430, easing: 'cubic-bezier(.2,.85,.25,1)' });
+
+  anim.onfinish = () => {
+    el.remove();
+    landing.animate(
+      [{ transform: 'scale(1.07)' }, { transform: 'scale(1)' }],
+      { duration: 190, easing: 'cubic-bezier(.2,.9,.3,1)' }
+    );
+  };
+  setTimeout(() => el.remove(), 700);
+}
+
+/* the played symbol blows up over the table, like the reference */
+function playFlourish(card) {
+  const layer = document.getElementById('fly-layer');
+  if (!layer) return;
+  const to = toStage(document.getElementById('discard').getBoundingClientRect());
+  const el = document.createElement('div');
+  el.className = 'flourish c-' + card.c + (card.t === 'all' ? ' all' : '');
+  el.style.left = (to.x + to.w / 2) + 'px';
+  el.style.top = (to.y + to.h / 2) + 'px';
+  el.textContent = card.t === 'all' ? 'ALL' : card.v;
+  layer.appendChild(el);
+  const a = el.animate([
+    { transform: 'translate(-50%,-50%) scale(.35) rotate(-20deg)', opacity: 0, offset: 0 },
+    { transform: 'translate(-50%,-50%) scale(1.22) rotate(6deg)', opacity: .74, offset: .40 },
+    { transform: 'translate(-50%,-50%) scale(1.04) rotate(3deg)', opacity: .68, offset: .64 },
+    { transform: 'translate(-50%,-50%) scale(1.7) rotate(-3deg)', opacity: 0, offset: 1 }
+  ], { duration: 700, easing: 'cubic-bezier(.2,.75,.3,1)' });
+  a.onfinish = () => el.remove();
+  setTimeout(() => el.remove(), 950);
 }
 
 function dealAnimate() {
@@ -407,6 +463,9 @@ function play(pl, idx) {
   if (pl === 0) {
     const els = document.querySelectorAll('#h-0 .card');
     if (els[idx]) srcRect = els[idx].getBoundingClientRect();
+  } else {
+    const backs = document.querySelectorAll('#h-' + pl + ' > div');
+    if (backs.length) srcRect = backs[backs.length - 1].getBoundingClientRect();
   }
 
   const hand = getHand(pl);
@@ -424,7 +483,10 @@ function play(pl, idx) {
 
   const emptied = !getHand(pl).length;
   render();
-  if (srcRect) flyToPile(srcRect);
+  if (srcRect) {
+    throwToPile(srcRect, c);
+    setTimeout(() => playFlourish(c), 340);
+  }
 
   if (emptied) {
     st.over = true;
@@ -435,12 +497,27 @@ function play(pl, idx) {
   next();
 }
 
+function clearAiTimers() {
+  (st.aiTimers || []).forEach(clearTimeout);
+  st.aiTimers = [];
+}
+
+/* each bot thinks for a random beat, then commits a moment later */
+function scheduleAi() {
+  clearAiTimers();
+  const fast = st.mode === 'gowild';
+  const think = (fast ? 750 : 1300) + Math.random() * (fast ? 900 : 2100);
+  const commit = 220 + Math.random() * 340;
+  st.aiTimers.push(setTimeout(() => {
+    if (st.over || st.turn === 0) return;
+    st.aiTimers.push(setTimeout(() => ai(st.turn), commit));
+  }, think));
+}
+
 function next() {
   st.turn = (st.turn + 1) % 4;
   render();
-  if (st.turn !== 0 && !st.over) {
-    setTimeout(() => ai(st.turn), st.mode === 'gowild' ? 450 : 850);
-  }
+  if (st.turn !== 0 && !st.over) scheduleAi();
 }
 
 function ai(pl) {
@@ -456,6 +533,7 @@ function ai(pl) {
 }
 
 function win(w) {
+  clearAiTimers();
   const m = st.mode === 'gowild' ? 2 : 1;
   if (w === 0) {
     const cg = 200 * m;
