@@ -244,6 +244,7 @@ function start(mode) {
   show('game-screen');
   render();
   requestAnimationFrame(() => requestAnimationFrame(dealAnimate));
+  setTimeout(() => { if (!st.over && st.turn === 0) handOff(0); }, 700);
 }
 
 function ok(card) {
@@ -626,6 +627,33 @@ function layoutHand() {
   });
 }
 
+/* a card you cannot play shrugs it off */
+function badTap(el, wrongTurn) {
+  beep(180, 'square', 0.06);
+  el.classList.add('bad');
+  setTimeout(() => el.classList.remove('bad'), 240);
+  el.animate([
+    { translate: '0 0' },
+    { translate: '-5px 0', offset: 0.18 },
+    { translate: '4px 0', offset: 0.38 },
+    { translate: '-3px 0', offset: 0.58 },
+    { translate: '2px 0', offset: 0.78 },
+    { translate: '0 0' }
+  ], { duration: 210, easing: 'ease-out' });
+  if (wrongTurn) {
+    const pill = document.getElementById('turn-lbl');
+    if (pill) {
+      pill.animate([
+        { transform: 'translateY(0)' },
+        { transform: 'translateY(-4px)', offset: 0.3 },
+        { transform: 'translateY(0)' },
+        { transform: 'translateY(-2px)', offset: 0.75 },
+        { transform: 'translateY(0)' }
+      ], { duration: 260, easing: 'ease-out' });
+    }
+  }
+}
+
 function render() {
   const rc = { red: '#ff5a4d', blue: '#3f95f2', green: '#3fd06a', yellow: '#ffd733' };
   const glow = document.querySelector('.pile-glow');
@@ -652,7 +680,11 @@ function render() {
   getHand(0).forEach((c, i) => {
     const can = st.turn === 0 && ok(c);
     const el = mkCard(c, can);
-    if (can) el.onclick = () => play(0, i);
+    el.onclick = () => {
+      if (st.over || st.pending) return;
+      if (can) { play(0, i); return; }
+      badTap(el, st.turn !== 0);
+    };
     h0.appendChild(el);
   });
   layoutHand();
@@ -660,7 +692,15 @@ function render() {
   document.querySelector('.me-corner').classList.toggle('turn', st.turn === 0);
 
   const nm = ['Your Turn', 'brooooo. 02...', 'Nathalia...', 'BuBu...'];
-  document.getElementById('turn-lbl').textContent = nm.slice(st.turn, st.turn + 1).pop();
+  const lbl = document.getElementById('turn-lbl');
+  const nextLbl = nm.slice(st.turn, st.turn + 1).pop();
+  if (lbl.textContent !== nextLbl) {
+    lbl.textContent = nextLbl;
+    lbl.animate([
+      { opacity: 0, transform: 'translateY(7px)' },
+      { opacity: 1, transform: 'translateY(0)' }
+    ], { duration: 230, easing: 'cubic-bezier(.2,.9,.3,1)' });
+  }
 }
 
 function drawCard() {
@@ -933,6 +973,48 @@ function play(pl, idx) {
   next();
 }
 
+/* ---------- turn hand-off ---------- */
+function seatFace(pl) {
+  const n = pl === 0 ? document.querySelector('.me-corner') : document.getElementById('seat-' + pl);
+  if (!n) return null;
+  return n.querySelector(pl === 0 ? '.me-pic' : '.av-frame');
+}
+
+/* the felt sends a dash round the ring in the direction of play */
+function ringSurge() {
+  const g = document.querySelector('.ring-surge');
+  if (!g) return;
+  Array.prototype.forEach.call(g.querySelectorAll('path'), (p, i) => {
+    let len = 0;
+    try { len = p.getTotalLength(); } catch (e) { return; }
+    p.style.strokeDasharray = (len * 0.17).toFixed(1) + ' ' + (len * 1.4).toFixed(1);
+    p.animate([
+      { strokeDashoffset: len, opacity: 0 },
+      { strokeDashoffset: len * 0.72, opacity: 0.95, offset: 0.16 },
+      { strokeDashoffset: 0, opacity: 0.95, offset: 0.82 },
+      { strokeDashoffset: -len * 0.28, opacity: 0 }
+    ], { duration: 620, delay: i * 70, fill: 'forwards', easing: 'cubic-bezier(.35,.05,.55,1)' });
+  });
+}
+
+/* the turn arriving: the new seat lights up while the ring passes it */
+function handOff(pl) {
+  const face = seatFace(pl);
+  if (face) {
+    const halo = document.createElement('span');
+    halo.className = 'seat-halo';
+    face.appendChild(halo);
+    const a = halo.animate([
+      { transform: 'scale(.82)', opacity: 0.95 },
+      { transform: 'scale(1.10)', opacity: 0.55, offset: 0.55 },
+      { transform: 'scale(1.24)', opacity: 0 }
+    ], { duration: 470, easing: 'cubic-bezier(.2,.7,.4,1)' });
+    a.onfinish = () => halo.remove();
+    setTimeout(() => halo.remove(), 540);
+  }
+  ringSurge();
+}
+
 function clearAiTimers() {
   (st.aiTimers || []).forEach(clearTimeout);
   st.aiTimers = [];
@@ -953,6 +1035,7 @@ function scheduleAi() {
 function next() {
   st.turn = (st.turn + 1) % 4;
   render();
+  if (!st.over) handOff(st.turn);
   if (st.turn !== 0 && !st.over) scheduleAi();
 }
 
