@@ -65,6 +65,7 @@ function getHand(pl) {
 }
 
 let p = 0;
+let splashTo = 0;
 const iv = setInterval(() => {
   p += 25;
   const fill = document.getElementById('bar-fill');
@@ -73,7 +74,7 @@ const iv = setInterval(() => {
   if (txt) txt.textContent = 'Shuffling 76 Letter Cards... ' + Math.min(p, 100) + '%';
   if (p >= 100) {
     clearInterval(iv);
-    setTimeout(() => show('lobby-screen'), 250);
+    splashTo = setTimeout(() => show('lobby-screen'), 250);
   }
 }, 180);
 
@@ -202,6 +203,8 @@ function build(mode) {
 }
 
 function start(mode) {
+  clearInterval(iv);
+  clearTimeout(splashTo);
   clearAiTimers();
   st.pending = false;
   modalChoice = null;
@@ -234,6 +237,8 @@ function start(mode) {
   st.color = first.c;
   st.val = first.v;
 
+  const disc = document.getElementById('discard');
+  if (disc) disc.classList.remove('incoming');
   sayBubble('Hi!');
   startTimer();
   show('game-screen');
@@ -316,50 +321,247 @@ function flyNode(node, from, to, opts) {
   setTimeout(() => el.remove(), (o.duration || 420) + 120);
 }
 
-/* card leaves the hand, arcs across the table and lands on the pile */
-function throwToPile(srcRect, card) {
-  const to = toStage(document.getElementById('discard').getBoundingClientRect());
-  const landing = document.querySelector('#discard .card');
-  if (!srcRect || !landing) return;
-  const from = toStage(srcRect);
+/* ============================================================
+   THROW V2
+   The card is flicked out of the seat at that seat's true angle,
+   tumbles out of the felt plane in 3D, drags a smear and a ground
+   shadow, then snaps onto the pile with a squash and a dust ring.
+   ============================================================ */
+const SEAT_POSE = {
+  0: { rot: 0, skew: 0 },
+  1: { rot: -47, skew: -26 },
+  2: { rot: 0, skew: 0 },
+  3: { rot: 47, skew: 26 }
+};
+
+function seatPose(pl) { return SEAT_POSE[pl] || SEAT_POSE[0]; }
+
+/* dust specks at an arbitrary stage point */
+function dustAt(cx, cy, n, scale) {
   const layer = document.getElementById('fly-layer');
   if (!layer) return;
+  const k = scale || 1;
+  for (let i = 0; i < n; i++) {
+    const d = document.createElement('span');
+    d.className = 'dust';
+    d.style.left = cx + 'px';
+    d.style.top = cy + 'px';
+    layer.appendChild(d);
+    const dx = (i - (n - 1) / 2) * 17 * k + (Math.random() * 14 - 7);
+    const dy = -(10 + Math.random() * 16) * k;
+    d.animate([
+      { transform: 'translate(-50%,-50%) scale(.45)', opacity: 0.78 },
+      { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(${1.5 * k})`, opacity: 0 }
+    ], { duration: 460, easing: 'cubic-bezier(.2,.7,.4,1)' });
+    setTimeout(() => d.remove(), 520);
+  }
+}
 
-  const el = landing.cloneNode(true);
-  el.classList.add('flying-card');
-  el.style.position = 'absolute';
-  el.style.margin = '0';
-  el.style.left = '0';
-  el.style.top = '0';
-  el.style.width = from.w + 'px';
-  el.style.height = from.h + 'px';
-  el.style.animation = 'none';
-  el.style.zIndex = '5';
-  layer.appendChild(el);
+/* the felt takes the hit: a soft ring blooms under the card */
+function impactRing(to) {
+  const layer = document.getElementById('fly-layer');
+  if (!layer) return;
+  const r = document.createElement('span');
+  r.className = 'throw-ring';
+  r.style.width = to.w + 'px';
+  r.style.height = to.w * 0.44 + 'px';
+  r.style.left = (to.x + to.w / 2) + 'px';
+  r.style.top = (to.y + to.h * 0.62) + 'px';
+  layer.appendChild(r);
+  const a = r.animate([
+    { transform: 'translate(-50%,-50%) scale(.45)', opacity: 0.85 },
+    { transform: 'translate(-50%,-50%) scale(1.85)', opacity: 0 }
+  ], { duration: 520, easing: 'cubic-bezier(.15,.75,.3,1)' });
+  a.onfinish = () => r.remove();
+  setTimeout(() => r.remove(), 600);
+}
 
+/* one element's full transform: the individual translate/rotate/scale
+   properties first, then the transform property, exactly like CSS does */
+function cssMatrix(cs) {
+  const m = new DOMMatrix();
+  const tr = cs.translate;
+  if (tr && tr !== 'none') {
+    const p = tr.split(' ').map(parseFloat);
+    m.translateSelf(p[0] || 0, p[1] || 0, p[2] || 0);
+  }
+  const ro = cs.rotate;
+  if (ro && ro !== 'none') {
+    const p = ro.split(' ');
+    if (p.length === 1) m.rotateSelf(parseFloat(p[0]));
+    else m.rotateSelf(parseFloat(p[0]), parseFloat(p[1]), parseFloat(p[2]), parseFloat(p[3]));
+  }
+  const sc = cs.scale;
+  if (sc && sc !== 'none') {
+    const p = sc.split(' ').map(parseFloat);
+    m.scaleSelf(p[0], p[1] === undefined ? p[0] : p[1], p[2] === undefined ? 1 : p[2]);
+  }
+  const tf = cs.transform;
+  if (tf && tf !== 'none') m.multiplySelf(new DOMMatrix(tf));
+  return m;
+}
+
+/* a card in a rotated hand has a slanted bounding box, so the card's real
+   rendered size comes from its composed matrix and only the centre from the box */
+function srcBox(el) {
+  if (!el) return null;
+  const lm = stageMetrics();
+  const r = el.getBoundingClientRect();
+  const m = layerMatrix(el);
+  const w = el.offsetWidth * Math.hypot(m.a, m.b) / lm.scale;
+  const h = el.offsetHeight * Math.hypot(m.c, m.d) / lm.scale;
+  return {
+    x: (r.left + r.width / 2 - lm.left) / lm.scale - w / 2,
+    y: (r.top + r.height / 2 - lm.top) / lm.scale - h / 2,
+    w: w,
+    h: h
+  };
+}
+
+function layerMatrix(el) {
+  const stop = document.getElementById('fly-layer');
+  let m = new DOMMatrix();
+  let n = el;
+  while (n && n !== stop && n.nodeType === 1) {
+    m = cssMatrix(getComputedStyle(n)).multiply(m);
+    n = n.parentElement;
+  }
+  return m;
+}
+
+function throwToPile(from, card, seat, onLand) {
+  const layer = document.getElementById('fly-layer');
+  const disc = document.getElementById('discard');
+  const landing = disc && disc.querySelector('.card');
+  const done = typeof onLand === 'function' ? onLand : function () {};
+  if (!from || !from.w || !landing || !layer) { done(); return; }
+
+  const to = toStage(landing.getBoundingClientRect());
+  const pose = seatPose(seat);
+
+  const sx = to.w / from.w;
+  const sy = to.h / from.h;
   const dx = to.x - from.x;
   const dy = to.y - from.y;
-  const s = to.w / from.w;
+  const lift = Math.min(150, 58 + Math.abs(dy) * 0.24 + Math.abs(dx) * 0.05);
 
-  const anim = el.animate([
-    { transform: `translate(${from.x}px, ${from.y}px) rotate(0deg) scale(1)`,
-      filter: 'drop-shadow(0 10px 14px rgba(0,0,0,.3))', offset: 0 },
-    { transform: `translate(${from.x + dx * 0.45}px, ${from.y + dy * 0.45 - 86}px) rotate(-17deg) scale(${Math.min(1.02, (1 + s) / 2 + 0.04)})`,
-      filter: 'drop-shadow(0 26px 26px rgba(0,0,0,.4))', offset: 0.46 },
-    { transform: `translate(${from.x + dx * 0.82}px, ${from.y + dy * 0.82 - 22}px) rotate(-6deg) scale(${s * 1.05})`,
-      offset: 0.82 },
-    { transform: `translate(${to.x}px, ${to.y}px) rotate(0deg) scale(${s})`,
-      filter: 'drop-shadow(0 8px 12px rgba(0,0,0,.35))', offset: 1 }
-  ], { duration: 430, easing: 'cubic-bezier(.2,.85,.25,1)' });
+  /* the pile stays dark until the throw actually arrives */
+  disc.classList.add('incoming');
 
-  anim.onfinish = () => {
-    el.remove();
-    landing.animate(
-      [{ transform: 'scale(1.07)' }, { transform: 'scale(1)' }],
-      { duration: 190, easing: 'cubic-bezier(.2,.9,.3,1)' }
-    );
+  const cl = landing.cloneNode(true);
+  cl.classList.add('flying-card', 'throw-card');
+  cl.style.position = 'absolute';
+  cl.style.margin = '0';
+  cl.style.left = '0';
+  cl.style.top = '0';
+  cl.style.width = from.w + 'px';
+  cl.style.height = from.h + 'px';
+  cl.style.animation = 'none';
+  cl.style.zIndex = '7';
+  layer.appendChild(cl);
+
+  /* one frame list for every flying layer so they stay in lockstep */
+  const gx0 = 1 + (sx - 1) * 0.10;
+  const gx1 = 1 + (sx - 1) * 0.40;
+  const gx2 = 1 + (sx - 1) * 0.90;
+  const gy0 = 1 + (sy - 1) * 0.10;
+  const gy1 = 1 + (sy - 1) * 0.40;
+  const gy2 = 1 + (sy - 1) * 0.90;
+  /* the card scales about its own centre, so the flight is driven from the
+     two card centres — that lands the scaled card exactly on the pile card */
+  const cx0 = from.x + from.w / 2;
+  const cy0 = from.y + from.h / 2;
+  const cx1 = to.x + to.w / 2;
+  const cy1 = to.y + to.h / 2;
+  const fx = (k, l, o) => {
+    const tx = cx0 + (cx1 - cx0) * k - from.w / 2;
+    const ty = cy0 + (cy1 - cy0) * k - l - from.h / 2;
+    return `translate(${tx.toFixed(1)}px, ${ty.toFixed(1)}px) `
+      + `rotate(${o.rot.toFixed(1)}deg) rotateY(${o.yaw.toFixed(1)}deg) `
+      + `rotateX(${o.pitch.toFixed(1)}deg) skewX(${o.skew.toFixed(1)}deg) `
+      + `scale(${o.sx.toFixed(3)}, ${o.sy.toFixed(3)})`;
   };
-  setTimeout(() => el.remove(), 700);
+
+  const frames = [
+    { offset: 0,    transform: fx(0, 0, { rot: pose.rot, yaw: 0, pitch: 0, skew: pose.skew, sx: 1, sy: 1 }),
+      easing: 'cubic-bezier(.38,.02,.7,.34)' },
+    { offset: 0.17, transform: fx(0.17, lift * 0.34, { rot: pose.rot * 0.6, yaw: -15, pitch: -24, skew: pose.skew * 0.4, sx: gx0, sy: gy0 }),
+      easing: 'cubic-bezier(.2,.72,.4,1)' },
+    { offset: 0.52, transform: fx(0.56, lift, { rot: pose.rot * 0.12 - 9, yaw: -31, pitch: -43, skew: pose.skew * 0.1, sx: gx1, sy: gy1 }),
+      easing: 'cubic-bezier(.34,.3,.6,1)' },
+    { offset: 0.80, transform: fx(0.92, lift * 0.20, { rot: 5, yaw: 11, pitch: -12, skew: 0, sx: gx2, sy: gy2 }),
+      easing: 'cubic-bezier(.4,.1,.75,.5)' },
+    { offset: 1,    transform: fx(1, 0, { rot: 0, yaw: 0, pitch: 0, skew: 0, sx: sx, sy: sy }) }
+  ];
+
+  const dur = 430;
+  const anim = cl.animate(frames, { duration: dur, fill: 'forwards' });
+
+  /* motion smear: two lagging copies of the same flight */
+  const ghosts = [0, 1].map(i => {
+    const g = cl.cloneNode(true);
+    g.classList.remove('throw-card');
+    g.classList.add('throw-ghost');
+    g.style.opacity = '0';
+    layer.appendChild(g);
+    g.animate(frames, { duration: dur, delay: 34 * (i + 1), fill: 'both' });
+    g.animate([
+      { opacity: 0, offset: 0 },
+      { opacity: i ? 0.10 : 0.20, offset: 0.30 },
+      { opacity: 0, offset: 0.94 }
+    ], { duration: dur, delay: 34 * (i + 1), fill: 'both' });
+    return g;
+  });
+
+  /* ground shadow: travels the felt, spreads and fades as the card rises */
+  const sh = document.createElement('span');
+  sh.className = 'throw-shadow';
+  sh.style.width = (from.w * 1.12) + 'px';
+  sh.style.height = (from.w * 0.42) + 'px';
+  layer.appendChild(sh);
+  const sgx = from.x + from.w / 2;
+  const sgy = from.y + from.h - from.h * 0.12;
+  const sgx2 = to.x + to.w / 2;
+  const sgy2 = to.y + to.h - to.h * 0.10;
+  sh.animate([
+    { transform: `translate(${sgx}px, ${sgy}px) translate(-50%,-50%) scale(.72)`, opacity: 0.5, offset: 0 },
+    { transform: `translate(${sgx + (sgx2 - sgx) * 0.11}px, ${sgy + (sgy2 - sgy) * 0.11}px) translate(-50%,-50%) scale(1.05)`, opacity: 0.30, offset: 0.17 },
+    { transform: `translate(${sgx + (sgx2 - sgx) * 0.55}px, ${sgy + (sgy2 - sgy) * 0.55}px) translate(-50%,-50%) scale(1.42)`, opacity: 0.16, offset: 0.52 },
+    { transform: `translate(${sgx + (sgx2 - sgx) * 0.86}px, ${sgy + (sgy2 - sgy) * 0.86}px) translate(-50%,-50%) scale(1.10)`, opacity: 0.34, offset: 0.80 },
+    { transform: `translate(${sgx2}px, ${sgy2}px) translate(-50%,-50%) scale(.9)`, opacity: 0.55, offset: 1 }
+  ], { duration: dur, easing: 'linear', fill: 'forwards' });
+
+  let settled = false;
+  const settle = () => {
+    if (settled) return;
+    settled = true;
+    cl.remove();
+    sh.remove();
+    ghosts.forEach(g => g.remove());
+
+    disc.classList.remove('incoming');
+    const seated = disc.querySelector('.card');
+    if (seated) seated.animate([
+      { transform: 'scale(1.10, .92)', offset: 0 },
+      { transform: 'scale(.97, 1.035)', offset: 0.48 },
+      { transform: 'scale(1.015, .99)', offset: 0.76 },
+      { transform: 'scale(1)', offset: 1 }
+    ], { duration: 300, easing: 'cubic-bezier(.22,.9,.32,1)' });
+
+    const pileDisc = document.querySelector('.pile-disc');
+    if (pileDisc) {
+      pileDisc.animate(
+        [{ transform: 'scale(1)' }, { transform: 'scale(1.07)' }, { transform: 'scale(1)' }],
+        { duration: 320, easing: 'ease-out' }
+      );
+    }
+    impactRing(to);
+    dustAt(to.x + to.w / 2, to.y + to.h * 0.86, 5, 1.15);
+    done();
+  };
+
+  anim.onfinish = settle;
+  setTimeout(settle, dur + 50);
 }
 
 /* the played symbol blows up over the table, like the reference */
@@ -695,14 +897,15 @@ function cardLabel(c) {
 
 function play(pl, idx) {
   if (st.over) return;
-  let srcRect = null;
+  let srcEl = null;
   if (pl === 0) {
     const els = document.querySelectorAll('#h-0 .card');
-    if (els[idx]) srcRect = els[idx].getBoundingClientRect();
+    if (els[idx]) srcEl = els[idx];
   } else {
     const backs = document.querySelectorAll('#h-' + pl + ' > div');
-    if (backs.length) srcRect = backs[backs.length - 1].getBoundingClientRect();
+    if (backs.length) srcEl = backs[backs.length - 1];
   }
+  const srcFrom = srcBox(srcEl);
 
   const hand = getHand(pl);
   const c = hand.splice(idx, 1).pop();
@@ -719,10 +922,7 @@ function play(pl, idx) {
 
   const emptied = !getHand(pl).length;
   render();
-  if (srcRect) {
-    throwToPile(srcRect, c);
-    setTimeout(() => playFlourish(c), 340);
-  }
+  throwToPile(srcFrom, c, pl, () => playFlourish(c));
 
   if (emptied) {
     st.over = true;

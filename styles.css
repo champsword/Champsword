@@ -1029,6 +1029,9 @@ body {
 
 #discard { position: relative; display: grid; place-items: center; }
 
+/* the top card stays hidden while its throw is still in the air */
+#discard.incoming .card { visibility: hidden; }
+
 #discard .card { --cw: 130px; }
 
 .pile-pointer {
@@ -1615,13 +1618,53 @@ body {
 .flourish.all { font-size: 190px; letter-spacing: 2px; -webkit-text-stroke-width: 11px; }
 
 /* ---------- flight layer (deal / play / draw) ---------- */
-.fly-layer { position: absolute; inset: 0; z-index: 60; pointer-events: none; }
+.fly-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  perspective: 1600px;
+  perspective-origin: 50% 46%;
+}
 
 .flying-card {
   position: absolute;
   transform-origin: 50% 50%;
   will-change: transform;
   filter: drop-shadow(0 14px 18px rgba(0, 0, 0, 0.35));
+}
+
+/* ---------- throw v2: 3D card, smear and ground shadow ---------- */
+.throw-card {
+  will-change: transform;
+  filter: drop-shadow(0 20px 24px rgba(8, 16, 4, 0.32));
+}
+
+.throw-ghost {
+  pointer-events: none;
+  filter: blur(1.7px) drop-shadow(0 10px 14px rgba(8, 16, 4, 0.16));
+  will-change: transform, opacity;
+}
+
+.throw-shadow {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(6, 16, 3, 0.62) 0%, rgba(6, 16, 3, 0.34) 44%, rgba(6, 16, 3, 0) 76%);
+  filter: blur(4px);
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.throw-ring {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 50%;
+  border: 3px solid rgba(255, 246, 208, 0.6);
+  box-shadow: 0 0 18px rgba(255, 238, 180, 0.38), inset 0 0 12px rgba(255, 238, 180, 0.28);
+  pointer-events: none;
 }
 
 @keyframes dealIn {
