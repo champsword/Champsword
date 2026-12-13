@@ -3,227 +3,351 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>CHAMPSWORD — Official Letter UNO</title>
-  <link rel="stylesheet" href="styles.css?v=3.0" />
-</head>
-<body>
+  <title>Champsword - Letter UNO</title>
+  <link rel="preconnect" href="https://googleapis.com">
+  <link rel="preconnect" href="https://gstatic.com" crossorigin>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <style>
+    :root {
+      --red: #e52521;
+      --blue: #1877f2;
+      --green: #22b14c;
+      --yellow: #f7c600;
+      --gold-mid: #f5b400;
+    }
 
-  <!-- =========================================
-       PORTRAIT ROTATE LOCK OVERLAY
-       ========================================= -->
-  <div id="rotate-overlay" aria-hidden="true">
-    <div class="rotate-card">
-      <div class="rotate-phone">📱</div>
-      <h2>ROTATE DEVICE</h2>
-      <p>CHAMPSWORD is locked to <strong>Landscape Mode</strong> for the best table view.</p>
-    </div>
-  </div>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
 
-  <!-- =========================================
-       PAGE 1: DEDICATED LOADING SCREEN ONLY
-       ========================================= -->
-  <section id="page-loading" class="screen active">
-    <div class="sunburst"></div>
-    <div class="splash-content">
-      <div class="splash-cards-fan">
-        <div class="mini-fan-card">
-          <span class="mini-corner">A</span>
-          <div class="mini-oval"><span>A</span></div>
-        </div>
-        <div class="mini-fan-card">
-          <span class="mini-corner">B</span>
-          <div class="mini-oval"><span>B</span></div>
-        </div>
-        <div class="mini-fan-card">
-          <span class="mini-corner">C</span>
-          <div class="mini-oval"><span>C</span></div>
-        </div>
-        <div class="mini-fan-card">
-          <span class="mini-corner">🔥</span>
-          <div class="mini-oval"><span>🔥</span></div>
-        </div>
-      </div>
+    html, body {
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: #050b18;
+      font-family: 'Nunito', sans-serif;
+      color: #ffffff;
+    }
 
-      <div class="logo-oval">
-        <div class="logo-title">CHAMPSWORD</div>
-        <div class="logo-sub">LETTER UNO • 76 CARDS</div>
-      </div>
+    .screen {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100dvh;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
 
-      <div class="welcome-text">Welcome to Champsword!</div>
+    .screen.active {
+      display: flex;
+    }
 
-      <div class="loader-wrap">
-        <div id="loader-fill" class="loader-fill"></div>
-      </div>
-      <div id="loader-status" class="loader-status">Shuffling 76 Letter Cards... 0%</div>
-    </div>
-    <div class="version-tag">v1.0.3</div>
-  </section>
+    /* =========================================
+       1. SPLASH SCREEN (FITS LANDSCAPE CLEANLY)
+       ========================================= */
+    #splash-screen {
+      background: radial-gradient(circle at 50% 45%, #961625 0%, #4d0912 65%, #260308 100%);
+      align-items: center;
+      justify-content: center;
+      padding: 12px 16px;
+    }
 
-  <!-- =========================================
-       PAGE 2: DEDICATED SELECT GAME MODE LOBBY
-       ========================================= -->
-  <section id="page-home" class="screen">
-    <header class="top-bar">
-      <div class="profile-pill">
-        <div class="avatar-badge">👑</div>
-        <span class="profile-name">Champ</span>
-        <span class="profile-divider">|</span>
-        <span class="profile-stats">🏆 <span id="stat-trophies">15,684</span> • Pass Lv.19</span>
-      </div>
+    .sunburst-bg {
+      position: absolute;
+      inset: -60%;
+      background: repeating-conic-gradient(
+        from 0deg,
+        rgba(255, 80, 80, 0.14) 0deg 10deg,
+        rgba(50, 0, 8, 0.26) 10deg 20deg
+      );
+      animation: spinSun 45s linear infinite;
+      pointer-events: none;
+    }
 
-      <div class="currency-group">
-        <div class="stat-chip">🪙 <span id="stat-coins">2,450</span></div>
-        <div class="stat-chip">💎 <span id="stat-gems">300</span></div>
-        <button id="btn-sfx-home" class="stat-chip chip-btn" onclick="toggleSfx()">🔊 SFX ON</button>
-        <div class="stat-chip online-chip"><span class="online-dot"></span> ONLINE</div>
-      </div>
-    </header>
+    @keyframes spinSun {
+      to { transform: rotate(360deg); }
+    }
 
-    <main class="home-center">
-      <h1 class="select-mode-heading">SELECT GAME MODE</h1>
+    .splash-vignette {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle, transparent 35%, rgba(12, 0, 4, 0.78) 100%);
+      pointer-events: none;
+    }
 
-      <div class="modes-grid">
-        <div class="mode-card mode-classic" onclick="startGame('CLASSIC')">
-          <div class="mode-badge-box">🃏</div>
-          <h3>CLASSIC</h3>
-          <p>4 Players • Letters A–I &amp; Discard All</p>
-          <span class="mode-play-btn">PLAY</span>
-        </div>
+    .splash-content {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      width: 94%;
+      max-width: 540px;
+      padding-top: 8px;
+    }
 
-        <div class="mode-card mode-gowild" onclick="startGame('GO WILD')">
-          <div class="mode-badge-box">⚡</div>
-          <h3>GO WILD</h3>
-          <p>2× Rewards • Fast AI Turns</p>
-          <span class="mode-play-btn">PLAY</span>
-        </div>
+    .logo-card-fan {
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      height: 76px;
+      margin-bottom: -12px;
+      z-index: 1;
+    }
 
-        <div class="mode-card mode-funpack" onclick="startGame('FUN PACK')">
-          <div class="mode-badge-box">🔥</div>
-          <h3>FUN PACK</h3>
-          <p>Extra Discard All Action Cards</p>
-          <span class="mode-play-btn">PLAY</span>
-        </div>
+    .fan-card {
+      width: 52px;
+      height: 74px;
+      border-radius: 10px;
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.55);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 -7px;
+    }
 
-        <div class="mode-card mode-contest" onclick="startGame('CONTEST')">
-          <div class="mode-badge-box">🏆</div>
-          <h3>CONTEST</h3>
-          <p>Win the Crown (+150 🏆)</p>
-          <span class="mode-play-btn">PLAY</span>
-        </div>
-      </div>
-    </main>
+    .fan-card .corner-val {
+      position: absolute;
+      top: 3px;
+      left: 5px;
+      font-size: 10px;
+      font-weight: 900;
+      color: #fff;
+      text-shadow: 0 1px 2px #000;
+    }
 
-    <footer class="home-footer">
-      <button class="btn-pill btn-secondary" onclick="openModal('modal-rules')">📖 HOW TO PLAY</button>
-      <button class="btn-pill btn-bonus" onclick="claimDailyBonus()">🎁 DAILY BONUS</button>
-      <button class="btn-pill btn-play" onclick="startGame('CLASSIC')">▶ QUICK PLAY</button>
-    </footer>
-  </section>
+    .fan-card .card-oval {
+      width: 36px;
+      height: 52px;
+      background: #ffffff;
+      border-radius: 50%;
+      transform: rotate(22deg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
 
-  <!-- =========================================
-       PAGE 3: DEDICATED 4-PLAYER GAME ARENA
-       ========================================= -->
-  <section id="page-game" class="screen">
-    <div class="game-header">
-      <button class="action-btn btn-new" onclick="goHome()">🏠 HOME</button>
-      <div id="turn-status" class="status-banner">Your Turn — Tap a glowing card or Draw</div>
-      <button id="btn-sfx-game" class="action-btn btn-new" onclick="toggleSfx()">🔊</button>
-    </div>
+    .fan-card .card-oval span {
+      transform: rotate(-22deg);
+      font-family: 'Fredoka', sans-serif;
+      font-size: 24px;
+      font-weight: 700;
+    }
 
-    <div class="arena-middle">
-      <div id="seat-1" class="ai-seat side-seat">
-        <span id="uno-badge-1" class="uno-badge">UNO!</span>
-        <div class="ai-avatar">🧑🏻</div>
-        <div class="ai-name">Player 2</div>
-        <div id="count-1" class="ai-cards">7 cards</div>
-      </div>
+    .red-card { background: linear-gradient(145deg, #ff3b30, #b31217); transform: rotate(-16deg) translateY(6px); }
+    .red-card .card-oval span { color: #d91e26; }
+    .blue-card { background: linear-gradient(145deg, #2b8cff, #0c4da2); transform: rotate(-5deg); }
+    .blue-card .card-oval span { color: #1261c4; }
+    .green-card { background: linear-gradient(145deg, #32d74b, #147a27); transform: rotate(6deg); }
+    .green-card .card-oval span { color: #199432; }
+    .yellow-card { background: linear-gradient(145deg, #ffd60a, #d48c00); transform: rotate(17deg) translateY(6px); }
+    .yellow-card .flame-icon { font-size: 22px; }
 
-      <div class="center-column">
-        <div id="seat-2" class="ai-seat top-seat">
-          <span id="uno-badge-2" class="uno-badge">UNO!</span>
-          <div class="ai-avatar">👩🏽</div>
-          <div class="ai-info">
-            <div class="ai-name">Player 3</div>
-            <div id="count-2" class="ai-cards">7 cards</div>
-          </div>
-        </div>
+    .logo-banner {
+      position: relative;
+      z-index: 3;
+      background: linear-gradient(180deg, #1b2845 0%, #0d1526 100%);
+      border: 3.5px solid var(--gold-mid);
+      box-shadow: 0 0 0 2px #5c3900, 0 8px 20px rgba(0, 0, 0, 0.7);
+      border-radius: 50px;
+      padding: 6px 30px;
+    }
 
-        <div class="table-center">
-          <div id="direction-ring" class="direction-ring ring-red"></div>
+    .logo-banner h1 {
+      font-family: 'Fredoka', sans-serif;
+      font-size: clamp(24px, 4.6vw, 36px);
+      letter-spacing: 2px;
+      background: linear-gradient(180deg, #fff5b8 0%, #ffd000 55%, #e08e00 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 2px 0 #4a2800);
+    }
 
-          <div class="uno-card deck-card" onclick="humanDrawCard()">
-            <div class="deck-oval">
-              <span class="deck-label">CHAMPSWORD</span>
-            </div>
-            <span id="draw-count" class="deck-count">Draw (48)</span>
-          </div>
+    .logo-subtitle-pill {
+      position: relative;
+      z-index: 4;
+      margin-top: -7px;
+      background: linear-gradient(180deg, #e52521 0%, #9c0d11 100%);
+      border: 2px solid #ff9e9c;
+      border-radius: 20px;
+      padding: 2px 16px;
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 1.2px;
+      color: #fff;
+    }
 
-          <div id="discard-pile"></div>
-        </div>
-      </div>
+    .welcome-text {
+      margin-top: 12px;
+      font-size: 15px;
+      font-weight: 800;
+      color: #fff;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.65);
+    }
 
-      <div id="seat-3" class="ai-seat side-seat">
-        <span id="uno-badge-3" class="uno-badge">UNO!</span>
-        <div class="ai-avatar">🧔🏽</div>
-        <div class="ai-name">Player 4</div>
-        <div id="count-3" class="ai-cards">7 cards</div>
-      </div>
-    </div>
+    .loading-bar-wrap {
+      width: 84%;
+      max-width: 360px;
+      height: 13px;
+      margin-top: 8px;
+      background: rgba(20, 4, 8, 0.88);
+      border: 2px solid #b87c14;
+      border-radius: 99px;
+      padding: 2px;
+    }
 
-    <div class="player-zone">
-      <div id="player-hand" class="hand-fan"></div>
+    .loading-bar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, #d98200 0%, #ffd500 55%, #fff29c 100%);
+      transition: width 0.15s ease-out;
+    }
 
-      <div class="player-bar">
-        <div class="player-tag">
-          <span id="uno-badge-0" class="uno-badge">UNO!</span>
-          😎 <strong>You (Champ)</strong> • <span id="count-0">7 cards</span>
-        </div>
-        <button class="action-btn btn-uno" onclick="callUno()">🔥 CALL UNO!</button>
-        <button class="action-btn btn-play-card" onclick="playSelectedCard()">PLAY CARD</button>
-        <button class="action-btn btn-draw" onclick="humanDrawCard()">DRAW CARD</button>
-        <button class="action-btn btn-new" onclick="startGame(currentMode)">NEW GAME</button>
-      </div>
-    </div>
-  </section>
+    .loading-status {
+      margin-top: 5px;
+      font-size: 11px;
+      font-weight: 700;
+      color: rgba(255, 235, 235, 0.9);
+    }
 
-  <!-- =========================================
-       MODALS (RULES, DAILY BONUS, WIN SCREEN)
-       ========================================= -->
-  <div id="modal-rules" class="modal-backdrop">
-    <div class="modal-box">
-      <div class="modal-emoji">🃏</div>
-      <h2>LETTER UNO RULES</h2>
-      <ul class="rules-list">
-        <li><strong>76 Cards Total:</strong> 4 colors (Red, Blue, Green, Yellow) with letters <strong>A–I</strong> (2 copies each) plus <strong>Discard All</strong> cards.</li>
-        <li><strong>Match:</strong> Play a card matching the top discard's <strong>Color</strong> or <strong>Letter</strong>.</li>
-        <li><strong>Discard All (🔥):</strong> Discards all cards of that matching color from your hand at once!</li>
-        <li><strong>UNO Callout:</strong> Tap <strong>CALL UNO!</strong> when you reach 1–2 cards for +50 bonus coins!</li>
-      </ul>
-      <button class="btn-pill btn-play" onclick="closeModal('modal-rules')">GOT IT!</button>
-    </div>
-  </div>
+    .version-tag {
+      position: absolute;
+      bottom: 8px;
+      right: 16px;
+      font-size: 11px;
+      font-weight: 700;
+      color: rgba(255, 255, 255, 0.6);
+      z-index: 3;
+    }
 
-  <div id="modal-bonus" class="modal-backdrop">
-    <div class="modal-box">
-      <div class="modal-emoji">🎁</div>
-      <h2>DAILY BONUS!</h2>
-      <p id="bonus-msg" class="modal-copy">You claimed +250 Coins &amp; +15 Gems!</p>
-      <button class="btn-pill btn-play" onclick="closeModal('modal-bonus')">AWESOME!</button>
-    </div>
-  </div>
+    /* =========================================
+       2. LOBBY SCREEN (SELECT GAME MODE)
+       ========================================= */
+    #lobby-screen {
+      background: radial-gradient(circle at 50% 25%, #163b7a 0%, #0a1b3d 55%, #050d1f 100%);
+      padding: 10px 18px 12px;
+    }
 
-  <div id="modal-win" class="modal-backdrop">
-    <div class="modal-box">
-      <div id="win-icon" class="modal-emoji">🏆</div>
-      <h2 id="win-title">YOU WIN!</h2>
-      <p id="win-subtitle" class="modal-copy">The Letter UNO champion has been crowned!</p>
-      <div class="modal-actions">
-        <button class="btn-pill btn-play" onclick="closeModal('modal-win'); startGame(currentMode);">PLAY AGAIN</button>
-        <button class="btn-pill btn-secondary" onclick="closeModal('modal-win'); goHome();">LOBBY</button>
-      </div>
-    </div>
-  </div>
+    .lobby-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
 
-  <script src="game.js?v=3.0"></script>
-</body>
-</html>
+    .player-badge, .stat-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(6, 17, 40, 0.88);
+      border: 1.5px solid #2b4c8c;
+      border-radius: 99px;
+      padding: 4px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .player-badge .pass-lvl { color: #ffd447; }
+    .header-pills { display: flex; align-items: center; gap: 6px; }
+    .btn-pill { cursor: pointer; }
+    .online-pill { border-color: #1f7a3e; color: #6bff95; }
+    .online-dot { width: 8px; height: 8px; border-radius: 50%; background: #2ee66b; box-shadow: 0 0 8px #2ee66b; }
+
+    .lobby-main {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex: 1;
+    }
+
+    .lobby-title {
+      font-family: 'Fredoka', sans-serif;
+      font-size: clamp(16px, 2.5vw, 22px);
+      letter-spacing: 1.5px;
+      margin-bottom: 10px;
+      text-shadow: 0 3px 8px rgba(0, 0, 0, 0.6);
+    }
+
+    .mode-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      width: 100%;
+      max-width: 800px;
+    }
+
+    .mode-card {
+      border-radius: 16px;
+      padding: 10px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      border: 2px solid rgba(255, 255, 255, 0.55);
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.5), inset 0 2px 6px rgba(255,255,255,0.3);
+      cursor: pointer;
+      transition: transform 0.14s ease;
+    }
+
+    .mode-card:active { transform: scale(0.97); }
+    .mode-classic { background: linear-gradient(180deg, #1d70d1 0%, #0d3a7a 100%); }
+    .mode-gowild  { background: linear-gradient(180deg, #e86f1c 0%, #993208 100%); }
+    .mode-funpack { background: linear-gradient(180deg, #27ae60 0%, #116132 100%); }
+    .mode-contest { background: linear-gradient(180deg, #8e44ad 0%, #4b1c63 100%); }
+
+    .mode-icon-box {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: rgba(0, 0, 0, 0.22);
+      border: 1.5px solid rgba(255, 255, 255, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 6px;
+    }
+
+    .big-emoji { font-size: 26px; }
+    .mini-deck-icon { position: relative; width: 32px; height: 32px; }
+    .mini-deck-icon .mc { position: absolute; width: 18px; height: 25px; border-radius: 4px; border: 1.5px solid #fff; }
+    .mini-deck-icon .mc-r { background: #e52521; left: 2px; top: 3px; transform: rotate(-12deg); }
+    .mini-deck-icon .mc-b { background: #1877f2; right: 2px; top: 3px; transform: rotate(10deg); }
+
+    .mode-card h3 { font-family: 'Fredoka', sans-serif; font-size: 14px; margin-bottom: 3px; }
+    .mode-card p { font-size: 10px; font-weight: 700; color: rgba(255, 255, 255, 0.9); margin-bottom: 8px; }
+
+    .mode-play-btn {
+      width: 82%;
+      padding: 5px 0;
+      border-radius: 99px;
+      border: 1.5px solid rgba(255, 255, 255, 0.7);
+      background: rgba(0, 0, 0, 0.3);
+      color: #ffffff;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .lobby-footer { display: flex; justify-content: center; gap: 12px; }
+    .footer-btn {
+      border-radius: 12px;
+      padding: 7px 16px;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 12px;
+      cursor: pointer;
+      border: 2px solid rgba(255,255,255,0.45);
+    }
