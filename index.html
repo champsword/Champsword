@@ -408,3 +408,318 @@
   }
 
   .center-ring.red { border-color: var(--uno-red); box-shadow: 0 0 40px rgba(237, 28, 36, 0.55), inset 0 0 30px rgba(237, 28, 36, 0.35); }
+
+
+
+  <script>
+  const COLORS = ['red', 'blue', 'green', 'yellow'];
+  const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I'];
+  const PLAYER_NAMES = ['You', 'Player 2', 'Player 3', 'Player 4'];
+
+  let deck = new Array();
+  let discardPile = new Array();
+  let hands = new Array(new Array(), new Array(), new Array(), new Array());
+  let currentTurn = 0;
+  let selectedCardIndex = null;
+  let gameOver = false;
+  let currentMode = 'classic';
+  let aiTimer = null;
+  let soundEnabled = true;
+  let trophies = 15684;
+  let coins = 2450;
+  let dailyClaimed = false;
+
+  const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  function playTone(freq, type = 'sine', duration = 0.12, gainVal = 0.12) {
+    if (!soundEnabled) return;
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + duration);
+  }
+
+  function sfxCard() { playTone(520, 'triangle', 0.09, 0.14); }
+  function sfxDraw() { playTone(340, 'sine', 0.1, 0.12); }
+  function sfxSpecial() {
+    playTone(587, 'triangle', 0.12, 0.15);
+    setTimeout(() => playTone(880, 'triangle', 0.18, 0.15), 90);
+  }
+  function sfxWin() {
+    const notes = new Array(523, 659, 784, 1046);
+    notes.forEach((n, idx) => {
+      setTimeout(() => playTone(n, 'triangle', 0.22, 0.16), idx * 110);
+    });
+  }
+
+  function toggleSound() {
+    soundEnabled = !soundEnabled;
+    document.getElementById('soundBtn').textContent = soundEnabled ? '🔊 SFX ON' : '🔇 SFX OFF';
+    document.getElementById('gameSoundBtn').textContent = soundEnabled ? '🔊' : '🔇';
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.classList.remove('show'), 2100);
+  }
+
+  function claimDailyReward() {
+    if (dailyClaimed) {
+      showToast('Daily bonus already claimed today!');
+      return;
+    }
+    dailyClaimed = true;
+    coins += 250;
+    document.getElementById('coinCount').textContent = coins.toLocaleString();
+    sfxSpecial();
+    showToast('🎁 +250 Coins Claimed!');
+  }
+
+  function openRulesModal() {
+    document.getElementById('rulesModal').classList.add('active');
+  }
+
+  function closeModal(id) {
+    document.getElementById(id).classList.remove('active');
+  }
+
+  function goHome() {
+    clearTimeout(aiTimer);
+    document.getElementById('game').classList.remove('active');
+    document.getElementById('home').classList.add('active');
+  }
+
+  function buildDeck(mode) {
+    const newDeck = new Array();
+    for (const color of COLORS) {
+      for (const letter of LETTERS) {
+        newDeck.push({ color: color, value: letter, type: 'letter' });
+        newDeck.push({ color: color, value: letter, type: 'letter' });
+      }
+      newDeck.push({ color: color, value: 'DISCARD ALL', type: 'discard_all' });
+      if (mode === 'funpack') {
+        newDeck.push({ color: color, value: 'DISCARD ALL', type: 'discard_all' });
+      }
+    }
+    return shuffle(newDeck);
+  }
+
+  function shuffle(arr) {
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const temp = arr.at(i);
+      arr.splice(i, 1, arr.at(j));
+      arr.splice(j, 1, temp);
+    }
+    return arr;
+  }
+
+  function drawFromDeck() {
+    if (deck.length === 0) {
+      if (discardPile.length <= 1) return null;
+      const top = discardPile.pop();
+      deck = shuffle(discardPile);
+      discardPile = new Array(top);
+      showToast('♻️ Reshuffled discard pile into deck!');
+    }
+    return deck.pop();
+  }
+
+  function startMatch(mode = 'classic') {
+    clearTimeout(aiTimer);
+    currentMode = mode;
+    gameOver = false;
+    selectedCardIndex = null;
+    deck = buildDeck(mode);
+    discardPile = new Array();
+    hands = new Array(new Array(), new Array(), new Array(), new Array());
+
+    for (let r = 0; r < 7; r++) {
+      for (let p = 0; p < 4; p++) {
+        hands.at(p).push(drawFromDeck());
+      }
+    }
+
+    let starter = drawFromDeck();
+    while (starter && starter.type !== 'letter') {
+      deck.unshift(starter);
+      starter = drawFromDeck();
+    }
+    discardPile.push(starter);
+
+    currentTurn = 0;
+    document.getElementById('home').classList.remove('active');
+    document.getElementById('game').classList.add('active');
+    sfxCard();
+    updateStatus('Your Turn — Tap a glowing card or Draw!');
+    renderAll();
+  }
+
+  function topDiscard() {
+    return discardPile.at(-1);
+  }
+
+  function isPlayable(card) {
+    const top = topDiscard();
+    if (!top) return true;
+    if (card.color === top.color) return true;
+    if (card.type === 'letter' && top.type === 'letter' && card.value === top.value) return true;
+    if (card.type === 'discard_all' && top.type === 'discard_all') return true;
+    return false;
+  }
+
+  function updateStatus(text) {
+    document.getElementById('statusBanner').textContent = text;
+  }
+
+  function createCardElement(card, options = {}) {
+    const el = document.createElement('div');
+    el.className = 'uno-card ' + card.color;
+    if (options.playable) el.classList.add('playable');
+    if (options.unplayable) el.classList.add('unplayable');
+    if (options.selected) el.classList.add('selected');
+
+    const inner = document.createElement('div');
+    inner.className = 'uno-card-inner';
+
+    const oval = document.createElement('div');
+    oval.className = 'uno-oval';
+    inner.appendChild(oval);
+
+    const cornerLabel = card.type === 'discard_all' ? 'ALL' : card.value;
+
+    const tl = document.createElement('span');
+    tl.className = 'uno-corner tl';
+    tl.textContent = cornerLabel;
+    inner.appendChild(tl);
+
+    const center = document.createElement('div');
+    center.className = 'uno-center-symbol';
+    if (card.type === 'discard_all') {
+      const wrap = document.createElement('div');
+      wrap.className = 'discard-all-badge';
+      const icon = document.createElement('span');
+      icon.className = 'discard-all-stack';
+      icon.textContent = '🃏';
+      const lbl = document.createElement('span');
+      lbl.className = 'discard-all-text';
+      lbl.textContent = 'DISCARD ALL';
+      wrap.appendChild(icon);
+      wrap.appendChild(lbl);
+      center.appendChild(wrap);
+    } else {
+      center.textContent = card.value;
+    }
+    inner.appendChild(center);
+
+    const br = document.createElement('span');
+    br.className = 'uno-corner br';
+    br.textContent = cornerLabel;
+    inner.appendChild(br);
+
+    el.appendChild(inner);
+    return el;
+  }
+
+  function renderAll() {
+    const top = topDiscard();
+
+    const ring = document.getElementById('centerRing');
+    ring.className = 'center-ring ' + (top ? top.color : '');
+
+    const discardSlot = document.getElementById('discardSlot');
+    discardSlot.innerHTML = '';
+    if (top) {
+      discardSlot.appendChild(createCardElement(top));
+    }
+
+    document.getElementById('deckCount').textContent = deck.length;
+
+    for (let p = 0; p < 4; p++) {
+      const pHand = hands.at(p);
+      const badge = document.getElementById('badge-' + p);
+      badge.classList.toggle('active-turn', currentTurn === p && !gameOver);
+      document.getElementById('count-' + p).textContent = pHand.length + ' card' + (pHand.length === 1 ? '' : 's');
+      document.getElementById('uno-' + p).style.display = pHand.length === 1 ? 'inline-block' : 'none';
+
+      if (p > 0) {
+        const mini = document.getElementById('mini-' + p);
+        mini.innerHTML = '';
+        const visibleBacks = Math.min(pHand.length, 8);
+        for (let i = 0; i < visibleBacks; i++) {
+          const b = document.createElement('div');
+          b.className = 'mini-card-back';
+          mini.appendChild(b);
+        }
+      }
+    }
+
+    const handEl = document.getElementById('humanHand');
+    handEl.innerHTML = '';
+    const isHumanTurn = currentTurn === 0 && !gameOver;
+    const humanHand = hands.at(0);
+
+    humanHand.forEach((card, idx) => {
+      const canPlay = isHumanTurn && isPlayable(card);
+      const cardEl = createCardElement(card, {
+        playable: canPlay,
+        unplayable: isHumanTurn && !canPlay,
+        selected: selectedCardIndex === idx
+      });
+
+      cardEl.onclick = () => {
+        if (!isHumanTurn) {
+          showToast('Wait for your turn!');
+          return;
+        }
+        if (!isPlayable(card)) {
+          showToast('Must match ' + top.color.toUpperCase() + ' or ' + top.value);
+          return;
+        }
+        if (selectedCardIndex === idx) {
+          playCard(0, idx);
+        } else {
+          selectedCardIndex = idx;
+          sfxCard();
+          renderAll();
+        }
+      };
+
+      handEl.appendChild(cardEl);
+    });
+
+    const playBtn = document.getElementById('playBtn');
+    const drawBtn = document.getElementById('drawBtn');
+    playBtn.disabled = !(isHumanTurn && selectedCardIndex !== null && isPlayable(humanHand.at(selectedCardIndex)));
+    drawBtn.disabled = !isHumanTurn;
+  }
+
+  function humanPlaySelected() {
+    if (currentTurn !== 0 || gameOver || selectedCardIndex === null) return;
+    playCard(0, selectedCardIndex);
+  }
+
+  function humanDraw() {
+    if (currentTurn !== 0 || gameOver) return;
+    const drawn = drawFromDeck();
+    if (!drawn) return;
+    hands.at(0).push(drawn);
+    selectedCardIndex = null;
+    sfxDraw();
+    showToast('You drew ' + drawn.color.toUpperCase() + ' ' + drawn.value);
+    advanceTurn();
+  }
+
+  function playCard(playerIdx, cardIdx) {
+    const pHand = hands.at(playerIdx);
+    const removed = pHand.splice(cardIdx, 1);
+    const card = removed.at(0);
