@@ -500,9 +500,65 @@ document.getElementById('draw-btn').onclick = () => {
     st.pending = true;
     setTimeout(() => showDrawPop(drawn), 240);
   } else {
-    setTimeout(() => next(), 320);
+    flyDrawToHand(() => next());
   }
 };
+
+/* a dead card is dealt straight into the hand, no prompt */
+function flyDrawToHand(done) {
+  const last = document.querySelector('#h-0 .card:last-child');
+  const deckEl = document.querySelector('.deck-face');
+  const layer = document.getElementById('fly-layer');
+  let finished = false;
+  const finish = () => {
+    if (finished) return;
+    finished = true;
+    const el = layer && layer.querySelector('.flying-card[data-draw]');
+    if (el) el.remove();
+    if (last) {
+      last.style.visibility = '';
+      last.animate(
+        [{ transform: (last.style.transform || '') + ' translateY(-10px) scale(1.06)' },
+         { transform: (last.style.transform || '') + ' translateY(0) scale(1)' }],
+        { duration: 220, easing: 'cubic-bezier(.2,.9,.3,1)' }
+      );
+    }
+    done();
+  };
+
+  if (!last || !deckEl || !layer) { finish(); return; }
+
+  const from = toStage(deckEl.getBoundingClientRect());
+  const to = toStage(last.getBoundingClientRect());
+  const cw = to.w, ch = to.h;
+  const startX = from.x + from.w / 2 - cw / 2;
+  const startY = from.y + from.h / 2 - ch / 2;
+
+  last.style.visibility = 'hidden';
+
+  const el = last.cloneNode(true);
+  el.setAttribute('data-draw', '1');
+  el.classList.add('flying-card');
+  el.style.position = 'absolute';
+  el.style.left = '0';
+  el.style.top = '0';
+  el.style.margin = '0';
+  el.style.transform = 'none';
+  el.style.animation = 'none';
+  el.style.visibility = 'visible';   /* the source card is hidden; the clone must not inherit that */
+  el.style.zIndex = '6';
+  layer.appendChild(el);
+
+  const anim = el.animate([
+    { transform: `translate(${startX}px, ${startY}px) scale(.62) rotate(-8deg)`, opacity: 0, offset: 0 },
+    { opacity: 1, offset: 0.16 },
+    { transform: `translate(${startX + (to.x - startX) * 0.55}px, ${startY + (to.y - startY) * 0.55 - 66}px) scale(.86) rotate(9deg)`, offset: 0.58 },
+    { transform: `translate(${to.x}px, ${to.y}px) scale(1) rotate(0deg)`, opacity: 1, offset: 1 }
+  ], { duration: 520, easing: 'cubic-bezier(.25,.8,.3,1)' });
+
+  anim.onfinish = finish;
+  setTimeout(finish, 760);
+}
 
 /* the drawn card spins out of the deck, then Keep / Play appear under it */
 function showDrawPop(card) {
