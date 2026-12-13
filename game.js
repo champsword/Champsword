@@ -1,34 +1,32 @@
-/* =========================================
-   STATE & SOUND EFFECTS (WEB AUDIO)
-   ========================================= */
-let sfxEnabled = true;
-let coins = 2450;
-let gems = 300;
-let trophies = 15684;
-let bonusClaimed = false;
-let currentMode = 'CLASSIC';
-
 const COLORS = ['red', 'blue', 'green', 'yellow'];
 const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I'];
 
-let deck = [];
-let discardPile = [];
-let hands = [[], [], [], []];
-let currentTurn = 0;
-let selectedCardIndex = -1;
-let unoCalled = [false, false, false, false];
-let gameActive = false;
+let state = {
+  sfx: true,
+  coins: 2450,
+  gems: 300,
+  trophies: 15684,
+  mode: 'classic',
+  deck: [],
+  discard: [],
+  hands: [[], [], [], []],
+  turn: 0,
+  activeColor: 'red',
+  activeValue: 'A',
+  unoCalled: false,
+  gameOver: false
+};
 
+// Web Audio API Sound Effects
 const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-
 function playTone(freq, type = 'sine', duration = 0.12) {
-  if (!sfxEnabled) return;
+  if (!state.sfx) return;
   if (audioCtx.state === 'suspended') audioCtx.resume();
   const osc = audioCtx.createOscillator();
   const gain = audioCtx.createGain();
   osc.type = type;
-  osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-  gain.gain.setValueAtTime(0.14, audioCtx.currentTime);
+  osc.frequency.value = freq;
+  gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
   gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
   osc.connect(gain);
   gain.connect(audioCtx.destination);
@@ -36,292 +34,240 @@ function playTone(freq, type = 'sine', duration = 0.12) {
   osc.stop(audioCtx.currentTime + duration);
 }
 
-function toggleSfx() {
-  sfxEnabled = !sfxEnabled;
-  document.getElementById('btn-sfx-home').textContent = sfxEnabled ? '🔊 SFX ON' : '🔇 SFX OFF';
-  document.getElementById('btn-sfx-game').textContent = sfxEnabled ? '🔊' : '🔇';
-  if (sfxEnabled) playTone(520, 'triangle', 0.1);
+// Screen Switcher
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
 }
 
-/* =========================================
-   STRICT PAGE NAVIGATION (LOADING -> HOME -> GAME)
-   ========================================= */
-function switchPage(pageId) {
-  document.querySelectorAll('.screen').forEach(sec => sec.classList.remove('active'));
-  document.getElementById(pageId).classList.add('active');
-}
-
-function tryLockLandscape() {
-  if (screen.orientation && screen.orientation.lock) {
-    screen.orientation.lock('landscape').catch(() => {});
-  }
-}
-
+// Splash Screen Loading Animation
 window.addEventListener('DOMContentLoaded', () => {
-  tryLockLandscape();
-  switchPage('page-loading');
-
-  let progress = 0;
-  const fillEl = document.getElementById('loader-fill');
-  const statusEl = document.getElementById('loader-status');
+  let pct = 0;
+  const fill = document.getElementById('loading-fill');
+  const status = document.getElementById('loading-status');
 
   const timer = setInterval(() => {
-    progress += Math.floor(Math.random() * 14) + 8;
-    if (progress >= 100) {
-      progress = 100;
-      fillEl.style.width = '100%';
-      statusEl.textContent = 'Ready! Entering Lobby... 100%';
+    pct += 15;
+    if (pct >= 100) {
+      pct = 100;
+      fill.style.width = '100%';
+      status.textContent = 'Shuffling 76 Letter Cards... 100%';
       clearInterval(timer);
-      setTimeout(() => switchPage('page-home'), 380);
+      setTimeout(() => showScreen('lobby-screen'), 450);
     } else {
-      fillEl.style.width = progress + '%';
-      statusEl.textContent = `Shuffling 76 Letter Cards... ${progress}%`;
+      fill.style.width = pct + '%';
+      status.textContent = `Shuffling 76 Letter Cards... ${pct}%`;
     }
-  }, 140);
+  }, 220);
 });
 
-function goHome() {
-  gameActive = false;
-  updateStatsUI();
-  switchPage('page-home');
+// Lobby Controls
+document.getElementById('sfx-toggle').addEventListener('click', (e) => {
+  state.sfx = !state.sfx;
+  e.target.textContent = state.sfx ? '🔊 SFX ON' : '🔇 SFX OFF';
+  playTone(520, 'triangle', 0.1);
+});
+
+document.querySelectorAll('.mode-card').forEach(card => {
+  card.addEventListener('click', () => {
+    playTone(620, 'triangle', 0.12);
+    startGame(card.dataset.mode);
+  });
+});
+
+document.getElementById('btn-quick').addEventListener('click', () => {
+  playTone(660, 'triangle', 0.12);
+  startGame('classic');
+});
+
+document.getElementById('btn-howto').addEventListener('click', () => {
+  playTone(480);
+  openModal(
+    '📖 How to Play Letter UNO',
+    `<p>• <strong>76-Card Deck:</strong> 4 colors (Red, Blue, Green, Yellow), Letters A–I (2 copies each), plus same-color <strong>Discard All (🔥)</strong> cards.<br>
+     • Match the top card by <strong>Color</strong> or <strong>Letter</strong>.<br>
+     • Playing <strong>Discard All (🔥)</strong> clears all cards of that same color from your hand!<br>
+     • You may draw a card anytime even if you have a playable match.</p>`
+  );
+});
+
+document.getElementById('btn-daily').addEventListener('click', () => {
+  playTone(780, 'triangle', 0.2);
+  state.coins += 250;
+  document.getElementById('coin-count').textContent = state.coins.toLocaleString();
+  openModal('🎁 Daily Bonus Claimed!', '<p>You received <strong>+250 Coins</strong>! Come back tomorrow for more rewards.</p>');
+});
+
+document.getElementById('btn-back-lobby').addEventListener('click', () => {
+  state.gameOver = true;
+  showScreen('lobby-screen');
+});
+
+document.getElementById('modal-close').addEventListener('click', () => {
+  document.getElementById('modal-overlay').classList.add('hidden');
+});
+
+function openModal(title, html) {
+  document.getElementById('modal-title').textContent = title;
+  document.getElementById('modal-body').innerHTML = html;
+  document.getElementById('modal-overlay').classList.remove('hidden');
 }
 
-function updateStatsUI() {
-  document.getElementById('stat-coins').textContent = coins.toLocaleString();
-  document.getElementById('stat-gems').textContent = gems.toLocaleString();
-  document.getElementById('stat-trophies').textContent = trophies.toLocaleString();
-}
-
-function claimDailyBonus() {
-  playTone(660, 'triangle', 0.18);
-  if (!bonusClaimed) {
-    bonusClaimed = true;
-    coins += 250;
-    gems += 15;
-    updateStatsUI();
-    document.getElementById('bonus-msg').textContent = 'You claimed +250 Coins & +15 Gems!';
-  } else {
-    document.getElementById('bonus-msg').textContent = 'Daily bonus already claimed today! Come back tomorrow.';
-  }
-  openModal('modal-bonus');
-}
-
-function openModal(id) {
-  document.getElementById(id).classList.add('open');
-}
-
-function closeModal(id) {
-  document.getElementById(id).classList.remove('open');
-}
-
-/* =========================================
-   76-CARD LETTER UNO ENGINE
-   ========================================= */
+// Build 76-Card Deck (4 colors * (9 letters * 2 + 1 Discard All) = 76)
 function buildDeck(mode) {
-  const newDeck = [];
+  const deck = [];
   COLORS.forEach(color => {
     LETTERS.forEach(letter => {
-      newDeck.push({ color, value: letter });
-      newDeck.push({ color, value: letter });
+      deck.push({ color, value: letter, type: 'letter' });
+      deck.push({ color, value: letter, type: 'letter' });
     });
-    const specialCount = mode === 'FUN PACK' ? 2 : 1;
-    for (let i = 0; i < specialCount; i++) {
-      newDeck.push({ color, value: '🔥' });
+    deck.push({ color, value: '🔥', type: 'discard_all' });
+    if (mode === 'funpack') {
+      deck.push({ color, value: '🔥', type: 'discard_all' });
     }
   });
-  return shuffle(newDeck);
-}
-
-function shuffle(arr) {
-  for (let i = arr.length - 1; i > 0; i--) {
+  for (let i = deck.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
-    [arr[i], arr[j]] = [arr[j], arr[i]];
+    [deck[i], deck[j]] = [deck[j], deck[i]];
   }
-  return arr;
+  return deck;
 }
 
 function startGame(mode) {
-  tryLockLandscape();
-  currentMode = mode;
-  deck = buildDeck(mode);
-  discardPile = [];
-  hands = [[], [], [], []];
-  unoCalled = [false, false, false, false];
-  selectedCardIndex = -1;
-  currentTurn = 0;
-  gameActive = true;
+  state.mode = mode;
+  state.deck = buildDeck(mode);
+  state.hands = [[], [], [], []];
+  state.turn = 0;
+  state.unoCalled = false;
+  state.gameOver = false;
 
-  for (let i = 0; i < 7; i++) {
+  const labels = {
+    classic: 'CLASSIC • 76 CARDS',
+    gowild: 'GO WILD • 2× REWARDS',
+    funpack: 'FUN PACK • EXTRA DISCARD ALL',
+    contest: 'CONTEST • +150 TROPHIES'
+  };
+  document.getElementById('arena-mode-label').textContent = labels[mode];
+
+  // Deal 7 cards to each of the 4 players
+  for (let r = 0; r < 7; r++) {
     for (let p = 0; p < 4; p++) {
-      hands[p].push(deck.pop());
+      state.hands[p].push(state.deck.pop());
     }
   }
 
-  let firstCard = deck.pop();
-  while (firstCard.value === '🔥') {
-    deck.unshift(firstCard);
-    firstCard = deck.pop();
+  // Flip first letter card to start discard pile
+  let first = state.deck.pop();
+  while (first.type === 'discard_all') {
+    state.deck.unshift(first);
+    first = state.deck.pop();
   }
-  discardPile.push(firstCard);
+  state.discard = [first];
+  state.activeColor = first.color;
+  state.activeValue = first.value;
 
-  switchPage('page-game');
-  playTone(440, 'triangle', 0.15);
+  showScreen('game-screen');
   renderArena();
-  setStatus(`Your Turn (${mode}) — Tap a glowing card or Draw`);
-}
-
-function topDiscard() {
-  return discardPile[discardPile.length - 1];
 }
 
 function isPlayable(card) {
-  const top = topDiscard();
-  return card.color === top.color || card.value === top.value;
+  return card.color === state.activeColor || card.value === state.activeValue;
 }
 
-function setStatus(msg) {
-  document.getElementById('turn-status').textContent = msg;
-}
-
-function createCardHTML(card, extraClass = '') {
-  return `
-    <div class="uno-card card-${card.color} ${extraClass}">
-      <span class="card-corner corner-tl">${card.value}</span>
-      <div class="card-oval">
-        <span class="card-symbol">${card.value}</span>
-      </div>
-      <span class="card-corner corner-br">${card.value}</span>
-    </div>
+function createCardElement(card, playable = false) {
+  const div = document.createElement('div');
+  div.className = `uno-card color-${card.color}${playable ? ' playable' : ''}`;
+  div.innerHTML = `
+    <span class="tl">${card.value}</span>
+    <div class="oval"><span>${card.value}</span></div>
+    <span class="br">${card.value}</span>
   `;
+  return div;
 }
 
 function renderArena() {
-  const top = topDiscard();
-  document.getElementById('discard-pile').innerHTML = createCardHTML(top);
-  const ring = document.getElementById('direction-ring');
-  ring.className = `direction-ring ring-${top.color}`;
+  // Update ring & discard
+  const ring = document.getElementById('active-ring');
+  const ringColors = { red: '#ff3b30', blue: '#2b8cff', green: '#32d74b', yellow: '#ffd60a' };
+  ring.style.borderColor = ringColors[state.activeColor];
 
-  document.getElementById('draw-count').textContent = `Draw (${deck.length})`;
+  const discardEl = document.getElementById('discard-pile');
+  discardEl.innerHTML = '';
+  const topCard = state.discard[state.discard.length - 1];
+  discardEl.appendChild(createCardElement(topCard));
 
-  for (let p = 0; p < 4; p++) {
-    const countEl = document.getElementById(`count-${p}`);
-    if (countEl) countEl.textContent = `${hands[p].length} card${hands[p].length === 1 ? '' : 's'}`;
+  document.getElementById('deck-count').textContent = state.deck.length;
 
-    const badge = document.getElementById(`uno-badge-${p}`);
-    if (badge) {
-      badge.classList.toggle('show', unoCalled[p] && hands[p].length <= 2);
-    }
-
-    if (p > 0) {
-      document.getElementById(`seat-${p}`).classList.toggle('active-turn', currentTurn === p);
-    }
-  }
-
-  const handContainer = document.getElementById('player-hand');
-  handContainer.innerHTML = '';
-
-  const count = hands[0].length;
-  const overlap = count > 12 ? -32 : count > 9 ? -24 : -12;
-
-  hands[0].forEach((card, idx) => {
-    const canPlay = currentTurn === 0 && isPlayable(card);
-    const wrapper = document.createElement('div');
-    wrapper.innerHTML = createCardHTML(
-      card,
-      `hand-card ${canPlay ? 'playable' : 'unplayable'} ${selectedCardIndex === idx ? 'selected' : ''}`
-    );
-    const cardEl = wrapper.firstElementChild;
-    if (idx > 0) cardEl.style.marginLeft = `${overlap}px`;
-    cardEl.onclick = () => onHumanCardTap(idx);
-    handContainer.appendChild(cardEl);
+  // Render AI hands
+  [1, 2, 3].forEach(p => {
+    document.getElementById(`count-${p}`).textContent = state.hands[p].length;
+    const hEl = document.getElementById(`hand-${p}`);
+    hEl.innerHTML = '';
+    state.hands[p].forEach(() => {
+      const b = document.createElement('div');
+      b.className = 'mini-back';
+      hEl.appendChild(b);
+    });
   });
-}
 
-function onHumanCardTap(idx) {
-  if (!gameActive || currentTurn !== 0) return;
-  const card = hands[0][idx];
-  if (!isPlayable(card)) {
-    playTone(190, 'sawtooth', 0.12);
-    setStatus(`Match ${topDiscard().color.toUpperCase()} or ${topDiscard().value}!`);
-    return;
-  }
-  if (selectedCardIndex === idx) {
-    executePlay(0, idx);
-  } else {
-    selectedCardIndex = idx;
-    playTone(540, 'sine', 0.07);
-    renderArena();
-  }
-}
+  // Render Human hand
+  const p0El = document.getElementById('hand-0');
+  p0El.innerHTML = '';
+  state.hands[0].forEach((card, idx) => {
+    const canPlay = state.turn === 0 && isPlayable(card);
+    const cardEl = createCardElement(card, canPlay);
+    if (canPlay) {
+      cardEl.addEventListener('click', () => playCard(0, idx));
+    }
+    p0El.appendChild(cardEl);
+  });
 
-function playSelectedCard() {
-  if (!gameActive || currentTurn !== 0) return;
-  if (selectedCardIndex >= 0 && isPlayable(hands[0][selectedCardIndex])) {
-    executePlay(0, selectedCardIndex);
-  } else {
-    const autoIdx = hands[0].findIndex(isPlayable);
-    if (autoIdx >= 0) executePlay(0, autoIdx);
-    else setStatus('No playable card — tap DRAW CARD!');
-  }
-}
-
-function callUno() {
-  if (!gameActive) return;
-  if (hands[0].length <= 2 && !unoCalled[0]) {
-    unoCalled[0] = true;
-    coins += 50;
-    updateStatsUI();
-    playTone(780, 'triangle', 0.22);
-    setStatus('🔥 UNO CALLED! +50 Bonus Coins!');
-    renderArena();
-  } else {
-    playTone(220, 'sine', 0.1);
-    setStatus('Call UNO when you have 1 or 2 cards left!');
-  }
+  const names = ['Your Turn', 'Bot Leo Thinking...', 'Bot Maya Thinking...', 'Bot Zara Thinking...'];
+  document.getElementById('turn-banner').textContent = names[state.turn];
 }
 
 function drawFromDeck() {
-  if (deck.length === 0) {
-    if (discardPile.length <= 1) return null;
-    const keepTop = discardPile.pop();
-    deck = shuffle(discardPile);
-    discardPile = [keepTop];
+  if (state.deck.length === 0) {
+    const top = state.discard.pop();
+    state.deck = state.discard.sort(() => Math.random() - 0.5);
+    state.discard = [top];
   }
-  return deck.pop();
+  return state.deck.pop();
 }
 
-function humanDrawCard() {
-  if (!gameActive || currentTurn !== 0) return;
-  const drawn = drawFromDeck();
-  if (drawn) {
-    hands[0].push(drawn);
-    unoCalled[0] = false;
-    playTone(330, 'sine', 0.1);
-  }
-  selectedCardIndex = -1;
+// Human Draw Button (allowed even when playable cards exist)
+document.getElementById('draw-pile').addEventListener('click', () => {
+  if (state.turn !== 0 || state.gameOver) return;
+  playTone(360, 'sine', 0.1);
+  state.hands[0].push(drawFromDeck());
   advanceTurn();
-}
+});
 
-function executePlay(playerIdx, cardIdx) {
-  const played = hands[playerIdx].splice(cardIdx, 1)[0];
-  discardPile.push(played);
-  selectedCardIndex = -1;
-  playTone(620, 'triangle', 0.14);
+document.getElementById('btn-uno').addEventListener('click', () => {
+  state.unoCalled = true;
+  playTone(880, 'triangle', 0.2);
+});
 
-  if (played.value === '🔥') {
-    const sameColor = hands[playerIdx].filter(c => c.color === played.color);
-    hands[playerIdx] = hands[playerIdx].filter(c => c.color !== played.color);
-    sameColor.forEach(c => discardPile.push(c));
-    playTone(840, 'triangle', 0.22);
+function playCard(playerIdx, cardIdx) {
+  if (state.gameOver) return;
+  const hand = state.hands[playerIdx];
+  const card = hand.splice(cardIdx, 1)[0];
+
+  state.discard.push(card);
+  state.activeColor = card.color;
+  state.activeValue = card.value;
+  playTone(540, 'triangle', 0.14);
+
+  // Same-color Discard All rule
+  if (card.type === 'discard_all') {
+    state.hands[playerIdx] = state.hands[playerIdx].filter(c => c.color !== card.color);
   }
 
-  if (hands[playerIdx].length > 2) unoCalled[playerIdx] = false;
-  if (playerIdx > 0 && hands[playerIdx].length === 1) unoCalled[playerIdx] = true;
-
-  renderArena();
-
-  if (hands[playerIdx].length === 0) {
-    endMatch(playerIdx);
+  // Check Win
+  if (state.hands[playerIdx].length === 0) {
+    state.gameOver = true;
+    renderArena();
+    handleWin(playerIdx);
     return;
   }
 
@@ -329,56 +275,42 @@ function executePlay(playerIdx, cardIdx) {
 }
 
 function advanceTurn() {
-  currentTurn = (currentTurn + 1) % 4;
+  state.turn = (state.turn + 1) % 4;
   renderArena();
 
-  if (currentTurn === 0) {
-    setStatus('Your Turn — Tap a glowing card or Draw');
-  } else {
-    const names = ['You', 'Player 2', 'Player 3', 'Player 4'];
-    setStatus(`${names[currentTurn]} is thinking...`);
-    const delay = currentMode === 'GO WILD' ? 450 : 800;
-    setTimeout(() => runAiTurn(currentTurn), delay);
+  if (state.turn !== 0 && !state.gameOver) {
+    const delay = state.mode === 'gowild' ? 500 : 900;
+    setTimeout(() => runAiTurn(state.turn), delay);
   }
 }
 
-function runAiTurn(aiIdx) {
-  if (!gameActive || currentTurn !== aiIdx) return;
-  const validIdx = hands[aiIdx].findIndex(isPlayable);
-  if (validIdx >= 0) {
-    executePlay(aiIdx, validIdx);
+function runAiTurn(p) {
+  if (state.gameOver || state.turn !== p) return;
+  const hand = state.hands[p];
+  const playableIdx = hand.findIndex(isPlayable);
+
+  if (playableIdx !== -1) {
+    playCard(p, playableIdx);
   } else {
-    const drawn = drawFromDeck();
-    if (drawn) hands[aiIdx].push(drawn);
-    playTone(300, 'sine', 0.08);
+    hand.push(drawFromDeck());
     advanceTurn();
   }
 }
 
-function endMatch(winnerIdx) {
-  gameActive = false;
-  const names = ['You (Champ)', 'Player 2', 'Player 3', 'Player 4'];
-  const winIcon = document.getElementById('win-icon');
-  const winTitle = document.getElementById('win-title');
-  const winSub = document.getElementById('win-subtitle');
-
-  if (winnerIdx === 0) {
-    const mult = currentMode === 'GO WILD' ? 2 : 1;
-    const coinReward = 200 * mult;
-    const trophyReward = currentMode === 'CONTEST' ? 150 : 35 * mult;
-    coins += coinReward;
-    trophies += trophyReward;
-    updateStatsUI();
-
-    winIcon.textContent = '🏆';
-    winTitle.textContent = 'YOU WIN!';
-    winSub.textContent = `Champion crowned! Earned +${coinReward} Coins & +${trophyReward} Trophies!`;
+function handleWin(winner) {
+  const mult = state.mode === 'gowild' ? 2 : 1;
+  if (winner === 0) {
+    const coinGain = 200 * mult;
+    const trophyGain = state.mode === 'contest' ? 150 : 35 * mult;
+    state.coins += coinGain;
+    state.trophies += trophyGain;
+    document.getElementById('coin-count').textContent = state.coins.toLocaleString();
+    document.getElementById('trophy-count').textContent = state.trophies.toLocaleString();
     playTone(880, 'triangle', 0.35);
+    openModal('🏆 Victory!', `<p>You emptied your hand first!<br><strong>+${coinGain} Coins</strong> • <strong>+${trophyGain} Trophies</strong></p>`);
   } else {
-    winIcon.textContent = '🥈';
-    winTitle.textContent = `${names[winnerIdx]} WINS!`;
-    winSub.textContent = 'Good match! Jump back in to claim the crown.';
-    playTone(240, 'sawtooth', 0.25);
+    const names = ['You', 'Bot Leo', 'Bot Maya', 'Bot Zara'];
+    openModal('Game Over', `<p><strong>${names[winner]}</strong> won this round! Try again to claim the crown.</p>`);
   }
-  openModal('modal-win');
+  showScreen('lobby-screen');
 }
