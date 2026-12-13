@@ -1361,6 +1361,12 @@ body {
   100% { background-position: 4% 0; }
 }
 
+/* tapping a card you cannot play */
+.p-hand .card.bad {
+  transition: none;
+  box-shadow: 0 4px 0 #cec6b4, 0 0 0 3px rgba(255, 86, 66, 0.95), 0 0 22px rgba(255, 70, 50, 0.7), 0 12px 20px rgba(0, 0, 0, 0.5);
+}
+
 /* ---------- player hand ---------- */
 .p-hand {
   position: absolute;

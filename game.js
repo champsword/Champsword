@@ -634,12 +634,12 @@ function badTap(el, wrongTurn) {
   setTimeout(() => el.classList.remove('bad'), 240);
   el.animate([
     { translate: '0 0' },
-    { translate: '-5px 0', offset: 0.18 },
-    { translate: '4px 0', offset: 0.38 },
-    { translate: '-3px 0', offset: 0.58 },
-    { translate: '2px 0', offset: 0.78 },
+    { translate: '-7px 0', offset: 0.16 },
+    { translate: '6px 0', offset: 0.36 },
+    { translate: '-4px 0', offset: 0.56 },
+    { translate: '3px 0', offset: 0.76 },
     { translate: '0 0' }
-  ], { duration: 210, easing: 'ease-out' });
+  ], { duration: 220, easing: 'ease-out' });
   if (wrongTurn) {
     const pill = document.getElementById('turn-lbl');
     if (pill) {
