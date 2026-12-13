@@ -481,19 +481,6 @@ document.getElementById('draw-btn').onclick = () => {
   const drawn = drawCard();
   getHand(0).push(drawn);
   render();
-  const last = document.querySelector('#h-0 .card:last-child');
-  if (last) {
-    const m = stageMetrics();
-    const deck = toStage(document.querySelector('.deck-face').getBoundingClientRect());
-    const r = toStage(last.getBoundingClientRect());
-    last.animate(
-      [
-        { translate: (deck.x - r.x) + 'px ' + (deck.y - r.y) + 'px', scale: '.6', opacity: 0 },
-        { translate: '0 0', scale: '1', opacity: 1 }
-      ],
-      { duration: 400, easing: 'cubic-bezier(.2,.9,.3,1)' }
-    );
-  }
 
   // a drawn card that fits may be thrown immediately — the player decides
   if (ok(drawn)) {
