@@ -766,6 +766,19 @@ document.getElementById('draw-btn').onclick = () => {
   }
 };
 
+/* the card that just arrived tips up out of the hand for a beat, so you
+   actually register what you drew before it settles */
+function peekCard(el) {
+  if (!el) return;
+  el.animate([
+    { rotate: '0deg', translate: '0 0', scale: '1' },
+    { rotate: '-7deg', translate: '0 -15px', scale: '1.06', offset: 0.30 },
+    { rotate: '-7deg', translate: '0 -15px', scale: '1.06', offset: 0.58 },
+    { rotate: '2.5deg', translate: '0 0', scale: '0.985', offset: 0.84 },
+    { rotate: '0deg', translate: '0 0', scale: '1' }
+  ], { duration: 340, easing: 'cubic-bezier(.22,.9,.3,2)' });
+}
+
 /* a dead card is dealt straight into the hand, no prompt */
 function flyDrawToHand(done) {
   const last = document.querySelector('#h-0 .card:last-child');
@@ -778,17 +791,17 @@ function flyDrawToHand(done) {
     finished = true;
     const el = layer && layer.querySelector('.flying-card[data-draw]');
     if (el) { if (el.__shadow) el.__shadow.remove(); el.remove(); }
+    puff();
     if (last) {
       last.style.visibility = '';
-      const base = last.style.transform || '';
-      last.animate(
-        [{ transform: base + ' translateY(-6px) scale(1.05)' },
-         { transform: base + ' translateY(0) scale(1)' }],
-        { duration: 170, easing: 'cubic-bezier(.2,.9,.3,1)' }
-      );
+      peekCard(last);
+      /* next() rebuilds the hand, so let the peek finish first; if the player
+         plays the card in the meantime the turn has already moved on */
+      const turnAt = st.turn;
+      setTimeout(() => { if (st.turn === turnAt && !st.over) done(); }, 340);
+    } else {
+      done();
     }
-    puff();
-    done();
   };
 
   if (!last || !deckEl || !layer) { finish(); return; }
