@@ -1314,8 +1314,62 @@ function ai(pl) {
   }
 }
 
+/* the round ends: the table throws a gold wave and the winner leaps */
+function victoryPulse(w) {
+  feltShock('#ffd447');
+
+  const face = seatFace(w);
+  if (face) {
+    const halo = document.createElement('span');
+    halo.className = 'seat-halo win';
+    face.appendChild(halo);
+    halo.animate([
+      { transform: 'scale(.6)', opacity: 0 },
+      { transform: 'scale(1.05)', opacity: 1, offset: 0.28 },
+      { transform: 'scale(1.5)', opacity: 0 }
+    ], { duration: 900, easing: 'cubic-bezier(.2,.7,.35,1)' });
+    setTimeout(() => halo.remove(), 940);
+
+    face.animate([
+      { transform: 'translateY(0) scale(1)' },
+      { transform: 'translateY(-15px) scale(1.13)', offset: 0.32 },
+      { transform: 'translateY(0) scale(0.95)', offset: 0.62 },
+      { transform: 'translateY(-7px) scale(1.05)', offset: 0.82 },
+      { transform: 'translateY(0) scale(1)' }
+    ], { duration: 820, delay: 90, easing: 'cubic-bezier(.3,.7,.4,1)' });
+  }
+
+  /* a handful of gold sparks off the pile */
+  const layer = document.getElementById('fly-layer');
+  const pile = document.getElementById('discard');
+  if (layer && pile) {
+    const to = toStage(pile.getBoundingClientRect());
+    for (let i = 0; i < 14; i++) {
+      const sp = document.createElement('span');
+      sp.className = 'win-spark';
+      sp.style.left = (to.x + to.w / 2) + 'px';
+      sp.style.top = (to.y + to.h / 2) + 'px';
+      layer.appendChild(sp);
+      const ang = (i / 14) * Math.PI * 2 + Math.random() * 0.4;
+      const dist = 90 + Math.random() * 110;
+      sp.animate([
+        { transform: 'translate(-50%,-50%) scale(.3)', opacity: 0 },
+        { transform: `translate(calc(-50% + ${Math.cos(ang) * dist * 0.55}px), calc(-50% + ${Math.sin(ang) * dist * 0.55}px)) scale(1.1)`, opacity: 1, offset: 0.4 },
+        { transform: `translate(calc(-50% + ${Math.cos(ang) * dist}px), calc(-50% + ${Math.sin(ang) * dist - 26}px)) scale(.35)`, opacity: 0 }
+      ], { duration: 760 + Math.random() * 220, delay: 60 + i * 22, fill: 'backwards', easing: 'cubic-bezier(.2,.7,.4,1)' });
+      setTimeout(() => sp.remove(), 1200);
+    }
+  }
+}
+
 function win(w) {
   clearAiTimers();
+  /* the winning card is still in the air, so the celebration waits for it */
+  setTimeout(() => victoryPulse(w), 380);
+  setTimeout(() => showResult(w), 1320);
+}
+
+function showResult(w) {
   const m = st.mode === 'gowild' ? 2 : 1;
   if (w === 0) {
     const cg = 200 * m;
