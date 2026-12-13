@@ -7,9 +7,9 @@ let state = {
   gems: 300,
   trophies: 15684,
   mode: 'classic',
-  deck: [],
-  discard: [],
-  hands: [[], [], [], []],
+  deck: new Array(0),
+  discard: new Array(0),
+  hands: new Array(4),
   turn: 0,
   activeColor: 'red',
   activeValue: 'A',
@@ -17,49 +17,64 @@ let state = {
   gameOver: false
 };
 
-// Web Audio API Sound Effects
-const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+// Safe lazy AudioContext (only created after user interaction)
+let audioCtx = null;
 function playTone(freq, type = 'sine', duration = 0.12) {
   if (!state.sfx) return;
-  if (audioCtx.state === 'suspended') audioCtx.resume();
-  const osc = audioCtx.createOscillator();
-  const gain = audioCtx.createGain();
-  osc.type = type;
-  osc.frequency.value = freq;
-  gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
-  gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
-  osc.connect(gain);
-  gain.connect(audioCtx.destination);
-  osc.start();
-  osc.stop(audioCtx.currentTime + duration);
+  try {
+    if (!audioCtx) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (Ctx) audioCtx = new Ctx();
+    }
+    if (!audioCtx) return;
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + duration);
+  } catch (err) {
+    // Ignore audio errors on restricted browsers
+  }
 }
 
-// Screen Switcher
 function showScreen(id) {
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-  document.getElementById(id).classList.add('active');
+  const target = document.getElementById(id);
+  if (target) target.classList.add('active');
 }
 
-// Splash Screen Loading Animation
-window.addEventListener('DOMContentLoaded', () => {
+// Guaranteed Splash Screen Loader
+function startSplashLoader() {
   let pct = 0;
   const fill = document.getElementById('loading-fill');
   const status = document.getElementById('loading-status');
 
   const timer = setInterval(() => {
-    pct += 15;
+    pct += 20;
     if (pct >= 100) {
       pct = 100;
-      fill.style.width = '100%';
-      status.textContent = 'Shuffling 76 Letter Cards... 100%';
+      if (fill) fill.style.width = '100%';
+      if (status) status.textContent = 'Shuffling 76 Letter Cards... 100%';
       clearInterval(timer);
-      setTimeout(() => showScreen('lobby-screen'), 450);
+      setTimeout(() => showScreen('lobby-screen'), 350);
     } else {
-      fill.style.width = pct + '%';
-      status.textContent = `Shuffling 76 Letter Cards... ${pct}%`;
+      if (fill) fill.style.width = pct + '%';
+      if (status) status.textContent = 'Shuffling 76 Letter Cards... ' + pct + '%';
     }
-  }, 220);
-});
+  }, 200);
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', startSplashLoader);
+} else {
+  startSplashLoader();
+}
 
 // Lobby Controls
 document.getElementById('sfx-toggle').addEventListener('click', (e) => {
@@ -113,22 +128,23 @@ function openModal(title, html) {
   document.getElementById('modal-overlay').classList.remove('hidden');
 }
 
-// Build 76-Card Deck (4 colors * (9 letters * 2 + 1 Discard All) = 76)
 function buildDeck(mode) {
-  const deck = [];
+  const deck = new Array(0);
   COLORS.forEach(color => {
     LETTERS.forEach(letter => {
-      deck.push({ color, value: letter, type: 'letter' });
-      deck.push({ color, value: letter, type: 'letter' });
+      deck.push({ color: color, value: letter, type: 'letter' });
+      deck.push({ color: color, value: letter, type: 'letter' });
     });
-    deck.push({ color, value: '🔥', type: 'discard_all' });
+    deck.push({ color: color, value: '🔥', type: 'discard_all' });
     if (mode === 'funpack') {
-      deck.push({ color, value: '🔥', type: 'discard_all' });
+      deck.push({ color: color, value: '🔥', type: 'discard_all' });
     }
   });
   for (let i = deck.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
-    [deck[i], deck[j]] = [deck[j], deck[i]];
+    const temp = deck.at(i);
+    deck.splice(i, 1, deck.at(j));
+    deck.splice(j, 1, temp);
   }
   return deck;
 }
@@ -136,7 +152,7 @@ function buildDeck(mode) {
 function startGame(mode) {
   state.mode = mode;
   state.deck = buildDeck(mode);
-  state.hands = [[], [], [], []];
+  state.hands = [new Array(0), new Array(0), new Array(0), new Array(0)];
   state.turn = 0;
   state.unoCalled = false;
   state.gameOver = false;
@@ -149,14 +165,12 @@ function startGame(mode) {
   };
   document.getElementById('arena-mode-label').textContent = labels[mode];
 
-  // Deal 7 cards to each of the 4 players
   for (let r = 0; r < 7; r++) {
     for (let p = 0; p < 4; p++) {
-      state.hands[p].push(state.deck.pop());
+      state.hands.at(p).push(state.deck.pop());
     }
   }
 
-  // Flip first letter card to start discard pile
   let first = state.deck.pop();
   while (first.type === 'discard_all') {
     state.deck.unshift(first);
@@ -186,34 +200,32 @@ function createCardElement(card, playable = false) {
 }
 
 function renderArena() {
-  // Update ring & discard
   const ring = document.getElementById('active-ring');
   const ringColors = { red: '#ff3b30', blue: '#2b8cff', green: '#32d74b', yellow: '#ffd60a' };
   ring.style.borderColor = ringColors[state.activeColor];
 
   const discardEl = document.getElementById('discard-pile');
   discardEl.innerHTML = '';
-  const topCard = state.discard[state.discard.length - 1];
+  const topCard = state.discard.at(-1);
   discardEl.appendChild(createCardElement(topCard));
 
   document.getElementById('deck-count').textContent = state.deck.length;
 
-  // Render AI hands
   [1, 2, 3].forEach(p => {
-    document.getElementById(`count-${p}`).textContent = state.hands[p].length;
+    const aiHand = state.hands.at(p);
+    document.getElementById(`count-${p}`).textContent = aiHand.length;
     const hEl = document.getElementById(`hand-${p}`);
     hEl.innerHTML = '';
-    state.hands[p].forEach(() => {
+    aiHand.forEach(() => {
       const b = document.createElement('div');
       b.className = 'mini-back';
       hEl.appendChild(b);
     });
   });
 
-  // Render Human hand
   const p0El = document.getElementById('hand-0');
   p0El.innerHTML = '';
-  state.hands[0].forEach((card, idx) => {
+  state.hands.at(0).forEach((card, idx) => {
     const canPlay = state.turn === 0 && isPlayable(card);
     const cardEl = createCardElement(card, canPlay);
     if (canPlay) {
@@ -223,7 +235,7 @@ function renderArena() {
   });
 
   const names = ['Your Turn', 'Bot Leo Thinking...', 'Bot Maya Thinking...', 'Bot Zara Thinking...'];
-  document.getElementById('turn-banner').textContent = names[state.turn];
+  document.getElementById('turn-banner').textContent = names.at(state.turn);
 }
 
 function drawFromDeck() {
@@ -235,11 +247,10 @@ function drawFromDeck() {
   return state.deck.pop();
 }
 
-// Human Draw Button (allowed even when playable cards exist)
 document.getElementById('draw-pile').addEventListener('click', () => {
   if (state.turn !== 0 || state.gameOver) return;
   playTone(360, 'sine', 0.1);
-  state.hands[0].push(drawFromDeck());
+  state.hands.at(0).push(drawFromDeck());
   advanceTurn();
 });
 
@@ -250,21 +261,19 @@ document.getElementById('btn-uno').addEventListener('click', () => {
 
 function playCard(playerIdx, cardIdx) {
   if (state.gameOver) return;
-  const hand = state.hands[playerIdx];
-  const card = hand.splice(cardIdx, 1)[0];
+  const hand = state.hands.at(playerIdx);
+  const card = hand.splice(cardIdx, 1).at(0);
 
   state.discard.push(card);
   state.activeColor = card.color;
   state.activeValue = card.value;
   playTone(540, 'triangle', 0.14);
 
-  // Same-color Discard All rule
   if (card.type === 'discard_all') {
-    state.hands[playerIdx] = state.hands[playerIdx].filter(c => c.color !== card.color);
+    state.hands.splice(playerIdx, 1, state.hands.at(playerIdx).filter(c => c.color !== card.color));
   }
 
-  // Check Win
-  if (state.hands[playerIdx].length === 0) {
+  if (state.hands.at(playerIdx).length === 0) {
     state.gameOver = true;
     renderArena();
     handleWin(playerIdx);
@@ -286,7 +295,7 @@ function advanceTurn() {
 
 function runAiTurn(p) {
   if (state.gameOver || state.turn !== p) return;
-  const hand = state.hands[p];
+  const hand = state.hands.at(p);
   const playableIdx = hand.findIndex(isPlayable);
 
   if (playableIdx !== -1) {
@@ -309,8 +318,3 @@ function handleWin(winner) {
     playTone(880, 'triangle', 0.35);
     openModal('🏆 Victory!', `<p>You emptied your hand first!<br><strong>+${coinGain} Coins</strong> • <strong>+${trophyGain} Trophies</strong></p>`);
   } else {
-    const names = ['You', 'Bot Leo', 'Bot Maya', 'Bot Zara'];
-    openModal('Game Over', `<p><strong>${names[winner]}</strong> won this round! Try again to claim the crown.</p>`);
-  }
-  showScreen('lobby-screen');
-}
