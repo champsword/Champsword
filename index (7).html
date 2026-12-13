@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>CHAMPSWORD — Official Letter UNO</title>
+  <link rel="stylesheet" href="styles.css?v=2.0" />
+</head>
+<body>
+
+  <!-- =========================================
+       PORTRAIT ROTATE LOCK OVERLAY
+       ========================================= -->
+  <div id="rotate-overlay" aria-hidden="true">
+    <div class="rotate-card">
+      <div class="rotate-phone">📱</div>
+      <h2>ROTATE DEVICE</h2>
+      <p>CHAMPSWORD is locked to <strong>Landscape Mode</strong> for the best table view.</p>
+    </div>
+  </div>
+
+  <!-- =========================================
+       PAGE 1: DEDICATED LOADING SCREEN ONLY
+       ========================================= -->
+  <section id="page-loading" class="screen active">
+    <div class="sunburst"></div>
+    <div class="splash-content">
+      <div class="splash-cards-fan">
+        <div class="mini-fan-card">A</div>
+        <div class="mini-fan-card">B</div>
+        <div class="mini-fan-card">C</div>
+        <div class="mini-fan-card">🔥</div>
+      </div>
+
+      <div class="logo-oval">
+        <div class="logo-title">CHAMPSWORD</div>
+        <div class="logo-sub">LETTER UNO • 76 CARDS</div>
+      </div>
+
+      <div class="welcome-text">Welcome to Champsword!</div>
+
+      <div class="loader-wrap">
+        <div id="loader-fill" class="loader-fill"></div>
+      </div>
+      <div id="loader-status" class="loader-status">Shuffling 76 Letter Cards... 0%</div>
+    </div>
+  </section>
+
+  <!-- =========================================
+       PAGE 2: DEDICATED HOME LOBBY ONLY
+       ========================================= -->
+  <section id="page-home" class="screen">
+    <header class="top-bar">
+      <div class="profile-pill">
+        <div class="avatar-badge">👑</div>
+        <div class="profile-meta">
+          <span class="profile-name">Champ</span>
+          <span class="profile-stats">🏆 <span id="stat-trophies">15,684</span> • Pass Lv.19</span>
+        </div>
+      </div>
+
+      <div class="currency-group">
+        <div class="stat-chip">🪙 <span id="stat-coins">2,450</span></div>
+        <div class="stat-chip">💎 <span id="stat-gems">300</span></div>
+        <button id="btn-sfx-home" class="stat-chip chip-btn" onclick="toggleSfx()">🔊 SFX ON</button>
+        <div class="stat-chip">🔄 SERVER</div>
+      </div>
+    </header>
+
+    <main class="home-center">
+      <div class="home-banner">
+        <h1>CHAMPSWORD</h1>
+        <span class="deck-tag">LETTER UNO • 76 CARDS</span>
+      </div>
+
+      <div class="modes-grid">
+        <div class="mode-card mode-classic" onclick="startGame('CLASSIC')">
+          <div class="mode-icon">🃏</div>
+          <h3>CLASSIC</h3>
+          <p>4 Players • Letters A–I &amp; Discard All</p>
+        </div>
+
+        <div class="mode-card mode-gowild" onclick="startGame('GO WILD')">
+          <div class="mode-icon">⚡</div>
+          <h3>GO WILD</h3>
+          <p>2× Rewards • Fast AI Turns</p>
+        </div>
+
+        <div class="mode-card mode-funpack" onclick="startGame('FUN PACK')">
+          <div class="mode-icon">🔥</div>
+          <h3>FUN PACK</h3>
+          <p>Extra Discard All Action Cards</p>
+        </div>
+
+        <div class="mode-card mode-contest" onclick="startGame('CONTEST')">
+          <div class="mode-icon">🏆</div>
+          <h3>CONTEST</h3>
+          <p>Win the Crown (+150 Trophies)</p>
+        </div>
+      </div>
+    </main>
+
+    <footer class="home-footer">
+      <button class="btn-pill btn-secondary" onclick="openModal('modal-rules')">📖 HOW TO PLAY</button>
+      <button class="btn-pill btn-bonus" onclick="claimDailyBonus()">🎁 DAILY BONUS</button>
+      <button class="btn-pill btn-play" onclick="startGame('CLASSIC')">▶ QUICK PLAY</button>
+    </footer>
+  </section>
+
+  <!-- =========================================
+       PAGE 3: DEDICATED GAME ARENA ONLY
+       ========================================= -->
+  <section id="page-game" class="screen">
+    <div class="game-header">
+      <button class="action-btn btn-new" onclick="goHome()">🏠 HOME</button>
+      <div id="turn-status" class="status-banner">Your Turn — Tap a glowing card or Draw</div>
+      <button id="btn-sfx-game" class="action-btn btn-new" onclick="toggleSfx()">🔊</button>
+    </div>
+
+    <div class="arena-middle">
+      <!-- Left Opponent: Player 2 -->
+      <div id="seat-1" class="ai-seat side-seat">
+        <span id="uno-badge-1" class="uno-badge">UNO!</span>
+        <div class="ai-avatar">🧑🏻</div>
+        <div class="ai-name">Player 2</div>
+        <div id="count-1" class="ai-cards">7 cards</div>
+      </div>
+
+      <!-- Center Table + Top Opponent (Player 3) -->
+      <div class="center-column">
+        <div id="seat-2" class="ai-seat top-seat">
+          <span id="uno-badge-2" class="uno-badge">UNO!</span>
+          <div class="ai-avatar">👩🏽</div>
+          <div class="ai-info">
+            <div class="ai-name">Player 3</div>
+            <div id="count-2" class="ai-cards">7 cards</div>
+          </div>
+        </div>
+
+        <div class="table-center">
+          <div id="direction-ring" class="direction-ring ring-red"></div>
+
+          <div class="uno-card deck-card" onclick="humanDrawCard()">
+            <div class="deck-oval">
+              <span class="deck-label">CHAMPSWORD</span>
+            </div>
+            <span id="draw-count" class="deck-count">Draw (48)</span>
+          </div>
+
+          <div id="discard-pile"></div>
+        </div>
+      </div>
+
+      <!-- Right Opponent: Player 4 -->
+      <div id="seat-3" class="ai-seat side-seat">
+        <span id="uno-badge-3" class="uno-badge">UNO!</span>
+        <div class="ai-avatar">🧔🏽</div>
+        <div class="ai-name">Player 4</div>
+        <div id="count-3" class="ai-cards">7 cards</div>
+      </div>
+    </div>
+
+    <div class="player-zone">
+      <div id="player-hand" class="hand-fan"></div>
+
+      <div class="player-bar">
+        <div class="player-tag">
+          <span id="uno-badge-0" class="uno-badge">UNO!</span>
+          😎 <strong>You (Champ)</strong> • <span id="count-0">7 cards</span>
+        </div>
+        <button class="action-btn btn-uno" onclick="callUno()">🔥 CALL UNO!</button>
+        <button class="action-btn btn-play-card" onclick="playSelectedCard()">PLAY CARD</button>
+        <button class="action-btn btn-draw" onclick="humanDrawCard()">DRAW CARD</button>
+        <button class="action-btn btn-new" onclick="startGame(currentMode)">NEW GAME</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================
+       MODALS (RULES, DAILY BONUS, WIN SCREEN)
+       ========================================= -->
+  <div id="modal-rules" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-emoji">🃏</div>
+      <h2>LETTER UNO RULES</h2>
+      <ul class="rules-list">
+        <li><strong>76 Cards Total:</strong> 4 colors (Red, Blue, Green, Yellow) with letters <strong>A–I</strong> (2 copies each) plus <strong>Discard All</strong> cards.</li>
+        <li><strong>Match:</strong> Play a card matching the top discard's <strong>Color</strong> or <strong>Letter</strong>.</li>
+        <li><strong>Discard All (🔥):</strong> Discards all cards of that matching color from your hand at once!</li>
+        <li><strong>UNO Callout:</strong> Tap <strong>CALL UNO!</strong> when you reach 1–2 cards for +50 bonus coins!</li>
+      </ul>
+      <button class="btn-pill btn-play" onclick="closeModal('modal-rules')">GOT IT!</button>
+    </div>
+  </div>
+
+  <div id="modal-bonus" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-emoji">🎁</div>
+      <h2>DAILY BONUS!</h2>
+      <p id="bonus-msg" class="modal-copy">You claimed +250 Coins &amp; +15 Gems!</p>
+      <button class="btn-pill btn-play" onclick="closeModal('modal-bonus')">AWESOME!</button>
+    </div>
+  </div>
+
+  <div id="modal-win" class="modal-backdrop">
+    <div class="modal-box">
+      <div id="win-icon" class="modal-emoji">🏆</div>
+      <h2 id="win-title">YOU WIN!</h2>
+      <p id="win-subtitle" class="modal-copy">The Letter UNO champion has been crowned!</p>
+      <div class="modal-actions">
+        <button class="btn-pill btn-play" onclick="closeModal('modal-win'); startGame(currentMode);">PLAY AGAIN</button>
+        <button class="btn-pill btn-secondary" onclick="closeModal('modal-win'); goHome();">LOBBY</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="game.js?v=2.0"></script>
+</body>
+</html>
