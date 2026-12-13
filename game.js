@@ -236,6 +236,8 @@ function start(mode) {
   st.discard = [first];
   st.color = first.c;
   st.val = first.v;
+  /* remember a full pile so the deck's thickness can track what is left */
+  st.deckPeak = st.deck.length;
 
   const disc = document.getElementById('discard');
   if (disc) disc.classList.remove('incoming');
@@ -687,6 +689,15 @@ function badTap(el, wrongTurn) {
   }
 }
 
+/* the pile physically thins as cards are taken and swells again on a reshuffle */
+function deckDepth() {
+  const wrap = document.querySelector('.deck-wrap');
+  if (!wrap) return;
+  const peak = st.deckPeak || st.deck.length || 1;
+  const load = Math.max(0, Math.min(1, st.deck.length / peak));
+  wrap.style.setProperty('--dl', (0.30 + 0.70 * load).toFixed(3));
+}
+
 function render() {
   const rc = { red: '#ff5a4d', blue: '#3f95f2', green: '#3fd06a', yellow: '#ffd733' };
   const glow = document.querySelector('.pile-glow');
@@ -696,6 +707,7 @@ function render() {
   dp.innerHTML = '';
   dp.appendChild(mkCard(st.discard.slice(-1).pop(), false));
   document.getElementById('deck-cnt').textContent = st.deck.length;
+  deckDepth();
 
   Array.of(1, 2, 3).forEach(pl => {
     const hData = getHand(pl);
