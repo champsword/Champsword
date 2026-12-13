@@ -4,9 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Champsword - Letter UNO</title>
-  <link rel="preconnect" href="https://googleapis.com">
-  <link rel="preconnect" href="https://gstatic.com" crossorigin>
-  <link href="https://googleapis.com" rel="stylesheet">
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -55,25 +52,59 @@
       <button type="button" class="f-btn b3" id="qck-btn">▶ QUICK PLAY</button>
     </div>
   </div>
-
   <div id="game-screen" class="screen">
-    <div class="g-top">
-      <button type="button" class="g-pill btn" id="back-btn">⬅ LOBBY</button>
-      <div class="g-pill" id="mode-lbl">CLASSIC • 76 CARDS</div>
-      <div class="g-pill turn" id="turn-lbl">Your Turn</div>
+    <div class="chair ch-top"></div><div class="chair ch-left"></div><div class="chair ch-right"></div>
+    <div class="wood-table"><div class="felt-top"></div></div>
+
+    <div class="hud-top">
+      <div class="timer-pill">⏱️ <span id="timer">02:59</span></div>
+      <div class="mode-tag" id="mode-lbl">CLASSIC • 76 CARDS</div>
+      <button type="button" class="gear-btn btn" id="back-btn" title="Back to Lobby">⚙️</button>
     </div>
-    <div class="seat s-top"><div class="av">🤖 Bot Maya <b id="c-2">7</b></div><div class="ai-h" id="h-2"></div></div>
-    <div class="seat s-left"><div class="av">🤖 Bot Leo <b id="c-1">7</b></div><div class="ai-h v" id="h-1"></div></div>
-    <div class="seat s-right"><div class="av">🤖 Bot Zara <b id="c-3">7</b></div><div class="ai-h v" id="h-3"></div></div>
-    <div class="center-tbl">
-      <div class="ring" id="ring"></div>
-      <button type="button" class="deck" id="draw-btn">CHAMPS<small id="deck-cnt">48</small></button>
+
+    <div class="seat s-top">
+      <div class="av-card"><div class="av-pic p2">👻</div><span class="av-name blue">Nathalia <b id="c-2">7</b></span></div>
+      <div class="ai-fan top-fan" id="h-2"></div>
+    </div>
+
+    <div class="seat s-left">
+      <div class="av-card"><div class="av-pic p1">🧔</div><span class="av-name red">brooooo. 02 <b id="c-1">7</b></span></div>
+      <div class="ai-fan left-fan" id="h-1"></div>
+    </div>
+
+    <div class="seat s-right">
+      <div class="av-card"><div class="av-pic p3">👧</div><span class="av-name red">BuBu <b id="c-3">7</b></span></div>
+      <div class="ai-fan right-fan" id="h-3"></div>
+    </div>
+
+    <button type="button" class="deck-3d" id="draw-btn">
+      <span class="pin">CHAMPS</span>
+      <div class="deck-face">CHAMPS</div>
+      <small id="deck-cnt">48</small>
+    </button>
+
+    <div class="center-ring-wrap">
+      <div class="dir-ring" id="ring"></div>
       <div id="discard"></div>
+      <div class="turn-badge" id="turn-lbl">Your Turn</div>
     </div>
-    <div class="p-seat">
-      <div class="p-bar"><span class="you">👑 Champ (You)</span><button type="button" class="uno" id="uno-btn">UNO!</button></div>
-      <div class="p-hand" id="h-0"></div>
+
+    <div class="me-corner">
+      <div class="chat-row">
+        <button type="button" class="chat-ico btn" id="chat-btn">😊<small>Chat</small></button>
+        <div class="speech" id="speech">Hi!</div>
+      </div>
+      <div class="me-box">
+        <div class="me-pic">🎃</div>
+        <div class="me-name">Champ</div>
+      </div>
     </div>
+
+    <div class="p-hand" id="h-0"></div>
+
+    <button type="button" class="pumpkin-uno btn" id="uno-btn">
+      <span>UNO!</span>
+    </button>
   </div>
 
   <div id="modal" class="modal hidden">
