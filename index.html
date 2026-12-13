@@ -723,3 +723,107 @@
     const pHand = hands.at(playerIdx);
     const removed = pHand.splice(cardIdx, 1);
     const card = removed.at(0);
+
+
+
+        discardPile.push(card);
+    if (playerIdx === 0) selectedCardIndex = null;
+
+    if (card.type === 'discard_all') {
+      const sameColor = pHand.filter(c => c.color === card.color);
+      const remaining = pHand.filter(c => c.color !== card.color);
+      hands.splice(playerIdx, 1, remaining);
+      sameColor.forEach(c => discardPile.push(c));
+      sfxSpecial();
+      showToast('🔥 ' + PLAYER_NAMES.at(playerIdx) + ' used DISCARD ALL (' + (sameColor.length + 1) + ' ' + card.color.toUpperCase() + ' cards)!');
+    } else {
+      sfxCard();
+    }
+
+    const updatedLen = hands.at(playerIdx).length;
+    if (updatedLen === 1) {
+      showToast('⚡ ' + PLAYER_NAMES.at(playerIdx) + ' calls UNO!');
+    }
+
+    if (updatedLen === 0) {
+      endGame(playerIdx);
+      return;
+    }
+
+    advanceTurn();
+  }
+
+  function advanceTurn() {
+    currentTurn = (currentTurn + 1) % 4;
+    renderAll();
+
+    if (currentTurn === 0) {
+      updateStatus('Your Turn — Tap a glowing card or Draw');
+    } else {
+      updateStatus(PLAYER_NAMES.at(currentTurn) + ' is thinking...');
+      const delay = currentMode === 'gowild' ? 550 : 900;
+      aiTimer = setTimeout(() => runAiTurn(currentTurn), delay);
+    }
+  }
+
+  function runAiTurn(pIdx) {
+    if (gameOver || currentTurn !== pIdx) return;
+
+    const pHand = hands.at(pIdx);
+    const playableIndices = new Array();
+    pHand.forEach((c, i) => {
+      if (isPlayable(c)) playableIndices.push(i);
+    });
+
+    if (playableIndices.length > 0) {
+      let chosenIdx = playableIndices.at(0);
+      for (const idx of playableIndices) {
+        const c = pHand.at(idx);
+        if (c.type === 'discard_all') {
+          chosenIdx = idx;
+          break;
+        }
+      }
+      playCard(pIdx, chosenIdx);
+    } else {
+      const drawn = drawFromDeck();
+      if (drawn) {
+        pHand.push(drawn);
+        sfxDraw();
+      }
+      advanceTurn();
+    }
+  }
+
+  function endGame(winnerIdx) {
+    gameOver = true;
+    clearTimeout(aiTimer);
+    renderAll();
+
+    const isHuman = winnerIdx === 0;
+    const rewardMult = currentMode === 'gowild' ? 2 : 1;
+
+    if (isHuman) {
+      const coinGain = 150 * rewardMult;
+      const trophyGain = currentMode === 'contest' ? 150 : 45;
+      coins += coinGain;
+      trophies += trophyGain;
+      document.getElementById('coinCount').textContent = coins.toLocaleString();
+      document.getElementById('trophyCount').textContent = trophies.toLocaleString();
+      document.getElementById('resultEmoji').textContent = '🏆';
+      document.getElementById('resultTitle').textContent = 'YOU WIN!';
+      document.getElementById('resultSub').textContent = 'Champion! +' + coinGain + ' Coins & +' + trophyGain + ' Trophies';
+      sfxWin();
+    } else {
+      document.getElementById('resultEmoji').textContent = '🥈';
+      document.getElementById('resultTitle').textContent = PLAYER_NAMES.at(winnerIdx).toUpperCase() + ' WINS!';
+      document.getElementById('resultSub').textContent = 'So close! Jump back in for a rematch.';
+      playTone(260, 'sawtooth', 0.3, 0.12);
+    }
+
+    updateStatus(isHuman ? 'Victory! You emptied your hand!' : PLAYER_NAMES.at(winnerIdx) + ' won the round.');
+    document.getElementById('resultModal').classList.add('active');
+  }
+</script>
+</body>
+</html>
