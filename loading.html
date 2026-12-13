@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>CHAMPSWORD — Connecting to Server...</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    body {
+      height: 100dvh;
+      width: 100vw;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at 50% 45%, #c91414 0%, #7d0606 68%, #400202 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      position: relative;
+    }
+
+    /* Ambient Burst Rays */
+    .sunburst {
+      position: absolute;
+      inset: -50%;
+      background: repeating-conic-gradient(
+        from 0deg at 50% 50%,
+        rgba(255, 220, 0, 0.04) 0deg 10deg,
+        transparent 10deg 20deg
+      );
+      animation: rotateRays 45s linear infinite;
+      pointer-events: none;
+    }
+
+    @keyframes rotateRays {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* Floating UNO Cards */
+    .float-card {
+      position: absolute;
+      width: 68px;
+      height: 100px;
+      background: #ffffff;
+      border-radius: 11px;
+      padding: 5px;
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1;
+    }
+
+    .float-card-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 1.7rem;
+      color: #ffffff;
+      text-shadow: 0 2px 0 #000000, 1px 0 0 #000000, -1px 0 0 #000000, 0 -1px 0 #000000;
+    }
+
+    .fc-1 { top: 10%; left: 10%; transform: rotate(-24deg); animation: floatSlow 3.4s ease-in-out infinite; }
+    .fc-1 .float-card-inner { background: linear-gradient(160deg, #ff3838, #b80b0b); }
+
+    .fc-2 { top: 12%; right: 11%; transform: rotate(22deg); animation: floatSlow 3.8s ease-in-out infinite reverse; }
+    .fc-2 .float-card-inner { background: conic-gradient(#e51c23 0 90deg, #22b14c 90deg 180deg, #ffde00 180deg 270deg, #0077e6 270deg 360deg); }
+
+    .fc-3 { bottom: 14%; left: 11%; transform: rotate(-38deg); animation: floatSlow 3.6s ease-in-out infinite; }
+    .fc-3 .float-card-inner { background: linear-gradient(160deg, #2ecc54, #107a29); }
+
+    .fc-4 { bottom: 12%; right: 10%; transform: rotate(28deg); animation: floatSlow 3.2s ease-in-out infinite reverse; }
+    .fc-4 .float-card-inner { background: linear-gradient(160deg, #2196f3, #084da8); }
+
+    @keyframes floatSlow {
+      0%, 100% { margin-top: 0; }
+      50% { margin-top: -12px; }
+    }
+
+    /* Center UNO Globe + Oval Emblem */
+    .emblem-container {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 42px;
+      z-index: 2;
+      animation: emblemBounce 2.4s ease-in-out infinite;
+    }
+
+    @keyframes emblemBounce {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.03); }
+    }
+
+    .uno-globe {
+      position: absolute;
+      width: 215px;
+      height: 215px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #4cc9ff 0%, #1565c0 65%, #072959 100%);
+      border: 4px solid rgba(255, 255, 255, 0.35);
+      box-shadow: 0 0 50px rgba(255, 215, 0, 0.55);
+    }
+
+    .uno-oval {
+      position: relative;
+      background: linear-gradient(180deg, #ff2e2e 0%, #c20808 100%);
+      border: 6px solid #ffffff;
+      border-radius: 50%;
+      padding: 24px 46px;
+      transform: rotate(-11deg);
+      box-shadow: 0 12px 0 #700202, 0 22px 36px rgba(0, 0, 0, 0.65);
+      text-align: center;
+    }
+
+    /* Crisp, zero-blur layered text shadow */
+    .brand-title {
+      font-size: clamp(2.1rem, 6vw, 3.6rem);
+      font-weight: 900;
+      font-style: italic;
+      letter-spacing: 1.5px;
+      color: #ffde00;
+      text-shadow:
+        -2px -2px 0 #000000,
+         2px -2px 0 #000000,
+        -2px  2px 0 #000000,
+         2px  2px 0 #000000,
+         0px  5px 0 #000000;
+    }
+
+    .brand-sub {
+      display: inline-block;
+      margin-top: 6px;
+      background: #141414;
+      color: #ffffff;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      padding: 4px 14px;
+      border-radius: 99px;
+      border: 2px solid #ffde00;
+    }
+
+    /* Golden Progress Bar */
+    .progress-track {
+      width: min(330px, 78vw);
+      height: 24px;
+      background: #2b0202;
+      border: 3px solid #000000;
+      border-radius: 14px;
+      padding: 3px;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.65);
+      z-index: 2;
+    }
+
+    .progress-fill {
+      width: 8%;
+      height: 100%;
+      border-radius: 9px;
+      background: linear-gradient(180deg, #fff580 0%, #f5b800 55%, #c28100 100%);
+      transition: width 0.35s ease-out;
+    }
+
+    .status-label {
+      margin-top: 12px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      letter-spacing: 1.4px;
+      color: #ffde00;
+      text-shadow: 0 2px 0 #000000;
+      z-index: 2;
+    }
+
+    .version-footer {
+      position: absolute;
+      bottom: 12px;
+      right: 16px;
+      text-align: right;
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: rgba(255, 255, 255, 0.7);
+      line-height: 1.35;
+      z-index: 2;
+    }
+  </style>
+</head>
+<body>
+  <div class="sunburst"></div>
+
+  <div class="float-card fc-1"><div class="float-card-inner">A</div></div>
+  <div class="float-card fc-2"><div class="float-card-inner">🔥</div></div>
+  <div class="float-card fc-3"><div class="float-card-inner">E</div></div>
+  <div class="float-card fc-4"><div class="float-card-inner">I</div></div>
+
+  <div class="emblem-container">
+    <div class="uno-globe"></div>
+    <div class="uno-oval">
+      <div class="brand-title">CHAMPSWORD</div>
+      <div class="brand-sub">LETTER UNO • 76 CARDS</div>
+    </div>
+  </div>
+
+  <div class="progress-track">
+    <div id="progressFill" class="progress-fill"></div>
+  </div>
+  <div id="statusLabel" class="status-label">WAKING GAME SERVER...</div>
+
+  <div class="version-footer">
+    EngineVersion: 2.0.0.1<br />
+    GameVersion: 2.0.0.1
+  </div>
+
+  <script>
+    const fill = document.getElementById("progressFill");
+    const label = document.getElementById("statusLabel");
+
+    const stages = [
+      { pct: 25, text: "CONNECTING TO CHAMPSWORD SERVER..." },
+      { pct: 55, text: "LOADING 76-CARD DECK..." },
+      { pct: 85, text: "SYNCING PLAYER PROFILE..." },
+      { pct: 100, text: "ENTERING LOBBY..." }
+    ];
+
+    let idx = 0;
+    const stepTimer = setInterval(() => {
+      if (idx < stages.length) {
+        fill.style.width = stages[idx].pct + "%";
+        label.textContent = stages[idx].text;
+        idx++;
+      } else {
+        clearInterval(stepTimer);
+        setTimeout(() => {
+          window.location.href = "index.html";
+        }, 350);
+      }
+    }, 550);
+  </script>
+</body>
+</html>
