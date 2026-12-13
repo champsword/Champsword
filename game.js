@@ -238,6 +238,7 @@ function start(mode) {
   st.val = first.v;
   /* remember a full pile so the deck's thickness can track what is left */
   st.deckPeak = st.deck.length;
+  st.dealt = false;
 
   const disc = document.getElementById('discard');
   if (disc) disc.classList.remove('incoming');
@@ -245,6 +246,8 @@ function start(mode) {
   startTimer();
   show('game-screen');
   render();
+  /* the opening card should not bloom the felt, only real colour changes do */
+  setTimeout(() => { st.dealt = true; }, 60);
   requestAnimationFrame(() => requestAnimationFrame(dealAnimate));
   setTimeout(() => { if (!st.over && st.turn === 0) handOff(0); }, 700);
 }
@@ -698,10 +701,42 @@ function deckDepth() {
   wrap.style.setProperty('--dl', (0.30 + 0.70 * load).toFixed(3));
 }
 
+/* when the live colour changes the felt takes a bloom of it, so the table
+   always reads which colour is on the pile */
+function colourWash(col) {
+  const el = document.querySelector('.felt-wash');
+  if (!el) return;
+  const hex = { red: '#ff2418', blue: '#1f7dff', green: '#2ee060', yellow: '#ffd400' }[col] || '#ffffff';
+  el.style.setProperty('--wash', hex);
+
+  if (el.__an) el.__an.cancel();
+  el.__an = el.animate([
+    { opacity: 0, transform: 'scale(.58)' },
+    { opacity: 0.62, transform: 'scale(1.04)', offset: 0.42 },
+    { opacity: 0.45, transform: 'scale(1)', offset: 1 }
+  ], { duration: 720, easing: 'cubic-bezier(.2,.75,.3,1)', fill: 'forwards' });
+
+  /* the pile itself flares in the new colour, which names it unambiguously */
+  const glow = document.querySelector('.pile-glow');
+  if (glow) {
+    if (glow.__an) glow.__an.cancel();
+    glow.__an = glow.animate([
+      { opacity: 0.22, transform: 'scale(1)' },
+      { opacity: 0.9, transform: 'scale(1.55)', offset: 0.3 },
+      { opacity: 0.22, transform: 'scale(1)' }
+    ], { duration: 780, easing: 'cubic-bezier(.2,.7,.3,1)' });
+  }
+}
+
 function render() {
   const rc = { red: '#ff5a4d', blue: '#3f95f2', green: '#3fd06a', yellow: '#ffd733' };
   const glow = document.querySelector('.pile-glow');
   if (glow) glow.style.setProperty('--turn', rc[st.color]);
+
+  if (st.shownColor !== st.color) {
+    st.shownColor = st.color;
+    if (st.dealt) colourWash(st.color);
+  }
 
   const dp = document.getElementById('discard');
   dp.innerHTML = '';
