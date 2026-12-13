@@ -1906,3 +1906,19 @@ body {
   pointer-events: none;
   will-change: opacity, transform;
 }
+
+/* Discard All: a colour wave rolls out from the pile across the felt */
+.felt-shock {
+  position: absolute;
+  left: 50%;
+  top: 47%;
+  width: 86%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%) scale(.14);
+  border-radius: 50%;
+  border: 9px solid var(--shock, #ffffff);
+  box-shadow: 0 0 70px 22px var(--shock, #ffffff), inset 0 0 120px 34px var(--shock, #ffffff);
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+}

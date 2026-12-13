@@ -571,6 +571,66 @@ function throwToPile(from, card, seat, onLand) {
 }
 
 /* the played symbol blows up over the table, like the reference */
+/* a colour wave rolls out across the felt from the pile */
+function feltShock(hex) {
+  const felt = document.querySelector('.felt');
+  if (!felt) return;
+  const s = document.createElement('span');
+  s.className = 'felt-shock';
+  s.style.setProperty('--shock', hex);
+  felt.appendChild(s);
+  s.animate([
+    { transform: 'translate(-50%, -50%) scale(.14)', opacity: 0 },
+    { transform: 'translate(-50%, -50%) scale(.4)', opacity: 0.9, offset: 0.16 },
+    { transform: 'translate(-50%, -50%) scale(1.05)', opacity: 0 }
+  ], { duration: 840, easing: 'cubic-bezier(.14,.6,.32,1)' });
+  setTimeout(() => s.remove(), 900);
+}
+
+/* the rest of that colour peels off the hand and chases the card to the pile */
+function blowAway(items, card) {
+  const layer = document.getElementById('fly-layer');
+  const hex = { red: '#ff4b3c', blue: '#2f8dff', green: '#35d067', yellow: '#ffd21f' }[card.c] || '#ffffff';
+  feltShock(hex);
+  if (!layer) return;
+
+  const pile = toStage(document.getElementById('discard').getBoundingClientRect());
+  const px = pile.x + pile.w / 2;
+  const py = pile.y + pile.h / 2;
+
+  items.forEach((it, i) => {
+    const b = it.box;
+    if (!b || !it.node) return;
+    const el = it.node.cloneNode(true);
+    el.classList.add('flying-card');
+    el.setAttribute('data-blow', '1');
+    el.style.position = 'absolute';
+    el.style.left = '0';
+    el.style.top = '0';
+    el.style.margin = '0';
+    el.style.transform = 'none';
+    el.style.animation = 'none';
+    el.style.visibility = 'visible';
+    el.style.zIndex = '5';
+    el.style.willChange = 'transform, opacity';
+    layer.appendChild(el);
+
+    const sx = b.x, sy = b.y;
+    const tx = px - b.w / 2, ty = py - b.h / 2;
+    const mx = sx + (tx - sx) * 0.5 + (i % 2 ? 60 : -60);
+    const my = sy + (ty - sy) * 0.5 - 74;
+
+    const a = el.animate([
+      { transform: `translate(${sx}px, ${sy}px) scale(1) rotate(0deg)`, opacity: 1, offset: 0 },
+      { transform: `translate(${mx}px, ${my}px) scale(.74) rotate(${i % 2 ? 26 : -26}deg)`, opacity: 1, offset: 0.48 },
+      { transform: `translate(${tx}px, ${ty}px) scale(.18) rotate(${i % 2 ? 52 : -52}deg)`, opacity: 0, offset: 1 }
+    ], { duration: 470, delay: 60 + i * 70, fill: 'both', easing: 'cubic-bezier(.3,.05,.4,1)' });
+
+    a.onfinish = () => el.remove();
+    setTimeout(() => el.remove(), 700 + i * 70);
+  });
+}
+
 function playFlourish(card) {
   const layer = document.getElementById('fly-layer');
   if (!layer) return;
@@ -1105,8 +1165,22 @@ function play(pl, idx) {
   st.val = c.v;
   beep(540, 'triangle', 0.14);
 
+  let blowItems = [];
   if (c.t === 'all') {
     const kept = hand.filter(x => x.c !== c.c);
+    /* where the doomed cards sit right now, before the hand is rebuilt */
+    if (pl === 0) {
+      const els = Array.prototype.slice.call(document.querySelectorAll('#h-0 .card'));
+      hand.forEach((x, i) => {
+        if (x.c !== c.c) return;
+        const el = els[i >= idx ? i + 1 : i];
+        if (el) blowItems.push({ box: srcBox(el), node: el });
+      });
+    } else {
+      const backs = Array.prototype.slice.call(document.querySelectorAll('#h-' + pl + ' > div'));
+      const n = hand.filter(x => x.c === c.c).length;
+      backs.slice(0, n).forEach(el => blowItems.push({ box: srcBox(el), node: el }));
+    }
     st.hands.splice(pl, 1, kept);
     if (pl === 0) sayBubble('DISCARD ALL!');
   }
@@ -1114,7 +1188,10 @@ function play(pl, idx) {
   const emptied = !getHand(pl).length;
   const prevX = pl === 0 ? handOffsets() : null;
   render();
-  throwToPile(srcFrom, c, pl, () => playFlourish(c));
+  throwToPile(srcFrom, c, pl, () => {
+    playFlourish(c);
+    if (blowItems.length) blowAway(blowItems, c);
+  });
 
   if (emptied) {
     st.over = true;
