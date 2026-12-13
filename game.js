@@ -884,6 +884,64 @@ function puff() {
   }
 }
 
+/* a bot pulling a card: a back spins out of the deck and tucks into their
+   count badge, so you can see who drew and that the deck is being eaten */
+function bumpCount(pl) {
+  const b = document.getElementById('c-' + pl);
+  if (!b) return;
+  b.animate([
+    { transform: 'scale(1)', color: 'inherit' },
+    { transform: 'scale(1.55)', color: '#ffe27a', offset: 0.34 },
+    { transform: 'scale(0.94)', offset: 0.72 },
+    { transform: 'scale(1)', color: 'inherit' }
+  ], { duration: 380, easing: 'cubic-bezier(.2,.9,.3,1.4)' });
+}
+
+function flyDrawToSeat(pl, done) {
+  const layer = document.getElementById('fly-layer');
+  const deckEl = document.querySelector('.deck-face');
+  const badge = document.getElementById('c-' + pl);
+  let fired = false;
+  const fin = () => { if (fired) return; fired = true; done && done(); };
+
+  if (!layer || !deckEl || !badge) { fin(); return; }
+
+  const from = toStage(deckEl.getBoundingClientRect());
+  const to = toStage(badge.getBoundingClientRect());
+  const cw = 88, ch = 137;
+
+  const sx = from.x + from.w / 2 - cw / 2;
+  const sy = from.y + from.h / 2 - ch / 2;
+  const tx = to.x + to.w / 2 - cw / 2;
+  const ty = to.y + to.h / 2 - ch / 2;
+  const midX = sx + (tx - sx) * 0.5;
+  const midY = sy + (ty - sy) * 0.5 - 68;
+
+  const el = document.createElement('span');
+  el.className = 'drawback flying-card';
+  el.style.width = cw + 'px';
+  el.style.height = ch + 'px';
+  el.style.zIndex = '6';
+  el.innerHTML = '<i class="deck-mark">C</i>';
+  layer.appendChild(el);
+
+  const deck = document.querySelector('.deck');
+  if (deck) {
+    deck.classList.add('drawing');
+    setTimeout(() => deck.classList.remove('drawing'), 380);
+  }
+
+  const a = el.animate([
+    { transform: `translate(${sx}px, ${sy}px) scale(.78) rotate(-6deg)`, opacity: 1, offset: 0 },
+    { transform: `translate(${midX}px, ${midY}px) scale(.72) rotate(9deg)`, opacity: 1, offset: 0.5,
+      easing: 'cubic-bezier(.3,.05,.3,1)' },
+    { transform: `translate(${tx}px, ${ty}px) scale(.30) rotate(-4deg)`, opacity: 0.95, offset: 1 }
+  ], { duration: 430, easing: 'linear' });
+
+  a.onfinish = () => { el.remove(); bumpCount(pl); fin(); };
+  setTimeout(() => { el.remove(); fin(); }, 560);
+}
+
 /* the drawn card spins out of the deck, then Keep / Play appear under it */
 function showDrawPop(card) {
   const pop = document.getElementById('draw-pop');
@@ -1096,14 +1154,19 @@ function ai(pl) {
   } else {
     const drawn = drawCard();
     hand.push(drawn);
-    render();
-    if (ok(drawn)) {
-      st.aiTimers.push(setTimeout(() => {
-        if (!st.over && st.turn === pl) play(pl, getHand(pl).length - 1);
-      }, 520));
-    } else {
-      st.aiTimers.push(setTimeout(() => { if (!st.over) next(); }, 320));
-    }
+    const playable = ok(drawn);
+    /* hold the count until the card actually reaches the seat */
+    flyDrawToSeat(pl, () => {
+      render();
+      if (st.over || st.turn !== pl) return;
+      if (playable) {
+        st.aiTimers.push(setTimeout(() => {
+          if (!st.over && st.turn === pl) play(pl, getHand(pl).length - 1);
+        }, 470));
+      } else {
+        st.aiTimers.push(setTimeout(() => { if (!st.over && st.turn === pl) next(); }, 300));
+      }
+    });
   }
 }
 
