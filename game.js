@@ -497,19 +497,22 @@ function flyDrawToHand(done) {
   const deckEl = document.querySelector('.deck-face');
   const layer = document.getElementById('fly-layer');
   let finished = false;
+
   const finish = () => {
     if (finished) return;
     finished = true;
     const el = layer && layer.querySelector('.flying-card[data-draw]');
-    if (el) el.remove();
+    if (el) { if (el.__shadow) el.__shadow.remove(); el.remove(); }
     if (last) {
       last.style.visibility = '';
+      const base = last.style.transform || '';
       last.animate(
-        [{ transform: (last.style.transform || '') + ' translateY(-10px) scale(1.06)' },
-         { transform: (last.style.transform || '') + ' translateY(0) scale(1)' }],
-        { duration: 220, easing: 'cubic-bezier(.2,.9,.3,1)' }
+        [{ transform: base + ' translateY(-6px) scale(1.05)' },
+         { transform: base + ' translateY(0) scale(1)' }],
+        { duration: 170, easing: 'cubic-bezier(.2,.9,.3,1)' }
       );
     }
+    puff();
     done();
   };
 
@@ -518,6 +521,7 @@ function flyDrawToHand(done) {
   const from = toStage(deckEl.getBoundingClientRect());
   const to = toStage(last.getBoundingClientRect());
   const cw = to.w, ch = to.h;
+  const scale0 = Math.max(0.4, Math.min(0.8, from.w / cw));
   const startX = from.x + from.w / 2 - cw / 2;
   const startY = from.y + from.h / 2 - ch / 2;
 
@@ -532,19 +536,64 @@ function flyDrawToHand(done) {
   el.style.margin = '0';
   el.style.transform = 'none';
   el.style.animation = 'none';
-  el.style.visibility = 'visible';   /* the source card is hidden; the clone must not inherit that */
+  el.style.visibility = 'visible';
   el.style.zIndex = '6';
+  el.style.willChange = 'transform, filter';
   layer.appendChild(el);
 
-  const anim = el.animate([
-    { transform: `translate(${startX}px, ${startY}px) scale(.62) rotate(-8deg)`, opacity: 0, offset: 0 },
-    { opacity: 1, offset: 0.16 },
-    { transform: `translate(${startX + (to.x - startX) * 0.55}px, ${startY + (to.y - startY) * 0.55 - 66}px) scale(.86) rotate(9deg)`, offset: 0.58 },
-    { transform: `translate(${to.x}px, ${to.y}px) scale(1) rotate(0deg)`, opacity: 1, offset: 1 }
-  ], { duration: 520, easing: 'cubic-bezier(.25,.8,.3,1)' });
+  const midX = startX + (to.x - startX) * 0.5;
+  const midY = startY + (to.y - startY) * 0.5 - 52;
 
-  anim.onfinish = finish;
-  setTimeout(finish, 760);
+  const sh = document.createElement('span');
+  sh.className = 'fly-shadow';
+  sh.style.left = (cw / 2) + 'px';
+  sh.style.top = (ch - 18) + 'px';
+  layer.appendChild(sh);
+
+  sh.animate([
+    { transform: `translate(${startX}px, ${startY + 26}px) scale(${(scale0 * 0.9).toFixed(3)})`, opacity: 0.18 },
+    { transform: `translate(${midX}px, ${midY + 74}px) scale(.8)`, opacity: 0.3, offset: 0.52 },
+    { transform: `translate(${to.x}px, ${to.y + 16}px) scale(1)`, opacity: 0.34, offset: 1 }
+  ], { duration: 520, easing: 'linear' });
+  el.__shadow = sh;
+
+  el.animate([
+    { transform: `translate(${startX}px, ${startY}px) scale(${scale0.toFixed(3)}) rotate(-3deg)`,
+      filter: 'drop-shadow(0 14px 12px rgba(0,0,0,.3))', offset: 0 },
+    { transform: `translate(${midX}px, ${midY}px) scale(0.86) rotate(2.5deg)`,
+      filter: 'drop-shadow(0 20px 16px rgba(0,0,0,.32))', offset: 0.52,
+      easing: 'cubic-bezier(.32,.06,.3,1)' },
+    { transform: `translate(${to.x}px, ${to.y + 7}px) scale(1.03) rotate(-0.5deg)`,
+      filter: 'drop-shadow(0 10px 12px rgba(0,0,0,.4))', offset: 0.86,
+      easing: 'cubic-bezier(.55,0,.85,.5)' },
+    { transform: `translate(${to.x}px, ${to.y}px) scale(1) rotate(0deg)`,
+      filter: 'drop-shadow(0 10px 12px rgba(0,0,0,.34))', offset: 1 }
+  ], { duration: 520, easing: 'linear' });
+
+  // the fall lands once, then the hand card takes over
+  el.getAnimations()[0].onfinish = finish;
+  setTimeout(finish, 640);
+}
+
+/* small dust puff where the card lands */
+function puff() {
+  const layer = document.getElementById('fly-layer');
+  const last = document.querySelector('#h-0 .card:last-child');
+  if (!layer || !last) return;
+  const r = toStage(last.getBoundingClientRect());
+  for (let i = 0; i < 5; i++) {
+    const d = document.createElement('span');
+    d.className = 'dust';
+    d.style.left = (r.x + r.w / 2) + 'px';
+    d.style.top = (r.y + r.h - 12) + 'px';
+    layer.appendChild(d);
+    const dx = (i - 2) * 16 + (Math.random() * 12 - 6);
+    d.animate([
+      { transform: 'translate(-50%,-50%) scale(.5)', opacity: 0.7 },
+      { transform: `translate(calc(-50% + ${dx}px), calc(-50% - 14px)) scale(1.4)`, opacity: 0 }
+    ], { duration: 420, easing: 'ease-out' });
+    setTimeout(() => d.remove(), 460);
+  }
 }
 
 /* the drawn card spins out of the deck, then Keep / Play appear under it */

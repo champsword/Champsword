@@ -1478,6 +1478,28 @@ body {
 
 .pumpkin-uno svg { width: 100%; height: 100%; animation: floatY 2.4s ease-in-out infinite; }
 
+/* ---------- draw ground shadow ---------- */
+.fly-shadow {
+  position: absolute;
+  width: 137px;
+  height: 40px;
+  margin: 0;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(10, 20, 4, 0.55), rgba(10, 20, 4, 0) 72%);
+  pointer-events: none;
+  filter: blur(6px);
+}
+
+/* ---------- draw dust ---------- */
+.dust {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 250, 220, 0.9), rgba(255, 236, 170, 0) 70%);
+  pointer-events: none;
+}
+
 /* ---------- drawn-card popup ---------- */
 .draw-pop {
   position: absolute;
