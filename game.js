@@ -1,6 +1,7 @@
 const COLORS = ['red', 'blue', 'green', 'yellow'];
 const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I'];
-const st = { sfx: true, coins: 2450, trophies: 15684, mode: 'classic', deck: new Array(0), discard: new Array(0), hands: new Array(4), turn: 0, color: 'red', val: 'A', over: false };
+const CHATS = ['Hi!', 'Nice move!', 'Watch out! 🔥', 'UNO time!', 'Good luck!', 'Haha! 😄'];
+const st = { sfx: true, coins: 2450, trophies: 15684, mode: 'classic', deck: new Array(0), discard: new Array(0), hands: new Array(4), turn: 0, color: 'red', val: 'A', over: false, sec: 179, timerId: null, chatIdx: 0 };
 
 let ctx = null;
 function beep(f, t, d) {
@@ -29,16 +30,38 @@ const iv = setInterval(() => {
   if (p >= 100) { clearInterval(iv); setTimeout(() => show('lobby-screen'), 300); }
 }, 200);
 
+function sayBubble(msg) {
+  const b = document.getElementById('speech');
+  b.textContent = msg;
+  b.style.animation = 'none';
+  void b.offsetWidth;
+  b.style.animation = 'popBubble 0.25s ease-out';
+}
+
 document.getElementById('sfx-btn').onclick = e => { st.sfx = !st.sfx; e.target.textContent = st.sfx ? '🔊 SFX ON' : '🔇 SFX OFF'; beep(520, 'triangle', 0.1); };
 document.querySelectorAll('.m-card').forEach(c => c.onclick = () => { beep(620, 'triangle', 0.12); start(c.dataset.mode); });
 document.getElementById('qck-btn').onclick = () => { beep(660, 'triangle', 0.12); start('classic'); };
 document.getElementById('how-btn').onclick = () => { beep(480); modal('📖 How to Play Letter UNO', '<p>• <b>76-Card Deck:</b> Red, Blue, Green, Yellow • Letters A–I (2 each) + same-color <b>Discard All (🔥)</b>.<br>• Match top card by <b>Color</b> or <b>Letter</b>.<br>• <b>Discard All (🔥)</b> clears all cards of that color from your hand!<br>• You may draw anytime even with a playable match.</p>'); };
 document.getElementById('day-btn').onclick = () => { beep(780, 'triangle', 0.2); st.coins += 250; document.getElementById('coins').textContent = st.coins.toLocaleString(); modal('🎁 Daily Bonus Claimed!', '<p>You received <b>+250 Coins</b>!</p>'); };
-document.getElementById('back-btn').onclick = () => { st.over = true; show('lobby-screen'); };
+document.getElementById('back-btn').onclick = () => { st.over = true; clearInterval(st.timerId); show('lobby-screen'); };
 document.getElementById('m-ok').onclick = () => document.getElementById('modal').classList.add('hidden');
-document.getElementById('uno-btn').onclick = () => beep(880, 'triangle', 0.2);
+document.getElementById('uno-btn').onclick = () => { beep(880, 'triangle', 0.22); sayBubble('UNO! 🔥'); };
+document.getElementById('chat-btn').onclick = () => { beep(600, 'sine', 0.08); st.chatIdx = (st.chatIdx + 1) % CHATS.length; sayBubble(CHATS.at(st.chatIdx)); };
 
 function modal(t, h) { document.getElementById('m-title').textContent = t; document.getElementById('m-body').innerHTML = h; document.getElementById('modal').classList.remove('hidden'); }
+function startTimer() {
+  clearInterval(st.timerId);
+  st.sec = 179;
+  const update = () => {
+    const m = String(Math.floor(st.sec / 60)).padStart(2, '0');
+    const s = String(st.sec % 60).padStart(2, '0');
+    document.getElementById('timer').textContent = m + ':' + s;
+    if (st.sec > 0 && !st.over) st.sec--;
+  };
+  update();
+  st.timerId = setInterval(update, 1000);
+}
+
 function build(mode) {
   const d = new Array(0);
   COLORS.forEach(c => {
@@ -61,7 +84,10 @@ function start(mode) {
   let first = st.deck.pop();
   while (first.t === 'all') { st.deck.unshift(first); first = st.deck.pop(); }
   st.discard = [first]; st.color = first.c; st.val = first.v;
-  show('game-screen'); render();
+  sayBubble('Hi!');
+  startTimer();
+  show('game-screen');
+  render();
 }
 
 function ok(card) { return card.c === st.color || card.v === st.val; }
@@ -93,7 +119,7 @@ function render() {
     h0.appendChild(el);
   });
 
-  const nm = ['Your Turn', 'Bot Leo Thinking...', 'Bot Maya Thinking...', 'Bot Zara Thinking...'];
+  const nm = ['Your Turn', 'brooooo. 02...', 'Nathalia...', 'BuBu...'];
   document.getElementById('turn-lbl').textContent = nm.at(st.turn);
 }
 
@@ -109,10 +135,13 @@ document.getElementById('draw-btn').onclick = () => {
 
 function play(pl, idx) {
   if (st.over) return;
-  const c = st.hands.at(pl).splice(idx, 1)[0];
+  const c = st.hands.at(pl).splice(idx, 1).at(0);
   st.discard.push(c); st.color = c.c; st.val = c.v; beep(540, 'triangle', 0.14);
-  if (c.t === 'all') st.hands.splice(pl, 1, st.hands.at(pl).filter(x => x.c !== c.c));
-  if (!st.hands[pl].length) { st.over = true; render(); win(pl); return; }
+  if (c.t === 'all') {
+    st.hands.splice(pl, 1, st.hands.at(pl).filter(x => x.c !== c.c));
+    if (pl === 0) sayBubble('DISCARD ALL! 🔥');
+  }
+  if (!st.hands.at(pl).length) { st.over = true; clearInterval(st.timerId); render(); win(pl); return; }
   next();
 }
 
@@ -137,7 +166,7 @@ function win(w) {
     beep(880, 'triangle', 0.35);
     modal('🏆 Victory!', `<p>You emptied your hand first!<br><b>+${cg} Coins</b> • <b>+${tg} Trophies</b></p>`);
   } else {
-    const nm = ['You', 'Bot Leo', 'Bot Maya', 'Bot Zara'];
+    const nm = ['You', 'brooooo. 02', 'Nathalia', 'BuBu'];
     modal('Game Over', `<p><b>${nm.at(w)}</b> won this round! Try again to claim the crown.</p>`);
   }
   show('lobby-screen');
