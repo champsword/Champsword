@@ -867,3 +867,334 @@
   }
 </style>
 </head>
+
+  <body>
+<div id="app">
+  <div id="toast" class="toast-pill"></div>
+
+  <section id="home" class="screen active">
+    <div class="top-bar">
+      <div class="player-pill">
+        <div class="avatar-circle">👑</div>
+        <div>
+          <strong>Champ</strong>
+          <span>🏆 <span id="trophyCount">15,684</span> • Pass Lv.19</span>
+        </div>
+      </div>
+
+      <div class="wallet-row">
+        <div class="wallet-chip">🪙 <span id="coinCount">2,450</span></div>
+        <div class="wallet-chip">💎 300</div>
+        <button id="soundBtn" class="pill-btn" onclick="toggleSound()">🔊 SFX ON</button>
+      </div>
+    </div>
+
+    <div class="hero-center">
+      <div class="emblem-wrap">
+        <div class="emblem-oval">
+          <div class="emblem-title">CHAMPSWORD</div>
+          <div class="emblem-tag">LETTER UNO • 76 CARDS</div>
+        </div>
+      </div>
+
+      <div class="modes-row">
+        <div class="mode-tile m-classic" onclick="startMatch('classic')">
+          <div class="m-ico">🃏</div>
+          <h3>CLASSIC</h3>
+          <p>4 Players • Letters A–I &amp; Discard All</p>
+        </div>
+        <div class="mode-tile m-wild" onclick="startMatch('gowild')">
+          <div class="m-ico">⚡</div>
+          <h3>GO WILD</h3>
+          <p>2× Rewards • Fast AI Turns</p>
+        </div>
+        <div class="mode-tile m-fun" onclick="startMatch('funpack')">
+          <div class="m-ico">🔥</div>
+          <h3>FUN PACK</h3>
+          <p>Extra Discard All Action Cards</p>
+        </div>
+        <div class="mode-tile m-contest" onclick="startMatch('contest')">
+          <div class="m-ico">🏆</div>
+          <h3>CONTEST</h3>
+          <p>Win the Crown (+150 Trophies)</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="bottom-nav">
+      <button class="pill-btn" onclick="openModal('rulesModal')">📖 HOW TO PLAY</button>
+      <button class="pill-btn" onclick="claimDailyReward()">🎁 DAILY BONUS</button>
+      <button class="btn-3d btn-green" onclick="startMatch('classic')">▶️ QUICK PLAY</button>
+    </div>
+  </section>
+
+  <section id="game" class="screen">
+    <div class="hud-bar">
+      <div class="hud-logo">CHAMPSWORD</div>
+      <div id="statusBanner" class="turn-banner">Your Turn — Select a glowing card or Draw</div>
+      <div class="hud-btns">
+        <button id="gameSoundBtn" class="pill-btn" onclick="toggleSound()">🔊</button>
+        <button class="btn-3d btn-red" style="padding:6px 14px;font-size:12px;" onclick="goHome()">HOME</button>
+      </div>
+    </div>
+
+    <div class="uno-table">
+      <div id="centerRing" class="orbit-ring"></div>
+
+      <div class="seat seat-top">
+        <div id="badge-2" class="seat-pill">
+          <div class="seat-pic">👩🏽</div>
+          <div class="seat-meta">
+            <strong>Player 3</strong>
+            <small id="count-2">7 cards</small>
+          </div>
+          <span id="uno-2" class="uno-flag" style="display:none;">UNO!</span>
+        </div>
+        <div id="mini-2" class="opp-fan"></div>
+      </div>
+
+      <div class="seat seat-left">
+        <div id="badge-1" class="seat-pill">
+          <div class="seat-pic">🧑🏻</div>
+          <div class="seat-meta">
+            <strong>Player 2</strong>
+            <small id="count-1">7 cards</small>
+          </div>
+          <span id="uno-1" class="uno-flag" style="display:none;">UNO!</span>
+        </div>
+        <div id="mini-1" class="opp-fan"></div>
+      </div>
+
+      <div class="seat seat-right">
+        <div id="badge-3" class="seat-pill">
+          <div class="seat-pic">🧔🏽</div>
+          <div class="seat-meta">
+            <strong>Player 4</strong>
+            <small id="count-3">7 cards</small>
+          </div>
+          <span id="uno-3" class="uno-flag" style="display:none;">UNO!</span>
+        </div>
+        <div id="mini-3" class="opp-fan"></div>
+      </div>
+
+      <div class="center-zone">
+        <div class="pile-box">
+          <div class="pile-title">Draw Pile</div>
+          <div class="uno-card back" onclick="humanDraw()" title="Tap to Draw">
+            <div class="uno-card-face">
+              <div class="card-oval"></div>
+              <div class="back-brand">CHAMPSWORD</div>
+            </div>
+            <div id="deckCount" class="deck-badge">48</div>
+          </div>
+        </div>
+
+        <div class="pile-box">
+          <div class="pile-title">Discard</div>
+          <div id="discardSlot" class="discard-stack"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bottom-dock">
+      <div class="you-col">
+        <div id="badge-0" class="seat-pill active-turn">
+          <div class="seat-pic">😎</div>
+          <div class="seat-meta">
+            <strong>You (Champ)</strong>
+            <small id="count-0">7 cards</small>
+          </div>
+          <span id="uno-0" class="uno-flag" style="display:none;">UNO!</span>
+        </div>
+      </div>
+
+      <div id="humanHand" class="my-hand"></div>
+
+      <div class="action-col">
+        <button id="unoCallBtn" class="btn-3d btn-red uno-shout-btn" style="display:none;" onclick="shoutUno()">🔥 CALL UNO!</button>
+        <button id="playBtn" class="btn-3d btn-green" onclick="humanPlaySelected()" disabled>PLAY CARD</button>
+        <button id="drawBtn" class="btn-3d btn-gold" onclick="humanDraw()">DRAW CARD</button>
+        <button class="btn-3d btn-blue" onclick="startMatch(currentMode)">NEW GAME</button>
+      </div>
+    </div>
+  </section>
+
+  <div id="resultModal" class="overlay">
+    <div class="dialog-box">
+      <div id="resultEmoji" style="font-size:58px;">🏆</div>
+      <h2 id="resultTitle">YOU WIN!</h2>
+      <p id="resultSub">The Letter UNO champion has been crowned!</p>
+      <div class="dialog-btns">
+        <button class="btn-3d btn-green" onclick="closeModal('resultModal'); startMatch(currentMode);">PLAY AGAIN</button>
+        <button class="btn-3d btn-gold" onclick="closeModal('resultModal'); goHome();">LOBBY</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="rulesModal" class="overlay">
+    <div class="dialog-box">
+      <div style="font-size:44px;">🃏</div>
+      <h2>LETTER UNO RULES</h2>
+      <p style="text-align:left;line-height:1.5;">
+        • <strong>76 Cards Total:</strong> 4 colors (Red, Blue, Green, Yellow) with letters <strong>A–I</strong> (2 copies each) plus <strong>Discard All</strong> cards.<br>
+        • <strong>Match:</strong> Play a card matching the top discard's <strong>Color</strong> or <strong>Letter</strong>.<br>
+        • <strong>Discard All:</strong> Discards all cards of that matching color from your hand at once!<br>
+        • <strong>UNO Callout:</strong> Tap <strong>CALL UNO!</strong> when you reach 1–2 cards for bonus coins!
+      </p>
+      <div class="dialog-btns">
+        <button class="btn-3d btn-gold" onclick="closeModal('rulesModal')">GOT IT!</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+      });
+
+      cardEl.onclick = () => {
+        if (!isHumanTurn) {
+          showToast('Wait for your turn!');
+          return;
+        }
+        if (!isPlayable(card)) {
+          showToast('Must match ' + top.color.toUpperCase() + ' or ' + top.value);
+          return;
+        }
+        if (selectedCardIndex === idx) {
+          playCard(0, idx);
+        } else {
+          selectedCardIndex = idx;
+          sfxCard();
+          renderAll();
+        }
+      };
+
+      handEl.appendChild(cardEl);
+    });
+
+    const playBtn = document.getElementById('playBtn');
+    const drawBtn = document.getElementById('drawBtn');
+    playBtn.disabled = !(isHumanTurn && selectedCardIndex !== null && isPlayable(humanHand.at(selectedCardIndex)));
+    drawBtn.disabled = !isHumanTurn;
+  }
+
+  function humanPlaySelected() {
+    if (currentTurn !== 0 || gameOver || selectedCardIndex === null) return;
+    playCard(0, selectedCardIndex);
+  }
+
+  function humanDraw() {
+    if (currentTurn !== 0 || gameOver) return;
+    const drawn = drawFromDeck();
+    if (!drawn) return;
+    hands.at(0).push(drawn);
+    if (hands.at(0).length > 2) unoCalled = false;
+    selectedCardIndex = null;
+    sfxDraw();
+    showToast('You drew ' + drawn.color.toUpperCase() + ' ' + drawn.value);
+    advanceTurn();
+  }
+
+  function playCard(playerIdx, cardIdx) {
+    const pHand = hands.at(playerIdx);
+    const removed = pHand.splice(cardIdx, 1);
+    const card = removed.at(0);
+    discardPile.push(card);
+    if (playerIdx === 0) selectedCardIndex = null;
+
+    if (card.type === 'discard_all') {
+      const sameColor = pHand.filter(c => c.color === card.color);
+      const remaining = pHand.filter(c => c.color !== card.color);
+      hands.splice(playerIdx, 1, remaining);
+      sameColor.forEach(c => discardPile.push(c));
+      sfxSpecial();
+      showToast('🔥 ' + PLAYER_NAMES.at(playerIdx) + ' used DISCARD ALL (' + (sameColor.length + 1) + ' ' + card.color.toUpperCase() + ' cards)!');
+    } else {
+      sfxCard();
+    }
+
+    const updatedLen = hands.at(playerIdx).length;
+    if (updatedLen === 1) {
+      showToast('⚡ ' + PLAYER_NAMES.at(playerIdx) + ' has 1 card — UNO!');
+    }
+
+    if (updatedLen === 0) {
+      endGame(playerIdx);
+      return;
+    }
+
+    advanceTurn();
+  }
+
+  function advanceTurn() {
+    currentTurn = (currentTurn + 1) % 4;
+    renderAll();
+
+    if (currentTurn === 0) {
+      updateStatus('Your Turn — Tap a glowing card or Draw');
+    } else {
+      updateStatus(PLAYER_NAMES.at(currentTurn) + ' is thinking...');
+      const delay = currentMode === 'gowild' ? 550 : 900;
+      aiTimer = setTimeout(() => runAiTurn(currentTurn), delay);
+    }
+  }
+
+  function runAiTurn(pIdx) {
+    if (gameOver || currentTurn !== pIdx) return;
+
+    const pHand = hands.at(pIdx);
+    const playableIndices = new Array();
+    pHand.forEach((c, i) => {
+      if (isPlayable(c)) playableIndices.push(i);
+    });
+
+    if (playableIndices.length > 0) {
+      let chosenIdx = playableIndices.at(0);
+      for (const idx of playableIndices) {
+        const c = pHand.at(idx);
+        if (c.type === 'discard_all') {
+          chosenIdx = idx;
+          break;
+        }
+      }
+      playCard(pIdx, chosenIdx);
+    } else {
+      const drawn = drawFromDeck();
+      if (drawn) {
+        pHand.push(drawn);
+        sfxDraw();
+      }
+      advanceTurn();
+    }
+  }
+
+  function endGame(winnerIdx) {
+    gameOver = true;
+    clearTimeout(aiTimer);
+    renderAll();
+
+    const isHuman = winnerIdx === 0;
+    const rewardMult = currentMode === 'gowild' ? 2 : 1;
+
+    if (isHuman) {
+      const coinGain = 150 * rewardMult;
+      const trophyGain = currentMode === 'contest' ? 150 : 45;
+      coins += coinGain;
+      trophies += trophyGain;
+      saveWallet();
+      document.getElementById('resultEmoji').textContent = '🏆';
+      document.getElementById('resultTitle').textContent = 'YOU WIN!';
+      document.getElementById('resultSub').textContent = 'Champion! +' + coinGain + ' Coins & +' + trophyGain + ' Trophies';
+      sfxWin();
+    } else {
+      document.getElementById('resultEmoji').textContent = '🥈';
+      document.getElementById('resultTitle').textContent = PLAYER_NAMES.at(winnerIdx).toUpperCase() + ' WINS!';
+      document.getElementById('resultSub').textContent = 'So close! Jump back in for a rematch.';
+      playTone(260, 'sawtooth', 0.3, 0.12);
+    }
+
+    updateStatus(isHuman ? 'Victory! You emptied your hand!' : PLAYER_NAMES.at(winnerIdx) + ' won the round.');
+    openModal('resultModal');
+  }
+</script>
+</body>
+</html>
