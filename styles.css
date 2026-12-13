@@ -216,3 +216,120 @@ html, body {
 .btn-pill { cursor: pointer; }
 .online-pill { border-color: #1f7a3e; color: #6bff95; }
 .online-dot { width: 8px; height: 8px; border-radius: 50%; background: #2ee66b; box-shadow: 0 0 8px #2ee66b; }
+.lobby-main { display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1; }
+.lobby-title { font-family: 'Fredoka', sans-serif; font-size: clamp(16px, 2.5vw, 22px); letter-spacing: 1.5px; margin-bottom: 10px; text-shadow: 0 3px 8px rgba(0, 0, 0, 0.6); }
+
+.mode-cards-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; width: 100%; max-width: 800px; }
+
+.mode-card {
+  border-radius: 16px;
+  padding: 10px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  border: 2px solid rgba(255, 255, 255, 0.55);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.5), inset 0 2px 6px rgba(255,255,255,0.3);
+  cursor: pointer;
+  transition: transform 0.14s ease;
+}
+
+.mode-card:active { transform: scale(0.97); }
+.mode-classic { background: linear-gradient(180deg, #1d70d1 0%, #0d3a7a 100%); }
+.mode-gowild  { background: linear-gradient(180deg, #e86f1c 0%, #993208 100%); }
+.mode-funpack { background: linear-gradient(180deg, #27ae60 0%, #116132 100%); }
+.mode-contest { background: linear-gradient(180deg, #8e44ad 0%, #4b1c63 100%); }
+
+.mode-icon-box {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.22);
+  border: 1.5px solid rgba(255, 255, 255, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 6px;
+}
+
+.big-emoji { font-size: 26px; }
+.mini-deck-icon { position: relative; width: 32px; height: 32px; }
+.mini-deck-icon .mc { position: absolute; width: 18px; height: 25px; border-radius: 4px; border: 1.5px solid #fff; }
+.mini-deck-icon .mc-r { background: #e52521; left: 2px; top: 3px; transform: rotate(-12deg); }
+.mini-deck-icon .mc-b { background: #1877f2; right: 2px; top: 3px; transform: rotate(10deg); }
+
+.mode-card h3 { font-family: 'Fredoka', sans-serif; font-size: 14px; margin-bottom: 3px; }
+.mode-card p { font-size: 10px; font-weight: 700; color: rgba(255, 255, 255, 0.9); margin-bottom: 8px; }
+
+.mode-play-btn {
+  width: 82%;
+  padding: 5px 0;
+  border-radius: 99px;
+  border: 1.5px solid rgba(255, 255, 255, 0.7);
+  background: rgba(0, 0, 0, 0.3);
+  color: #ffffff;
+  font-family: 'Fredoka', sans-serif;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.lobby-footer { display: flex; justify-content: center; gap: 12px; }
+.footer-btn { border-radius: 12px; padding: 7px 16px; font-family: 'Fredoka', sans-serif; font-size: 12px; cursor: pointer; border: 2px solid rgba(255,255,255,0.45); }
+.btn-howto { background: linear-gradient(180deg, #1b3668 0%, #0f2042 100%); color: #fff; }
+.btn-daily { background: linear-gradient(180deg, #ffd84d 0%, #e09600 100%); color: #2b1700; border-color: #fff3b0; }
+.btn-quick { background: linear-gradient(180deg, #32d74b 0%, #178a2c 100%); color: #fff; border-color: #a6ffB5; }
+
+/* 3. GAME ARENA SCREEN */
+#game-screen { background: radial-gradient(circle at 50% 50%, #145a32 0%, #0b381e 65%, #051c0f 100%); padding: 8px 14px; }
+.arena-top-bar { display: flex; justify-content: space-between; align-items: center; z-index: 10; }
+.arena-back-btn, .arena-mode-badge, .arena-turn-indicator { background: rgba(0, 0, 0, 0.55); border: 1.5px solid rgba(255,255,255,0.25); border-radius: 99px; padding: 4px 12px; font-size: 11px; font-weight: 800; color: #fff; }
+.arena-back-btn { cursor: pointer; }
+.arena-turn-indicator { border-color: #ffd000; color: #ffe47a; }
+
+.ai-seat { position: absolute; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.seat-top { top: 38px; left: 50%; transform: translateX(-50%); }
+.seat-left { left: 14px; top: 48%; transform: translateY(-50%); }
+.seat-right { right: 14px; top: 48%; transform: translateY(-50%); }
+
+.avatar-pill { background: rgba(7, 19, 44, 0.88); border: 1.5px solid #3a66b8; border-radius: 99px; padding: 3px 10px; font-size: 11px; font-weight: 800; }
+.card-badge { background: #e52521; padding: 1px 6px; border-radius: 10px; margin-left: 4px; }
+.ai-hand { display: flex; }
+.ai-hand .mini-back { width: 22px; height: 32px; border-radius: 4px; background: linear-gradient(135deg, #1b2845, #0d1526); border: 1.5px solid #ffd000; margin-left: -10px; }
+.ai-hand.vertical { flex-direction: column; }
+.ai-hand.vertical .mini-back { margin-left: 0; margin-top: -20px; }
+
+.table-center { position: absolute; top: 46%; left: 50%; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 22px; }
+.active-ring { position: absolute; width: 200px; height: 200px; left: 50%; top: 50%; transform: translate(-50%, -50%); border-radius: 50%; border: 4px dashed rgba(255, 255, 255, 0.45); pointer-events: none; animation: spinSun 18s linear infinite; }
+.draw-pile { width: 68px; height: 100px; border-radius: 10px; border: 2.5px solid #fff; background: linear-gradient(145deg, #1c2c4c, #0a1120); box-shadow: 0 6px 14px rgba(0,0,0,0.55); cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #ffd000; font-family: 'Fredoka', sans-serif; font-size: 12px; }
+.draw-pile small { margin-top: 4px; font-size: 11px; color: #fff; }
+
+.uno-card { width: 68px; height: 100px; border-radius: 10px; border: 2.5px solid #ffffff; box-shadow: 0 5px 12px rgba(0, 0, 0, 0.5); position: relative; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: transform 0.14s ease; }
+.uno-card.color-red { background: linear-gradient(145deg, #ff3b30, #a81015); }
+.uno-card.color-blue { background: linear-gradient(145deg, #2b8cff, #0b4696); }
+.uno-card.color-green { background: linear-gradient(145deg, #32d74b, #127024); }
+.uno-card.color-yellow { background: linear-gradient(145deg, #ffd60a, #c98300); }
+.uno-card .tl, .uno-card .br { position: absolute; font-size: 11px; font-weight: 900; color: #fff; text-shadow: 0 1px 2px #000; }
+.uno-card .tl { top: 4px; left: 6px; }
+.uno-card .br { bottom: 4px; right: 6px; transform: rotate(180deg); }
+.uno-card .oval { width: 46px; height: 68px; background: #fff; border-radius: 50%; transform: rotate(22deg); display: flex; align-items: center; justify-content: center; }
+.uno-card .oval span { transform: rotate(-22deg); font-family: 'Fredoka', sans-serif; font-size: 28px; font-weight: 700; }
+.color-red .oval span { color: #d91e26; }
+.color-blue .oval span { color: #1261c4; }
+.color-green .oval span { color: #199432; }
+.color-yellow .oval span { color: #d48800; }
+
+.player-seat { position: absolute; bottom: 6px; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; width: 96%; }
+.player-controls { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+.you-label { background: rgba(7, 19, 44, 0.85); border: 1.5px solid #ffd000; padding: 2px 10px; border-radius: 99px; font-size: 11px; font-weight: 800; }
+.uno-call-btn { background: linear-gradient(180deg, #ff3b30, #b31217); border: 2px solid #fff; color: #fff; font-family: 'Fredoka', sans-serif; padding: 3px 12px; border-radius: 99px; font-size: 11px; cursor: pointer; }
+.player-hand { display: flex; justify-content: center; align-items: flex-end; height: 108px; }
+.player-hand .uno-card { margin-left: -14px; cursor: pointer; }
+.player-hand .uno-card:first-child { margin-left: 0; }
+.player-hand .uno-card.playable { transform: translateY(-10px); box-shadow: 0 0 14px #ffe47a; }
+
+.modal-overlay { position: fixed; inset: 0; background: rgba(3, 8, 20, 0.84); display: flex; align-items: center; justify-content: center; z-index: 100; }
+.modal-overlay.hidden { display: none; }
+.modal-box { background: linear-gradient(180deg, #132c5e 0%, #091736 100%); border: 2.5px solid #ffd000; border-radius: 18px; padding: 18px 22px; max-width: 400px; width: 90%; text-align: center; }
+.modal-box h3 { font-family: 'Fredoka', sans-serif; font-size: 20px; color: #ffd000; margin-bottom: 8px; }
+.modal-box p { font-size: 13px; line-height: 1.45; margin-bottom: 14px; }
+.modal-close-btn { background: linear-gradient(180deg, #32d74b, #178a2c); border: 2px solid #fff; border-radius: 99px; padding: 7px 24px; font-family: 'Fredoka', sans-serif; color: #fff; cursor: pointer; }
