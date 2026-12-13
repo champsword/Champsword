@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Champsword - Letter UNO</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Splash Screen (unchanged) -->
+  <section id="splash-screen" class="screen active">
+    <div class="sunburst"></div>
+    <div class="splash-box">
+      <div class="fan">
+        <div class="fc r"><small>A</small><div class="ov"><span>A</span></div></div>
+        <div class="fc b"><small>B</small><div class="ov"><span>B</span></div></div>
+        <div class="fc g"><small>C</small><div class="ov"><span>C</span></div></div>
+        <div class="fc y"><small>🔥</small><div class="ov"><span>🔥</span></div></div>
+      </div>
+      <div class="banner"><h1>CHAMPSWORD</h1></div>
+      <div class="sub-pill">LETTER UNO • 76 CARDS</div>
+      <p class="welcome">Welcome to Champsword!</p>
+      <div class="bar-wrap"><div id="bar-fill" class="bar-fill"></div></div>
+      <p id="bar-txt" class="bar-txt">Shuffling 76 Letter Cards... 0%</p>
+    </div>
+    <span class="ver">v0.1.6</span>
+  </section>
+
+  <!-- Lobby Screen (unchanged) -->
+  <section id="lobby-screen" class="screen">
+    <header class="top-nav">
+      <div class="pill">👑 Champ | 🏆 <span id="trophies">15,684</span> • Pass Lv.19</div>
+      <div class="nav-right">
+        <div class="pill gold">🪙 <span id="coins">2,450</span></div>
+        <div class="pill">💎 300</div>
+        <button id="sfx-btn" class="pill btn" type="button">🔊 SFX ON</button>
+        <div class="pill online">● ONLINE</div>
+      </div>
+    </header>
+
+    <main class="lobby-mid">
+      <h2>SELECT GAME MODE</h2>
+      <div class="modes">
+        <div class="m-card mc-1 btn" data-mode="classic">
+          <div class="ico">🃏</div>
+          <h3>CLASSIC</h3>
+          <p>4 Players • A–I &amp; Discard All</p>
+          <span class="p-tag">PLAY</span>
+        </div>
+        <div class="m-card mc-2 btn" data-mode="gowild">
+          <div class="ico">⚡</div>
+          <h3>GO WILD</h3>
+          <p>2× Rewards • Fast AI Turns</p>
+          <span class="p-tag">PLAY</span>
+        </div>
+        <div class="m-card mc-3 btn" data-mode="funpack">
+          <div class="ico">🔥</div>
+          <h3>FUN PACK</h3>
+          <p>Extra Discard All Cards</p>
+          <span class="p-tag">PLAY</span>
+        </div>
+        <div class="m-card mc-4 btn" data-mode="contest">
+          <div class="ico">🏆</div>
+          <h3>CONTEST</h3>
+          <p>Win the Crown (+150🏆)</p>
+          <span class="p-tag">PLAY</span>
+        </div>
+      </div>
+    </main>
+
+    <footer class="bot-nav">
+      <button id="how-btn" class="f-btn b1 btn" type="button">📖 HOW TO PLAY</button>
+      <button id="day-btn" class="f-btn b2 btn" type="button">🎁 DAILY BONUS</button>
+      <button id="qck-btn" class="f-btn b3 btn" type="button">▶ QUICK PLAY</button>
+    </footer>
+  </section>
+
+  <!-- Game Screen (updated oval tabletop layout) -->
+  <section id="game-screen" class="screen">
+    <div class="chair ch-top"></div>
+    <div class="chair ch-left"></div>
+    <div class="chair ch-right"></div>
+
+    <header class="hud-top">
+      <div class="timer-pill">⏱ <span id="timer">02:59</span></div>
+      <div id="mode-lbl" class="mode-tag">CLASSIC • 76 CARDS</div>
+      <button id="back-btn" class="gear-btn btn" type="button" aria-label="Back to lobby">⚙</button>
+    </header>
+
+    <div class="wood-table">
+      <div class="felt-top">
+        <!-- Top Seat: Nathalia (player 2) -->
+        <div class="seat s-top">
+          <div class="av-card">
+            <div class="av-pic p2">👻</div>
+            <div class="av-name blue">Nathalia <b id="c-2">7</b></div>
+          </div>
+          <div id="h-2" class="ai-fan top-fan"></div>
+        </div>
+
+        <!-- Left Seat: brooooo. 02 (player 1) -->
+        <div class="seat s-left">
+          <div class="av-card">
+            <div class="av-pic p1">🧔</div>
+            <div class="av-name red">brooooo. 02 <b id="c-1">7</b></div>
+          </div>
+          <div id="h-1" class="ai-fan left-fan"></div>
+        </div>
+
+        <!-- Right Seat: BuBu (player 3) -->
+        <div class="seat s-right">
+          <div class="av-card">
+            <div class="av-pic p3">👧</div>
+            <div class="av-name red">BuBu <b id="c-3">7</b></div>
+          </div>
+          <div id="h-3" class="ai-fan right-fan"></div>
+        </div>
+
+        <!-- Draw Deck -->
+        <button id="draw-btn" class="deck-3d btn" type="button" aria-label="Draw card">
+          <span class="pin">DRAW</span>
+          <span class="deck-face">CHAMPS</span>
+          <small id="deck-cnt">48</small>
+        </button>
+
+        <!-- Center Discard & Turn Ring -->
+        <div class="center-ring-wrap">
+          <div id="ring" class="dir-ring"></div>
+          <div id="discard"></div>
+          <div id="turn-lbl" class="turn-badge">Your Turn</div>
+        </div>
+
+        <!-- Bottom-Left Player & Chat -->
+        <div class="me-corner">
+          <div class="chat-row">
+            <button id="chat-btn" class="chat-ico btn" type="button">😊<small>Chat</small></button>
+            <div id="speech" class="speech">Hi!</div>
+          </div>
+          <div class="me-box">
+            <div class="me-pic">🎃</div>
+            <div class="me-name">Champ</div>
+          </div>
+        </div>
+
+        <!-- Bottom Center Human Hand -->
+        <div id="h-0" class="p-hand"></div>
+
+        <!-- Bottom-Right UNO Button -->
+        <button id="uno-btn" class="pumpkin-uno btn" type="button">UNO!</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Modal (unchanged) -->
+  <div id="modal" class="modal hidden">
+    <div class="m-box">
+      <h3 id="m-title">Title</h3>
+      <p id="m-body"></p>
+      <button id="m-ok" class="m-ok btn" type="button">GOT IT</button>
+    </div>
+  </div>
+
+  <script src="./game.js"></script>
+</body>
+</html>
