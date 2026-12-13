@@ -194,13 +194,14 @@
 
         <!-- ===== draw deck, lying on the table ===== -->
         <div class="deck-wrap">
+          <span class="deck-glow"></span>
           <button id="draw-btn" class="deck btn" type="button" aria-label="Draw card">
+            <span class="deck-stack s1"></span>
+            <span class="deck-stack s2"></span>
             <span class="deck-tray"></span>
             <span class="deck-face"><span class="deck-mark">C</span></span>
           </button>
-          <span class="deck-arrow"></span>
-          <span class="deck-pin">DRAW</span>
-          <span id="deck-cnt" class="deck-count">48</span>
+          <span class="deck-tag">DRAW<b id="deck-cnt">48</b></span>
         </div>
 
         <!-- ===== direction arrows printed on the felt ===== -->
@@ -387,6 +388,17 @@
         <div id="h-0" class="p-hand"></div>
 
         <div id="fly-layer" class="fly-layer"></div>
+
+        <div id="draw-pop" class="draw-pop hidden">
+          <div class="dp-stack">
+            <div class="dp-card"><div id="dp-face"></div></div>
+            <div class="dp-panel" id="dp-panel">
+              <button id="dp-keep" class="dp-btn" type="button">Keep</button>
+              <button id="dp-play" class="dp-btn" type="button">Play</button>
+            </div>
+          </div>
+          <div class="dp-sparks" id="dp-sparks"></div>
+        </div>
 
         <button id="uno-btn" class="pumpkin-uno btn" type="button" aria-label="Call UNO">
           <svg viewBox="0 0 120 120" aria-hidden="true">

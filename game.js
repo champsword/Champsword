@@ -473,6 +473,11 @@ function drawCard() {
 document.getElementById('draw-btn').onclick = () => {
   if (st.turn !== 0 || st.over || st.pending) return;
   beep(360);
+  const deckEl = document.querySelector('.deck');
+  if (deckEl) {
+    deckEl.classList.add('drawing');
+    setTimeout(() => deckEl.classList.remove('drawing'), 380);
+  }
   const drawn = drawCard();
   getHand(0).push(drawn);
   render();
@@ -493,19 +498,103 @@ document.getElementById('draw-btn').onclick = () => {
   // a drawn card that fits may be thrown immediately — the player decides
   if (ok(drawn)) {
     st.pending = true;
-    setTimeout(() => {
-      modal('You drew ' + cardLabel(drawn),
-        '<p>It matches the pile. Throw it now, or keep it in your hand?</p>',
-        {
-          yes: 'THROW IT', no: 'KEEP IT',
-          onYes: () => { st.pending = false; play(0, getHand(0).length - 1); },
-          onNo: () => { st.pending = false; next(); }
-        });
-    }, 320);
+    setTimeout(() => showDrawPop(drawn), 240);
   } else {
     setTimeout(() => next(), 320);
   }
 };
+
+/* the drawn card spins out of the deck, then Keep / Play appear under it */
+function showDrawPop(card) {
+  const pop = document.getElementById('draw-pop');
+  const slot = document.getElementById('dp-face');
+  const panel = document.getElementById('dp-panel');
+  if (!pop || !slot) return;
+
+  slot.innerHTML = '';
+  const el = mkCard(card, false);
+  el.classList.remove('play');
+  el.style.animation = 'none';
+  slot.appendChild(el);
+  pop.classList.remove('hidden');
+
+  const deck = toStage(document.querySelector('.deck-face').getBoundingClientRect());
+  const target = toStage(slot.getBoundingClientRect());
+  const dx = (deck.x + deck.w / 2) - (target.x + target.w / 2);
+  const dy = (deck.y + deck.h / 2) - (target.y + target.h / 2);
+
+  el.animate([
+    { transform: `translate(${dx}px, ${dy}px) scale(.34) rotate(-210deg)`, opacity: 0, offset: 0 },
+    { opacity: 1, offset: 0.22 },
+    { transform: `translate(${dx * 0.28}px, ${dy * 0.28}px) scale(1.14) rotate(-24deg)`, offset: 0.66 },
+    { transform: 'translate(0px, 0px) scale(1) rotate(-4deg)', opacity: 1, offset: 1 }
+  ], { duration: 640, easing: 'cubic-bezier(.2,.85,.25,1)' });
+
+  panel.animate([
+    { transform: 'translateY(26px) scale(.86)', opacity: 0 },
+    { transform: 'translateY(-4px) scale(1.03)', opacity: 1, offset: 0.7 },
+    { transform: 'translateY(0) scale(1)', opacity: 1 }
+  ], { duration: 300, delay: 380, easing: 'cubic-bezier(.2,.9,.3,1)', fill: 'backwards' });
+
+  sparks();
+
+  document.getElementById('dp-keep').onclick = () => resolveDraw('keep');
+  document.getElementById('dp-play').onclick = () => resolveDraw('play');
+}
+
+function sparks() {
+  const host = document.getElementById('dp-sparks');
+  if (!host) return;
+  host.innerHTML = '';
+  for (let i = 0; i < 10; i++) {
+    const d = document.createElement('span');
+    d.className = 'dp-spark';
+    host.appendChild(d);
+    const ang = (i / 10) * Math.PI * 2 + Math.random() * 0.5;
+    const dist = 150 + Math.random() * 130;
+    d.animate([
+      { transform: 'translate(-50%,-50%) scale(.2)', opacity: 0 },
+      { transform: `translate(${Math.cos(ang) * dist * 0.6 - 50}%, ${Math.sin(ang) * dist * 0.6 - 50}%) scale(1)`, opacity: 1, offset: 0.45 },
+      { transform: `translate(${Math.cos(ang) * dist - 50}%, ${Math.sin(ang) * dist - 50}%) scale(.4)`, opacity: 0 }
+    ], { duration: 720 + Math.random() * 260, easing: 'ease-out' });
+  }
+}
+
+function resolveDraw(kind) {
+  const pop = document.getElementById('draw-pop');
+  const face = document.querySelector('#dp-face .card');
+  const pile = toStage(document.getElementById('discard').getBoundingClientRect());
+  const hand = document.querySelectorAll('#h-0 .card');
+  const last = hand[hand.length - 1];
+  const dest = kind === 'play'
+    ? pile
+    : (last ? toStage(last.getBoundingClientRect()) : pile);
+
+  let done = false;
+  const finish = () => {
+    if (done) return;              // animation end and the fallback must not both fire
+    done = true;
+    pop.classList.add('hidden');
+    document.getElementById('dp-face').innerHTML = '';
+    st.pending = false;
+    if (kind === 'play') play(0, getHand(0).length - 1);
+    else next();
+  };
+
+  if (!face) return finish();
+  const from = toStage(face.getBoundingClientRect());
+  const dx = (dest.x + dest.w / 2) - (from.x + from.w / 2);
+  const dy = (dest.y + dest.h / 2) - (from.y + from.h / 2);
+  const s = dest.w / from.w;
+
+  const a = face.animate([
+    { transform: 'translate(0,0) scale(1) rotate(-4deg)', opacity: 1 },
+    { transform: `translate(${dx * 0.55}px, ${dy * 0.55 - 40}px) scale(${(1 + s) / 2}) rotate(6deg)`, opacity: 1, offset: 0.6 },
+    { transform: `translate(${dx}px, ${dy}px) scale(${s}) rotate(0deg)`, opacity: 0.9 }
+  ], { duration: 380, easing: 'cubic-bezier(.3,.8,.3,1)' });
+  a.onfinish = finish;
+  setTimeout(finish, 520);
+}
 
 function cardLabel(c) {
   const name = { red: 'Red', blue: 'Blue', green: 'Green', yellow: 'Yellow' }[c.c] || '';
