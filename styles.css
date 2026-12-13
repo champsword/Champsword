@@ -1348,21 +1348,17 @@ body {
     rgba(255, 255, 255, 0.66) 51%,
     rgba(255, 255, 255, 0.26) 55%,
     rgba(255, 255, 255, 0) 62%);
-  background-size: 320% 100%;
-  background-position: 180% 0;
+  background-size: 250% 100%;
+  background-position: 96% 0;
   animation: cardSheen 3.4s cubic-bezier(.45, 0, .3, 1) infinite;
   opacity: 0.9;
 }
 
+/* the band crosses the card in the first 1.5s, then the card rests */
 @keyframes cardSheen {
-  0%   { background-position: 180% 0; }
-  44%  { background-position: -80% 0; }
-  100% { background-position: -80% 0; }
-}
-
-/* tapping a card you cannot play */
-.p-hand .card.bad {
-  box-shadow: 0 4px 0 #cec6b4, 0 0 0 3px rgba(255, 86, 66, 0.95), 0 0 22px rgba(255, 70, 50, 0.7), 0 12px 20px rgba(0, 0, 0, 0.5);
+  0%   { background-position: 96% 0; }
+  44%  { background-position: 4% 0; }
+  100% { background-position: 4% 0; }
 }
 
 /* ---------- player hand ---------- */
