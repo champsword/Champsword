@@ -19,6 +19,22 @@ const st = {
   chatIdx: 0
 };
 
+/* ---------- fixed-aspect stage scaling (1440 x 720 design canvas) ---------- */
+const STAGE_W = 1440;
+const STAGE_H = 664;
+
+function fitStage() {
+  const w = window.innerWidth || STAGE_W;
+  const h = window.innerHeight || STAGE_H;
+  const scale = Math.min(w / STAGE_W, h / STAGE_H);
+  document.documentElement.style.setProperty('--scale', scale.toFixed(4));
+}
+
+fitStage();
+window.addEventListener('resize', fitStage);
+window.addEventListener('orientationchange', () => setTimeout(fitStage, 120));
+if (window.visualViewport) window.visualViewport.addEventListener('resize', fitStage);
+
 let ctx = null;
 function beep(f, t, d) {
   if (!st.sfx) return;
@@ -76,9 +92,11 @@ function modal(t, h) {
   document.getElementById('modal').classList.remove('hidden');
 }
 
-document.getElementById('sfx-btn').onclick = e => {
+const sfxBtn = document.getElementById('sfx-btn');
+sfxBtn.onclick = () => {
   st.sfx = !st.sfx;
-  e.target.textContent = st.sfx ? '🔊 SFX ON' : '🔇 SFX OFF';
+  document.getElementById('sfx-lbl').textContent = st.sfx ? 'SFX ON' : 'SFX OFF';
+  sfxBtn.classList.toggle('off', !st.sfx);
   beep(520, 'triangle', 0.1);
 };
 
@@ -96,14 +114,20 @@ document.getElementById('qck-btn').onclick = () => {
 
 document.getElementById('how-btn').onclick = () => {
   beep(480);
-  modal('📖 How to Play Letter UNO', '<p>• <b>76-Card Deck:</b> Red, Blue, Green, Yellow • Letters A–I (2 each) + same-color <b>Discard All (🔥)</b>.<br>• Match top card by <b>Color</b> or <b>Letter</b>.<br>• <b>Discard All (🔥)</b> clears all cards of that color from your hand!<br>• You may draw anytime even with a playable match.</p>');
+  modal('How to Play Letter UNO',
+    '<ul class="m-list">'
+    + '<li><b>76-card deck:</b> red, blue, green and yellow. Letters A–I (two of each) plus one same-colour <b>Discard All</b> card.</li>'
+    + '<li>Match the top card by <b>colour</b> or by <b>letter</b>.</li>'
+    + '<li><b>Discard All</b> clears every card of that colour from your hand.</li>'
+    + '<li>You may draw at any time, even when you hold a playable card.</li>'
+    + '</ul>');
 };
 
 document.getElementById('day-btn').onclick = () => {
   beep(780, 'triangle', 0.2);
   st.coins += 250;
   document.getElementById('coins').textContent = st.coins.toLocaleString();
-  modal('🎁 Daily Bonus Claimed!', '<p>You received <b>+250 Coins</b>!</p>');
+  modal('Daily Bonus Claimed', '<p>You received <b>+250 coins</b>.</p>');
 };
 
 document.getElementById('back-btn').onclick = () => {
@@ -126,6 +150,8 @@ function startTimer() {
     const m = String(Math.floor(st.sec / 60)).padStart(2, '0');
     const s = String(st.sec % 60).padStart(2, '0');
     document.getElementById('timer').textContent = m + ':' + s;
+    const pill = document.querySelector('.timer-pill');
+    if (pill) pill.classList.toggle('warn', st.sec <= 30);
     if (st.sec > 0 && !st.over) st.sec--;
   };
   update();
@@ -178,22 +204,141 @@ function start(mode) {
   startTimer();
   show('game-screen');
   render();
+  requestAnimationFrame(() => requestAnimationFrame(dealAnimate));
 }
 
 function ok(card) {
   return card.c === st.color || card.v === st.val;
 }
 
+const FLAME = '<svg viewBox="0 0 48 48" aria-hidden="true">'
+  + '<path d="M24 4c7 7 12 12.5 12 21a12 12 0 0 1-24 0c0-4.4 1.8-7.3 4-9.4.7 4.1 2 6.2 4 6.2 3 0 4.2-3.4 4-9.8z" fill="#f4580a"/>'
+  + '<path d="M24 21c3.4 3.6 5.4 6.6 5.4 9.6a5.4 5.4 0 0 1-10.8 0c0-3 1.6-5.2 2.6-6.6.8 2.4 1.4 3.4 2.2 3.4.9 0 1.6-2 .6-6.4z" fill="#ffc02e"/>'
+  + '</svg>';
+
 function mkCard(card, play) {
   const el = document.createElement('div');
-  el.className = 'card c-' + card.c + (play ? ' play' : '');
-  el.innerHTML = `<span class="tl">${card.v}</span><div class="ov"><span>${card.v}</span></div><span class="br">${card.v}</span>`;
+  const wild = card.t === 'all';
+  const pip = wild ? 'ALL' : card.v;
+  el.className = 'card c-' + card.c + (play ? ' play' : '') + (wild ? ' all' : '');
+  const face = wild
+    ? '<div class="oval"><span class="flame">' + FLAME + '</span></div>'
+    : '<div class="oval"><span>' + card.v + '</span></div>';
+  el.innerHTML = '<div class="body">' + face + '</div>'
+    + '<span class="tl">' + pip + '</span>'
+    + '<span class="br">' + pip + '</span>';
   return el;
 }
 
+/* ---------- flight animations (deal / play / draw) ---------- */
+function stageMetrics() {
+  const r = document.getElementById('stage').getBoundingClientRect();
+  return { left: r.left, top: r.top, scale: r.width / STAGE_W };
+}
+
+function toStage(rect) {
+  const m = stageMetrics();
+  return {
+    x: (rect.left - m.left) / m.scale,
+    y: (rect.top - m.top) / m.scale,
+    w: rect.width / m.scale,
+    h: rect.height / m.scale
+  };
+}
+
+function flyNode(node, from, to, opts) {
+  const layer = document.getElementById('fly-layer');
+  if (!layer || !from) return;
+  const o = opts || {};
+  const el = node.cloneNode(true);
+  el.classList.add('flying-card');
+  el.style.position = 'absolute';
+  el.style.margin = '0';
+  el.style.left = '0';
+  el.style.top = '0';
+  el.style.width = from.w + 'px';
+  el.style.height = from.h + 'px';
+  el.style.animation = 'none';
+  el.style.transform = 'none';
+  el.style.zIndex = '5';
+  layer.appendChild(el);
+
+  const dx = to.x - from.x;
+  const dy = to.y - from.y;
+  const sx = to.w / from.w;
+  const sy = to.h / from.h;
+  const arc = o.arc === undefined ? -70 : o.arc;
+
+  const frames = [
+    { transform: `translate(${from.x}px, ${from.y}px) rotate(0deg) scale(1)` },
+    { transform: `translate(${from.x + dx * 0.55}px, ${from.y + dy * 0.55 + arc}px) rotate(${(o.spin || 12) * 0.6}deg) scale(${(1 + sx) / 2})`, offset: 0.55 },
+    { transform: `translate(${to.x}px, ${to.y}px) rotate(${o.spin || 12}deg) scale(${sx}, ${sy})` }
+  ];
+  const anim = el.animate(frames, {
+    duration: o.duration || 420,
+    easing: 'cubic-bezier(.34,.9,.4,1)'
+  });
+  anim.onfinish = () => el.remove();
+  setTimeout(() => el.remove(), (o.duration || 420) + 120);
+}
+
+function flyToPile(srcRect) {
+  const pile = document.getElementById('discard').getBoundingClientRect();
+  const m = stageMetrics();
+  const to = toStage(pile);
+  const card = document.querySelector('#discard .card');
+  if (!card || !srcRect) return;
+  const from = toStage(srcRect);
+  // match the pile card's rendered size so the card lands exactly
+  from.w = from.w || to.w;
+  flyNode(card, from, to, { duration: 380, spin: -8, arc: -60 });
+}
+
+function dealAnimate() {
+  const deckEl = document.querySelector('.deck-face');
+  if (!deckEl) return;
+  const deck = toStage(deckEl.getBoundingClientRect());
+  const cards = Array.from(document.querySelectorAll('#h-0 .card, .fan > div'));
+  cards.forEach((el, i) => {
+    const r = toStage(el.getBoundingClientRect());
+    el.animate(
+      [
+        { translate: (deck.x - r.x) + 'px ' + (deck.y - r.y) + 'px', scale: '.5', opacity: 0 },
+        { translate: '0 0', scale: '1', opacity: 1 }
+      ],
+      { duration: 420, delay: i * 34, easing: 'cubic-bezier(.2,.9,.3,1)', fill: 'backwards' }
+    );
+  });
+}
+
+/* opponent hands: straight rows; only z-order is set here */
+function layoutFan(pl, n) {
+  const host = document.getElementById('h-' + pl);
+  if (!host) return;
+  const cards = Array.from(host.children);
+  cards.forEach((el, i) => {
+    // right row is reversed: the card furthest right must sit on top
+    el.style.zIndex = String(10 + (pl === 3 ? cards.length - 1 - i : i));
+  });
+}
+
+function layoutHand() {
+  const h0 = document.getElementById('h-0');
+  if (!h0) return;
+  const cards = Array.from(h0.children);
+  const n = cards.length;
+  const pitch = n > 8 ? 52 : 62;           // straight row, no arc
+  cards.forEach((el, i) => {
+    const x = (i - (n - 1) / 2) * pitch;
+    el.style.transform = 'translateX(' + x.toFixed(1) + 'px)';
+    el.style.zIndex = String(10 + i);
+  });
+}
+
 function render() {
-  const rc = { red: '#ff3b30', blue: '#2b8cff', green: '#32d74b', yellow: '#ffd60a' };
-  document.getElementById('ring').style.borderColor = rc[st.color];
+  const rc = { red: '#ff5a4d', blue: '#3f95f2', green: '#3fd06a', yellow: '#ffd733' };
+  const glow = document.querySelector('.pile-glow');
+  if (glow) glow.style.setProperty('--turn', rc[st.color]);
 
   const dp = document.getElementById('discard');
   dp.innerHTML = '';
@@ -206,6 +351,9 @@ function render() {
     const h = document.getElementById('h-' + pl);
     h.innerHTML = '';
     hData.forEach(() => h.appendChild(document.createElement('div')));
+    layoutFan(pl, hData.length);
+    const seat = document.getElementById('seat-' + pl);
+    if (seat) seat.classList.toggle('turn', st.turn === pl);
   });
 
   const h0 = document.getElementById('h-0');
@@ -216,6 +364,9 @@ function render() {
     if (can) el.onclick = () => play(0, i);
     h0.appendChild(el);
   });
+  layoutHand();
+  h0.classList.toggle('locked', st.turn !== 0);
+  document.querySelector('.me-corner').classList.toggle('turn', st.turn === 0);
 
   const nm = ['Your Turn', 'brooooo. 02...', 'Nathalia...', 'BuBu...'];
   document.getElementById('turn-lbl').textContent = nm.slice(st.turn, st.turn + 1).pop();
@@ -235,10 +386,29 @@ document.getElementById('draw-btn').onclick = () => {
   beep(360);
   getHand(0).push(drawCard());
   next();
+  const last = document.querySelector('#h-0 .card:last-child');
+  if (last) {
+    const m = stageMetrics();
+    const deck = toStage(document.querySelector('.deck-face').getBoundingClientRect());
+    const r = toStage(last.getBoundingClientRect());
+    last.animate(
+      [
+        { translate: (deck.x - r.x) + 'px ' + (deck.y - r.y) + 'px', scale: '.6', opacity: 0 },
+        { translate: '0 0', scale: '1', opacity: 1 }
+      ],
+      { duration: 400, easing: 'cubic-bezier(.2,.9,.3,1)' }
+    );
+  }
 };
 
 function play(pl, idx) {
   if (st.over) return;
+  let srcRect = null;
+  if (pl === 0) {
+    const els = document.querySelectorAll('#h-0 .card');
+    if (els[idx]) srcRect = els[idx].getBoundingClientRect();
+  }
+
   const hand = getHand(pl);
   const c = hand.splice(idx, 1).pop();
   st.discard.push(c);
@@ -249,13 +419,16 @@ function play(pl, idx) {
   if (c.t === 'all') {
     const kept = hand.filter(x => x.c !== c.c);
     st.hands.splice(pl, 1, kept);
-    if (pl === 0) sayBubble('DISCARD ALL! 🔥');
+    if (pl === 0) sayBubble('DISCARD ALL!');
   }
 
-  if (!getHand(pl).length) {
+  const emptied = !getHand(pl).length;
+  render();
+  if (srcRect) flyToPile(srcRect);
+
+  if (emptied) {
     st.over = true;
     clearInterval(st.timerId);
-    render();
     win(pl);
     return;
   }
@@ -292,10 +465,10 @@ function win(w) {
     document.getElementById('coins').textContent = st.coins.toLocaleString();
     document.getElementById('trophies').textContent = st.trophies.toLocaleString();
     beep(880, 'triangle', 0.35);
-    modal('🏆 Victory!', `<p>You emptied your hand first!<br><b>+${cg} Coins</b> • <b>+${tg} Trophies</b></p>`);
+    modal('Victory', `<p>You emptied your hand first!</p><p><b>+${cg} coins</b> &nbsp;·&nbsp; <b>+${tg} trophies</b></p>`);
   } else {
     const nm = ['You', 'brooooo. 02', 'Nathalia', 'BuBu'];
-    modal('Game Over', `<p><b>${nm.slice(w, w + 1).pop()}</b> won this round! Try again to claim the crown.</p>`);
+    modal('Round Over', `<p><b>${nm.slice(w, w + 1).pop()}</b> won this round. Try again to claim the crown.</p>`);
   }
   show('lobby-screen');
 }

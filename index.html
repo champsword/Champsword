@@ -2,164 +2,431 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#12210f" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <title>Champsword - Letter UNO</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@600;700;800;900&display=swap" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
-  <!-- Splash Screen (unchanged) -->
-  <section id="splash-screen" class="screen active">
-    <div class="sunburst"></div>
-    <div class="splash-box">
-      <div class="fan">
-        <div class="fc r"><small>A</small><div class="ov"><span>A</span></div></div>
-        <div class="fc b"><small>B</small><div class="ov"><span>B</span></div></div>
-        <div class="fc g"><small>C</small><div class="ov"><span>C</span></div></div>
-        <div class="fc y"><small>🔥</small><div class="ov"><span>🔥</span></div></div>
+<div id="viewport">
+  <div id="stage">
+
+    <!-- ============================ SPLASH ============================ -->
+    <section id="splash-screen" class="screen active">
+      <div class="sp-bg">
+        <div class="sp-rays"></div>
+        <div class="sp-glow"></div>
       </div>
-      <div class="banner"><h1>CHAMPSWORD</h1></div>
-      <div class="sub-pill">LETTER UNO • 76 CARDS</div>
-      <p class="welcome">Welcome to Champsword!</p>
-      <div class="bar-wrap"><div id="bar-fill" class="bar-fill"></div></div>
-      <p id="bar-txt" class="bar-txt">Shuffling 76 Letter Cards... 0%</p>
-    </div>
-    <span class="ver">v0.1.6</span>
-  </section>
 
-  <!-- Lobby Screen (unchanged) -->
-  <section id="lobby-screen" class="screen">
-    <header class="top-nav">
-      <div class="pill">👑 Champ | 🏆 <span id="trophies">15,684</span> • Pass Lv.19</div>
-      <div class="nav-right">
-        <div class="pill gold">🪙 <span id="coins">2,450</span></div>
-        <div class="pill">💎 300</div>
-        <button id="sfx-btn" class="pill btn" type="button">🔊 SFX ON</button>
-        <div class="pill online">● ONLINE</div>
+      <div class="sp-content">
+        <div class="logo-fan">
+          <div class="lc lc-r"><span class="lc-idx">A</span><span class="lc-main"><b>A</b></span></div>
+          <div class="lc lc-b"><span class="lc-idx">B</span><span class="lc-main"><b>B</b></span></div>
+          <div class="lc lc-g"><span class="lc-idx">C</span><span class="lc-main"><b>C</b></span></div>
+          <div class="lc lc-y"><span class="lc-idx">D</span><span class="lc-main"><b>D</b></span></div>
+        </div>
+
+        <div class="logo-banner">
+          <h1>CHAMPSWORD</h1>
+          <div class="logo-tag">LETTER UNO &nbsp;•&nbsp; 76 CARDS</div>
+        </div>
+
+        <p class="sp-welcome">Welcome to Champsword!</p>
+
+        <div class="bar-wrap">
+          <div id="bar-fill" class="bar-fill"></div>
+        </div>
+        <p id="bar-txt" class="bar-txt">Shuffling 76 Letter Cards... 0%</p>
       </div>
-    </header>
 
-    <main class="lobby-mid">
-      <h2>SELECT GAME MODE</h2>
-      <div class="modes">
-        <div class="m-card mc-1 btn" data-mode="classic">
-          <div class="ico">🃏</div>
-          <h3>CLASSIC</h3>
-          <p>4 Players • A–I &amp; Discard All</p>
-          <span class="p-tag">PLAY</span>
-        </div>
-        <div class="m-card mc-2 btn" data-mode="gowild">
-          <div class="ico">⚡</div>
-          <h3>GO WILD</h3>
-          <p>2× Rewards • Fast AI Turns</p>
-          <span class="p-tag">PLAY</span>
-        </div>
-        <div class="m-card mc-3 btn" data-mode="funpack">
-          <div class="ico">🔥</div>
-          <h3>FUN PACK</h3>
-          <p>Extra Discard All Cards</p>
-          <span class="p-tag">PLAY</span>
-        </div>
-        <div class="m-card mc-4 btn" data-mode="contest">
-          <div class="ico">🏆</div>
-          <h3>CONTEST</h3>
-          <p>Win the Crown (+150🏆)</p>
-          <span class="p-tag">PLAY</span>
-        </div>
-      </div>
-    </main>
+      <span class="ver">v0.1.6</span>
+    </section>
 
-    <footer class="bot-nav">
-      <button id="how-btn" class="f-btn b1 btn" type="button">📖 HOW TO PLAY</button>
-      <button id="day-btn" class="f-btn b2 btn" type="button">🎁 DAILY BONUS</button>
-      <button id="qck-btn" class="f-btn b3 btn" type="button">▶ QUICK PLAY</button>
-    </footer>
-  </section>
+    <!-- ============================ LOBBY ============================ -->
+    <section id="lobby-screen" class="screen">
+      <div class="lobby-bg"></div>
 
-  <!-- Game Screen (updated oval tabletop layout) -->
-  <section id="game-screen" class="screen">
-    <div class="chair ch-top"></div>
-    <div class="chair ch-left"></div>
-    <div class="chair ch-right"></div>
-
-    <header class="hud-top">
-      <div class="timer-pill">⏱ <span id="timer">02:59</span></div>
-      <div id="mode-lbl" class="mode-tag">CLASSIC • 76 CARDS</div>
-      <button id="back-btn" class="gear-btn btn" type="button" aria-label="Back to lobby">⚙</button>
-    </header>
-
-    <div class="wood-table">
-      <div class="felt-top">
-        <!-- Top Seat: Nathalia (player 2) -->
-        <div class="seat s-top">
-          <div class="av-card">
-            <div class="av-pic p2">👻</div>
-            <div class="av-name blue">Nathalia <b id="c-2">7</b></div>
+      <header class="top-nav">
+        <div class="profile-chip">
+          <div class="pc-av">
+            <svg viewBox="0 0 100 100" aria-hidden="true">
+              <defs><linearGradient id="pg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd76a"/><stop offset="1" stop-color="#e8850f"/></linearGradient></defs>
+              <circle cx="50" cy="50" r="42" fill="url(#pg)"/>
+              <ellipse cx="50" cy="58" rx="30" ry="26" fill="#f79b18"/>
+              <path d="M50 26c-4 0-7 3-7 7v5h14v-5c0-4-3-7-7-7z" fill="#7a4413"/>
+              <path d="M22 48c4-10 14-16 28-16s24 6 28 16" stroke="#c96c09" stroke-width="3" fill="none" opacity=".6"/>
+              <path d="M34 54l7-9 7 9z" fill="#4a2405"/><path d="M52 54l7-9 7 9z" fill="#4a2405"/>
+              <path d="M36 66c5 5 9 7 14 7s9-2 14-7" stroke="#4a2405" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+            </svg>
           </div>
-          <div id="h-2" class="ai-fan top-fan"></div>
-        </div>
-
-        <!-- Left Seat: brooooo. 02 (player 1) -->
-        <div class="seat s-left">
-          <div class="av-card">
-            <div class="av-pic p1">🧔</div>
-            <div class="av-name red">brooooo. 02 <b id="c-1">7</b></div>
+          <div class="pc-txt">
+            <b>Champ</b>
+            <small><svg class="ico-tro" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v5a5 5 0 0 1-10 0z" fill="#ffd447" stroke="#b8820a" stroke-width="1.4"/><path d="M7 4H4a3 3 0 0 0 3 4M17 4h3a3 3 0 0 1-3 4" fill="none" stroke="#ffd447" stroke-width="1.6"/><rect x="10.5" y="12.5" width="3" height="4" fill="#e8a213"/><rect x="7" y="16.5" width="10" height="3.5" rx="1.6" fill="#ffd447" stroke="#b8820a" stroke-width="1.2"/></svg><span id="trophies">15,684</span> &nbsp;·&nbsp; Pass Lv.19</small>
           </div>
-          <div id="h-1" class="ai-fan left-fan"></div>
         </div>
 
-        <!-- Right Seat: BuBu (player 3) -->
-        <div class="seat s-right">
-          <div class="av-card">
-            <div class="av-pic p3">👧</div>
-            <div class="av-name red">BuBu <b id="c-3">7</b></div>
+        <div class="nav-right">
+          <div class="pill gold">
+            <svg class="ico-coin" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#ffd447"/><circle cx="12" cy="12" r="10" fill="none" stroke="#c98a15" stroke-width="2"/><path d="M12 6l1.8 4 4.2.4-3.2 2.9 1 4.2-3.8-2.3-3.8 2.3 1-4.2L6 10.4l4.2-.4z" fill="#fff3b8"/></svg>
+            <span id="coins">2,450</span>
           </div>
-          <div id="h-3" class="ai-fan right-fan"></div>
+          <div class="pill gem">
+            <svg class="ico-gem" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10l4 6-9 12L3 9z" fill="#63d6ff"/><path d="M7 3l5 6 5-6" fill="none" stroke="#d8f6ff" stroke-width="1.6"/><path d="M3 9h18l-9 12z" fill="#2aa8e0" opacity=".7"/></svg>
+            300
+          </div>
+          <button id="sfx-btn" class="pill btn" type="button">
+            <svg class="ico-sfx" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h3l4-3.5v13L7 15H4z" fill="#cfe8d6" stroke="#8fd3a6" stroke-width="1.2" stroke-linejoin="round"/><path class="wave" d="M15 8.5a5 5 0 0 1 0 7M17.6 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="#8fd3a6" stroke-width="2" stroke-linecap="round"/></svg>
+            <span id="sfx-lbl">SFX ON</span>
+          </button>
+          <div class="pill online"><i></i> ONLINE</div>
         </div>
+      </header>
 
-        <!-- Draw Deck -->
-        <button id="draw-btn" class="deck-3d btn" type="button" aria-label="Draw card">
-          <span class="pin">DRAW</span>
-          <span class="deck-face">CHAMPS</span>
-          <small id="deck-cnt">48</small>
+      <main class="lobby-mid">
+        <h2 class="sec-title">SELECT GAME MODE</h2>
+
+        <div class="modes">
+          <div class="m-card mc-1 btn" data-mode="classic">
+            <div class="m-art">
+              <svg viewBox="0 0 60 60" aria-hidden="true">
+                <rect x="7" y="14" width="26" height="36" rx="5" fill="#ff5a4d" stroke="#fff" stroke-width="2" transform="rotate(-14 20 32)"/>
+                <rect x="26" y="12" width="26" height="36" rx="5" fill="#2f7de1" stroke="#fff" stroke-width="2" transform="rotate(10 39 30)"/>
+                <text x="39" y="38" font-size="17" font-weight="700" fill="#fff" text-anchor="middle" transform="rotate(10 39 30)" font-family="Fredoka, sans-serif">A</text>
+              </svg>
+            </div>
+            <h3>CLASSIC</h3>
+            <p>4 Players · A–I &amp; Discard All</p>
+            <span class="p-tag">PLAY</span>
+          </div>
+
+          <div class="m-card mc-2 btn" data-mode="gowild">
+            <div class="m-art">
+              <svg viewBox="0 0 60 60" aria-hidden="true">
+                <path d="M34 6L16 34h12l-4 20 20-30H33l1-18z" fill="#ffe066" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <h3>GO WILD</h3>
+            <p>2× Rewards · Fast AI Turns</p>
+            <span class="p-tag">PLAY</span>
+          </div>
+
+          <div class="m-card mc-3 btn" data-mode="funpack">
+            <div class="m-art">
+              <svg viewBox="0 0 60 60" aria-hidden="true">
+                <path d="M30 8c8 8 14 14 14 24a14 14 0 1 1-28 0c0-5 2-8 5-11 1 5 3 7 5 7 3 0 4-3 4-10z" fill="#ffcf4d" stroke="#fff" stroke-width="2.2"/>
+                <path d="M30 30c4 4 6 7 6 11a6 6 0 0 1-12 0c0-3 2-5 3-7 1 3 1 4 2 4s2-2 1-8z" fill="#ff7a29"/>
+              </svg>
+            </div>
+            <h3>FUN PACK</h3>
+            <p>Extra Discard All Cards</p>
+            <span class="p-tag">PLAY</span>
+          </div>
+
+          <div class="m-card mc-4 btn" data-mode="contest">
+            <div class="m-art">
+              <svg viewBox="0 0 60 60" aria-hidden="true">
+                <path d="M20 10h20v12a10 10 0 0 1-20 0z" fill="#ffd447" stroke="#fff" stroke-width="2.2"/>
+                <path d="M20 14h-6a8 8 0 0 0 8 8M40 14h6a8 8 0 0 1-8 8" fill="none" stroke="#fff" stroke-width="2.2"/>
+                <rect x="27" y="31" width="6" height="9" fill="#e8a213"/>
+                <rect x="19" y="40" width="22" height="7" rx="3" fill="#ffd447" stroke="#fff" stroke-width="2.2"/>
+              </svg>
+            </div>
+            <h3>CONTEST</h3>
+            <p>Win the Crown · +150 Trophies</p>
+            <span class="p-tag">PLAY</span>
+          </div>
+        </div>
+      </main>
+
+      <footer class="bot-nav">
+        <button id="how-btn" class="f-btn b1 btn" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5C4 4.7 4.7 4 5.5 4H11v15H5.5A1.5 1.5 0 0 1 4 17.5z" fill="#fff" opacity=".92"/><path d="M20 5.5c0-.8-.7-1.5-1.5-1.5H13v15h5.5c.8 0 1.5-.7 1.5-1.5z" fill="#fff" opacity=".7"/><path d="M12 3.6v15.8" stroke="#243b63" stroke-width="1.6"/></svg>
+          HOW TO PLAY
         </button>
+        <button id="day-btn" class="f-btn b2 btn" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="9" width="17" height="4" rx="1.4" fill="#8a4b00"/><rect x="4.5" y="13" width="15" height="8" rx="1.6" fill="#b4620a"/><path d="M12 9v12" stroke="#f7d06a" stroke-width="2"/><path d="M12 9C10 9 6.5 8.6 6.5 6.3 6.5 4.6 8 4 9.2 4c2 0 2.8 2.4 2.8 5zM12 9c2 0 5.5-.4 5.5-2.7C17.5 4.6 16 4 14.8 4 12.8 4 12 6.4 12 9z" fill="#f7d06a"/></svg>
+          DAILY BONUS
+        </button>
+        <button id="qck-btn" class="f-btn b3 btn" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5l11 6.5-11 6.5z" fill="#fff"/></svg>
+          QUICK PLAY
+        </button>
+      </footer>
+    </section>
 
-        <!-- Center Discard & Turn Ring -->
-        <div class="center-ring-wrap">
-          <div id="ring" class="dir-ring"></div>
+    <!-- ============================ GAME ============================ -->
+    <section id="game-screen" class="screen">
+      <div class="scene">
+
+        <div class="room">
+          <div class="room-wall"></div>
+          <div class="room-floor"></div>
+          <div class="sofa sofa-left"></div>
+          <div class="sofa sofa-right"></div>
+          <div class="sofa sofa-top"></div>
+        </div>
+
+        <!-- ===== table: a circle lying in the table plane ===== -->
+        <div class="table-plane">
+          <div class="table-rim">
+            <div class="felt">
+              <div class="felt-logo">
+                <svg viewBox="0 0 700 200" aria-hidden="true">
+                  <ellipse cx="350" cy="100" rx="330" ry="82" fill="none" stroke="currentColor" stroke-width="7"/>
+                  <text x="350" y="132" text-anchor="middle" fill="currentColor" font-family="Fredoka, sans-serif" font-size="84" font-weight="600" letter-spacing="6">CHAMPSWORD</text>
+                </svg>
+              </div>
+              <div class="felt-grain"></div>
+              <div class="felt-light"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== opponents' hands: cards lying on the table ===== -->
+        <div id="h-2" class="fan fan-top"></div>
+        <div id="h-1" class="fan fan-left"></div>
+        <div id="h-3" class="fan fan-right"></div>
+
+        <!-- ===== draw deck, lying on the table ===== -->
+        <div class="deck-wrap">
+          <button id="draw-btn" class="deck btn" type="button" aria-label="Draw card">
+            <span class="deck-tray"></span>
+            <span class="deck-face"><span class="deck-mark">C</span></span>
+          </button>
+          <span class="deck-arrow"></span>
+          <span class="deck-pin">DRAW</span>
+          <span id="deck-cnt" class="deck-count">48</span>
+        </div>
+
+        <!-- ===== direction arrows printed on the felt ===== -->
+        <div id="ring" class="table-arrows">
+          <svg viewBox="0 0 360 360" aria-hidden="true">
+            <defs>
+              <linearGradient id="arBody" x1="0" y1="0" x2="0.35" y2="1">
+                <stop offset="0" stop-color="#ffe9b8"/>
+                <stop offset=".28" stop-color="#ffc46a"/>
+                <stop offset=".72" stop-color="#e8942c"/>
+                <stop offset="1" stop-color="#b56713"/>
+              </linearGradient>
+              <linearGradient id="arHead" x1="0" y1="0" x2="0.6" y2="1">
+                <stop offset="0" stop-color="#ffd48a"/>
+                <stop offset=".55" stop-color="#f0a23a"/>
+                <stop offset="1" stop-color="#bb6a12"/>
+              </linearGradient>
+            </defs>
+            <g class="arrow-spin" transform="translate(0 10)">
+              <!-- cast shadow -->
+              <g fill="none" stroke="rgba(24,14,0,.3)" stroke-width="20" stroke-linecap="round" transform="translate(0 8)">
+                <path d="M273.3 86.7A132 132 0 0 1 235.8 299.6"/>
+                <path d="M86.7 273.3A132 132 0 0 1 124.2 60.4"/>
+              </g>
+              <!-- extruded underside -->
+              <g fill="none" stroke="#7d4408" stroke-width="19" stroke-linecap="round" transform="translate(0 5)">
+                <path d="M273.3 86.7A132 132 0 0 1 235.8 299.6"/>
+                <path d="M86.7 273.3A132 132 0 0 1 124.2 60.4"/>
+              </g>
+              <!-- body -->
+              <g fill="none" stroke="url(#arBody)" stroke-width="18" stroke-linecap="round">
+                <path d="M273.3 86.7A132 132 0 0 1 235.8 299.6"/>
+                <path d="M86.7 273.3A132 132 0 0 1 124.2 60.4"/>
+              </g>
+              <!-- gloss along the top edge -->
+              <g fill="none" stroke="rgba(255,255,255,.62)" stroke-width="6" stroke-linecap="round" transform="translate(-2 -4)">
+                <path d="M273.3 86.7A132 132 0 0 1 235.8 299.6"/>
+                <path d="M86.7 273.3A132 132 0 0 1 124.2 60.4"/>
+              </g>
+              <!-- bevelled heads: body, top facet, bottom facet -->
+              <g transform="rotate(155 180 180) translate(180 48)">
+                <path d="M-17 -20L36 0L-17 20Z" fill="url(#arHead)" stroke="#8a4a0a" stroke-width="1.5" stroke-linejoin="round"/>
+                <path d="M-17 -20L36 0L-17 0Z" fill="rgba(255,255,255,.42)"/>
+                <path d="M-17 0L36 0L-17 20Z" fill="rgba(60,26,0,.22)"/>
+              </g>
+              <g transform="rotate(335 180 180) translate(180 48)">
+                <path d="M-17 -20L36 0L-17 20Z" fill="url(#arHead)" stroke="#8a4a0a" stroke-width="1.5" stroke-linejoin="round"/>
+                <path d="M-17 -20L36 0L-17 0Z" fill="rgba(255,255,255,.42)"/>
+                <path d="M-17 0L36 0L-17 20Z" fill="rgba(60,26,0,.22)"/>
+              </g>
+            </g>
+          </svg>
+        </div>
+
+        <!-- ===== discard pile, almost facing the camera ===== -->
+        <div class="pile">
+          <span class="pile-disc"></span>
+          <span class="pile-glow"></span>
           <div id="discard"></div>
-          <div id="turn-lbl" class="turn-badge">Your Turn</div>
+          <span class="pile-pointer"></span>
         </div>
 
-        <!-- Bottom-Left Player & Chat -->
+        <!-- ===== HUD: screen space, never transformed ===== -->
+        <header class="hud-top">
+          <div class="hud-left">
+            <div class="timer-pill">
+              <svg viewBox="0 0 40 40" aria-hidden="true">
+                <circle cx="20" cy="22" r="14" fill="#2a1a0c" stroke="#f5c14a" stroke-width="3"/>
+                <circle cx="20" cy="22" r="10.5" fill="none" stroke="#8a5a1c" stroke-width="1.4"/>
+                <path d="M20 15.5V22l4.5 3" stroke="#ffd76a" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+                <rect x="16" y="3.5" width="8" height="4.5" rx="2.2" fill="#f5c14a"/>
+                <path d="M31 8l3 3" stroke="#f5c14a" stroke-width="3" stroke-linecap="round"/>
+              </svg>
+              <span id="timer">02:59</span>
+            </div>
+            <div id="mode-lbl" class="mode-tag">CLASSIC · 76 CARDS</div>
+          </div>
+
+          <button id="cam-btn" class="cam-btn btn" type="button" aria-label="Screenshot">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="3" y="7" width="18" height="12" rx="3.5" fill="#7a4413"/>
+              <circle cx="12" cy="13" r="4" fill="#ffe9b8"/>
+              <circle cx="12" cy="13" r="2.2" fill="#7a4413"/>
+              <rect x="9" y="4.5" width="6" height="3" rx="1.4" fill="#7a4413"/>
+            </svg>
+          </button>
+          <button id="back-btn" class="gear-btn btn" type="button" aria-label="Back to lobby">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8z" fill="#7a4413"/>
+              <path d="M10.3 2.4h3.4l.5 2.4 1.9 1.1 2.3-.9 1.7 3-1.8 1.6v2.2l1.8 1.6-1.7 3-2.3-.9-1.9 1.1-.5 2.4h-3.4l-.5-2.4-1.9-1.1-2.3.9-1.7-3 1.8-1.6v-2.2L3.9 8l1.7-3 2.3.9L9.8 4.8z" fill="none" stroke="#7a4413" stroke-width="2" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </header>
+
+      <div id="seat-2" class="seat s-top">
+        <div class="av-frame">
+          <div class="av-pic">
+            <svg viewBox="0 0 100 100" aria-hidden="true">
+              <defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#e9f0ff"/><stop offset="1" stop-color="#c2d2f2"/></linearGradient></defs>
+              <path d="M50 14c-17 0-28 12-28 29v26c0 4 4 6 7 4l5-4 5 5c2 2 4 2 6 0l5-5 5 5c2 2 4 2 6 0l5-5 5 4c3 2 7 0 7-4V43c0-17-11-29-28-29z" fill="url(#ga)" stroke="#a9bce0" stroke-width="2"/>
+              <ellipse cx="39" cy="45" rx="4.6" ry="6" fill="#39465c"/><ellipse cx="61" cy="45" rx="4.6" ry="6" fill="#39465c"/>
+              <circle cx="40.5" cy="43" r="1.7" fill="#fff"/><circle cx="62.5" cy="43" r="1.7" fill="#fff"/>
+              <ellipse cx="30" cy="55" rx="4.6" ry="2.8" fill="#ffb0c6" opacity=".65"/><ellipse cx="70" cy="55" rx="4.6" ry="2.8" fill="#ffb0c6" opacity=".65"/>
+              <path d="M45 56c1.8 2.6 8.2 2.6 10 0" stroke="#39465c" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <span class="av-lvl">IV</span>
+        </div>
+        <div class="av-name blue"><i class="sh"></i>Nathalia <b id="c-2">7</b></div>
+      </div>
+
+      <div id="seat-1" class="seat s-left">
+        <div class="av-frame">
+          <div class="av-pic">
+            <svg viewBox="0 0 100 100" aria-hidden="true">
+              <defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe0c4"/><stop offset="1" stop-color="#f0b78d"/></linearGradient></defs>
+              <path d="M28 40c-4 3-6 8-4 12 1 3 4 4 6 3zM72 40c4 3 6 8 4 12-1 3-4 4-6 3z" fill="#e8a97f"/>
+              <ellipse cx="50" cy="48" rx="24" ry="27" fill="url(#sk)"/>
+              <path d="M50 16c-12 0-21 6-22 15 4-3 8-4 12-3 3-5 7-7 12-7 6 0 10 3 13 7 4-1 7 0 9 2-2-8-11-14-24-14z" fill="#3a2416"/>
+              <path d="M50 20c-6 0-9 5-8 11 2-4 5-6 9-6s7 2 9 6c1-6-3-11-10-11z" fill="#4d3220"/>
+              <path d="M27 52c-1 14 3 24 11 30 4 3 8 4 12 4s8-1 12-4c8-6 12-16 11-30-1-6-4-9-8-11-5 4-9 5-15 5s-10-1-15-5c-4 2-7 5-8 11z" fill="#4a2f1c"/>
+              <ellipse cx="50" cy="47" rx="17" ry="9" fill="#f2c09a"/>
+              <path d="M50 52c-4 0-6 3-5 6 1 3 4 4 6 4" stroke="#d99b72" stroke-width="2" fill="none" stroke-linecap="round"/>
+              <ellipse cx="41" cy="50" rx="3.2" ry="3.8" fill="#2b1b10"/><ellipse cx="59" cy="50" rx="3.2" ry="3.8" fill="#2b1b10"/>
+              <path d="M35 43c2-2 6-2 8 0M57 43c2-2 6-2 8 0" stroke="#3a2416" stroke-width="3" stroke-linecap="round" fill="none"/>
+              <path d="M44 62c3 3 9 3 12 0" stroke="#5b3a22" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <span class="av-lvl">XI</span>
+        </div>
+        <div class="av-name red"><i class="sh"></i>brooooo. 02 <b id="c-1">7</b></div>
+      </div>
+
+      <div id="seat-3" class="seat s-right">
+        <div class="av-frame">
+          <div class="av-pic">
+            <svg viewBox="0 0 100 100" aria-hidden="true">
+              <defs><linearGradient id="sk2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe4cb"/><stop offset="1" stop-color="#f6c39c"/></linearGradient></defs>
+              <circle cx="19" cy="48" r="13" fill="#3b2a1f"/><circle cx="81" cy="48" r="13" fill="#3b2a1f"/>
+              <circle cx="19" cy="48" r="7.5" fill="#4f3a2b"/><circle cx="81" cy="48" r="7.5" fill="#4f3a2b"/>
+              <path d="M50 16c-17 0-28 11-28 25s12 26 28 26 28-12 28-26-11-25-28-25z" fill="url(#sk2)"/>
+              <ellipse cx="50" cy="31" rx="25" ry="13.5" fill="#3b2a1f"/>
+              <path d="M60 20l13-7-1 13z" fill="#ff6b8a"/><circle cx="60" cy="20" r="3.2" fill="#ff96ac"/>
+              <ellipse cx="41" cy="49" rx="3.8" ry="4.8" fill="#2b1b10"/><ellipse cx="59" cy="49" rx="3.8" ry="4.8" fill="#2b1b10"/>
+              <circle cx="42.2" cy="47.4" r="1.4" fill="#fff"/><circle cx="60.2" cy="47.4" r="1.4" fill="#fff"/>
+              <ellipse cx="33" cy="59" rx="4.6" ry="2.8" fill="#ff9fae" opacity=".65"/><ellipse cx="67" cy="59" rx="4.6" ry="2.8" fill="#ff9fae" opacity=".65"/>
+              <path d="M45 62c2.4 2.8 7.6 2.8 10 0" stroke="#c1735a" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <span class="av-lvl">VI</span>
+        </div>
+        <div class="av-name red"><i class="sh"></i>BuBu <b id="c-3">7</b></div>
+      </div>
+
+        <div id="turn-lbl" class="turn-badge">Your Turn</div>
+
         <div class="me-corner">
-          <div class="chat-row">
-            <button id="chat-btn" class="chat-ico btn" type="button">😊<small>Chat</small></button>
-            <div id="speech" class="speech">Hi!</div>
+          <div class="me-top">
+            <div id="speech" class="speech">Hi!<span class="send"></span></div>
           </div>
-          <div class="me-box">
-            <div class="me-pic">🎃</div>
-            <div class="me-name">Champ</div>
+          <div class="me-bottom">
+            <button id="chat-btn" class="chat-ico btn" type="button">😊<small>CHAT</small></button>
+            <div class="me-box">
+              <div class="me-pic">
+                <span class="crown"></span>
+                <svg viewBox="0 0 100 100" aria-hidden="true">
+              <defs><radialGradient id="pm" cx=".38" cy=".32" r=".8"><stop offset="0" stop-color="#ffb443"/><stop offset="1" stop-color="#e06a09"/></radialGradient></defs>
+              <g transform="translate(50 62) scale(1.12) translate(-50 -58)"><ellipse cx="50" cy="58" rx="34" ry="30" fill="url(#pm)" stroke="#c25204" stroke-width="2"/>
+              <ellipse cx="28" cy="56" rx="10" ry="24" fill="#f89120" opacity=".85"/>
+              <ellipse cx="72" cy="56" rx="10" ry="24" fill="#f89120" opacity=".85"/>
+              <path d="M50 24c-3 0-5 2-5 5v4h10v-4c0-3-2-5-5-5z" fill="#4f7a1e"/>
+              <path d="M55 30c6-4 12-2 14 2-5 1-9 3-11 6z" fill="#6ba52a"/>
+              <path d="M34 52l8-11 8 11z" fill="#3d1c02"/>
+              <path d="M52 52l8-11 8 11z" fill="#3d1c02"/>
+              <path d="M35 64c4 7 8 10 15 10s11-3 15-10c-4 3-9 5-15 5s-11-2-15-5z" fill="#3d1c02"/>
+              <path d="M30 48c8-6 32-6 40 0" stroke="#c25204" stroke-width="2" fill="none" opacity=".5"/></g>
+            </svg>
+              </div>
+              <div class="me-name">Champ</div>
+            </div>
           </div>
         </div>
 
-        <!-- Bottom Center Human Hand -->
         <div id="h-0" class="p-hand"></div>
 
-        <!-- Bottom-Right UNO Button -->
-        <button id="uno-btn" class="pumpkin-uno btn" type="button">UNO!</button>
+        <div id="fly-layer" class="fly-layer"></div>
+
+        <button id="uno-btn" class="pumpkin-uno btn" type="button" aria-label="Call UNO">
+          <svg viewBox="0 0 120 120" aria-hidden="true">
+          <defs><radialGradient id="pk" cx=".38" cy=".3" r=".85"><stop offset="0" stop-color="#ffb352"/><stop offset=".5" stop-color="#f2790d"/><stop offset="1" stop-color="#c44a02"/></radialGradient></defs>
+          <ellipse cx="60" cy="74" rx="46" ry="37" fill="url(#pk)" stroke="#ffe0a8" stroke-width="3"/>
+          <path d="M60 40c-9 8-13 21-13 34s4 26 13 34" fill="none" stroke="#b84300" stroke-width="2.6" opacity=".45"/>
+          <path d="M60 40c9 8 13 21 13 34s-4 26-13 34" fill="none" stroke="#b84300" stroke-width="2.6" opacity=".45"/>
+          <path d="M60 39c-2 0-4 2-4 4v5h8v-5c0-2-2-4-4-4z" fill="#4f7a1e"/>
+          <path d="M64 42c6-7 15-6 18-2-6 2-11 5-14 9z" fill="#6ba52a"/>
+          <ellipse cx="40" cy="60" rx="9" ry="5" fill="#ffc98a" opacity=".35"/>
+          <text x="60" y="86" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="31" font-weight="700" fill="#fff" stroke="#a83a00" stroke-width="1.4" paint-order="stroke">UNO!</text>
+        </svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- ===== Modal ===== -->
+    <div id="modal" class="modal hidden">
+      <div class="m-box">
+        <h3 id="m-title">Title</h3>
+        <p id="m-body"></p>
+        <button id="m-ok" class="m-ok btn" type="button">GOT IT</button>
       </div>
     </div>
-  </section>
-
-  <!-- Modal (unchanged) -->
-  <div id="modal" class="modal hidden">
-    <div class="m-box">
-      <h3 id="m-title">Title</h3>
-      <p id="m-body"></p>
-      <button id="m-ok" class="m-ok btn" type="button">GOT IT</button>
-    </div>
   </div>
+</div>
 
-  <script src="./game.js"></script>
+<div id="rotate-gate">
+  <div class="rg-card">
+    <svg viewBox="0 0 64 64" aria-hidden="true">
+      <rect x="19" y="8" width="26" height="48" rx="6" fill="none" stroke="#f5c14a" stroke-width="3"/>
+      <circle cx="32" cy="48" r="2.6" fill="#f5c14a"/>
+      <path d="M50 20a22 22 0 0 1 2 20" fill="none" stroke="#7ee0a1" stroke-width="3" stroke-linecap="round"/>
+      <path d="M54 44l-4 6-7-3" fill="none" stroke="#7ee0a1" stroke-width="3" stroke-linecap="round"/>
+    </svg>
+    <h2>Rotate your device</h2>
+    <p>Champsword is played in landscape.</p>
+  </div>
+</div>
+
+<script src="./game.js"></script>
 </body>
 </html>
