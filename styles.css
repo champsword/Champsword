@@ -1922,3 +1922,57 @@ body {
   pointer-events: none;
   will-change: transform, opacity;
 }
+
+/* ---------- table ambience: a slow light sweep and dust in the air ---------- */
+.felt-sweep {
+  position: absolute;
+  top: -10%;
+  left: 0;
+  width: 42%;
+  height: 120%;
+  transform: translate3d(-120%, 0, 0) rotate(-7deg);
+  background: linear-gradient(100deg,
+    rgba(255, 255, 235, 0) 20%,
+    rgba(255, 255, 235, 0.12) 42%,
+    rgba(255, 255, 245, 0.26) 50%,
+    rgba(255, 255, 235, 0.11) 58%,
+    rgba(255, 255, 235, 0) 80%);
+  pointer-events: none;
+  will-change: transform;
+  animation: feltSweep 14s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+}
+
+@keyframes feltSweep {
+  0%   { transform: translate3d(-120%, 0, 0) rotate(-7deg); }
+  100% { transform: translate3d(250%, 0, 0) rotate(-7deg); }
+}
+
+.felt-motes {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.mote {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 226, 0.95), rgba(255, 255, 226, 0) 72%);
+  opacity: 0;
+  animation-name: moteFloat;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes moteFloat {
+  0%   { transform: translate3d(0, 26px, 0) scale(0.55); opacity: 0; }
+  18%  { opacity: 0.8; }
+  64%  { opacity: 0.45; }
+  100% { transform: translate3d(var(--dx, 18px), -128px, 0) scale(1.15); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .felt-sweep { animation: none; opacity: 0.6; }
+  .mote { animation: none; opacity: 0; }
+}

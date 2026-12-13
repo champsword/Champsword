@@ -245,6 +245,7 @@ function start(mode) {
   sayBubble('Hi!');
   startTimer();
   show('game-screen');
+  spawnMotes();
   render();
   /* the opening card should not bloom the felt, only real colour changes do */
   setTimeout(() => { st.dealt = true; }, 60);
@@ -1208,6 +1209,25 @@ function seatFace(pl) {
   const n = pl === 0 ? document.querySelector('.me-corner') : document.getElementById('seat-' + pl);
   if (!n) return null;
   return n.querySelector(pl === 0 ? '.me-pic' : '.av-frame');
+}
+
+/* dust in the air over the felt, seeded once per game */
+function spawnMotes() {
+  const host = document.querySelector('.felt-motes');
+  if (!host || host.childElementCount) return;
+  for (let i = 0; i < 12; i++) {
+    const m = document.createElement('i');
+    m.className = 'mote';
+    const size = 5 + Math.random() * 8;
+    m.style.width = size + 'px';
+    m.style.height = size + 'px';
+    m.style.left = (6 + Math.random() * 88) + '%';
+    m.style.top = (26 + Math.random() * 62) + '%';
+    m.style.setProperty('--dx', ((Math.random() * 90) - 45).toFixed(0) + 'px');
+    m.style.animationDuration = (11 + Math.random() * 13).toFixed(1) + 's';
+    m.style.animationDelay = (-Math.random() * 18).toFixed(1) + 's';
+    host.appendChild(m);
+  }
 }
 
 /* the felt sends a dash round the ring in the direction of play */
