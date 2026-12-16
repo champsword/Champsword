@@ -1,4 +1,4 @@
-# Champsword — Letter UNO (v0.13.0)
+# Champsword — Letter UNO (v0.13.1)
 
 A standalone, installable four-player Letter UNO game. No build step, no dependencies, no third-party requests.
 
@@ -36,7 +36,7 @@ css/v07.css                 turn-direction ring: three-arrow dial, mirrored on R
 css/v08.css                 Nepali table scene: Marigold Courtyard render (assets/table-3d.jpg) over the CSS scaffold
 css/v10.css                 Wild Draw Four challenge: "Challenge or Draw 4" dialog + ruling stamps
 css/v11.css                 compact hand layout: flat fixed-strip row, card step-down (hover lift stays as before)
-css/v12.css                 playable cards slide up out of the row on the player's turn (same size, 20% of card height)
+css/v12.css                 playable cards slide up out of the row on the player's turn (same size, ~11% of card height, still cropped at the bottom)
 css/v13.css                 UNO!-sized hand: 154px cards flush on the bottom edge, row cut ~17% below the line, one composed hand transform
 js/config.js                constants, state, save/load, round autosave, stage fit
 js/audio.js                 synthesised SFX, ambient music loop, haptics
@@ -86,7 +86,7 @@ Scripts load in this order: config → audio → fx → ui → game → missions
 - First-round coach marks pointing at a playable card, the deck and the UNO button.
 - Card throws play a recorded card slap (`assets/sounds/play-card.mp3`) and card draws play a recorded slide (`assets/sounds/draw-card.mp3`) — both via WebAudio buffers that respect the SFX volume, with synthesised fallbacks. Other actions are synthesised, plus the procedural ambient pad. Draws include your Draw button, timeout auto-draws, AI draws and each card dealt by a +2 / +4 penalty.
 - Motion throughout: staggered lobby entrance, card shine, 3D throws with motion smear, discard-all shockwave, deal/draw flights, UNO shout, victory confetti and reward count-up.
-- Hand layout matches the UNO! Mobile reference: one straight row of equal 154 px cards inside a fixed 840 px strip, sitting flush on the bottom edge with about a sixth of the card cut below the line, overlapped to ~40% so every card shows its corner index, last card in front shown whole; past ~16 cards the cards step down in size (never spilling across the bottom of the screen). On your turn the playable cards slide up out of the row (20% of card height, same size) with their gold glow so the legal plays read at a glance; a lifted card's lower edge rests just above the bottom line. Hover stays the original 16 px lift + 1.055 scale. Bot rows compress the same way once they pass a handful of cards.
+- Hand layout matches the UNO! Mobile reference: one straight row of equal 154 px cards inside a fixed 840 px strip, sitting flush on the bottom edge with about a sixth of the card cut below the line, overlapped to ~40% so every card shows its corner index, last card in front shown whole; past ~16 cards the cards step down in size (never spilling across the bottom of the screen). On your turn the playable cards slide up out of the row (~11% of card height, same size) with their gold glow so the legal plays read at a glance; lifted cards stay cropped by the bottom line like the rest of the row. Hover stays the original 16 px lift + 1.055 scale. Bot rows compress the same way once they pass a handful of cards.
 
 ## Mobile app
 See `MOBILE-APP.md`. `npm run prepare:web` copies `index.html`, `manifest.json`, `sw.js`, `css/`, `js/`, `fonts/` and `assets/` into `www/` for Capacitor.
