@@ -431,9 +431,10 @@ function layoutFan(pl, n) {
 }
 
 /* The hand lives in a fixed strip between the avatar and the UNO button, the
-   way UNO! Mobile does it: a small hand fans out airily, a big hand closes
-   ranks so every card still shows a sliver with its corner index. Past ~20
-   cards the cards themselves shrink a step so the fan never runs off-screen. */
+   way UNO! Mobile does it: one flat row of cards, a short hand spaced airily,
+   a big hand closing ranks so every card still shows a sliver with its corner
+   index. Past ~20 cards the cards themselves shrink a step so the row never
+   runs off-screen. */
 const HAND_STRIP = 800;      // widest the player's hand may span (stage px)
 const HAND_GAP_MAX = 60;     // airy pitch for a short hand
 const HAND_CW = 137;         // base card width
@@ -452,21 +453,15 @@ function layoutHand() {
   cw = Math.max(92, cw);
 
   const pitch = n > 1 ? Math.min(HAND_GAP_MAX, (HAND_STRIP - cw) / (n - 1)) : 0;
-  const cardH = cw * 1.5536;
-  /* tilt only as far as the corner index can lean before it tucks under the
-     next card — the index sits about 10% in from the left edge */
-  const tiltCap = pitch > 0 ? Math.asin(Math.min(0.85, (pitch * 0.42) / cardH)) * 180 / Math.PI : 0;
-  const arcMax = Math.min(7.5, 2.2 + n * 0.45, tiltCap);
   const mid = (n - 1) / 2;
-  const riseK = mid ? Math.min(0.62, 44 / (mid * mid)) : 0.62;
 
+  /* a straight row, the way UNO! Mobile lays it out: no arc, no tilt —
+     every card sits on the same baseline, evenly overlapped */
   cards.forEach((el, i) => {
     const d = i - mid;
     const x = d * pitch;
-    const y = d * d * riseK;                      // centre cards ride high, edges dip
-    const rot = mid ? (d / mid) * arcMax : 0;
     el.style.setProperty('--cw', cw.toFixed(2) + 'px');
-    el.style.transform = 'translateX(' + x.toFixed(1) + 'px) translateY(' + y.toFixed(1) + 'px) rotate(' + rot.toFixed(2) + 'deg)';
+    el.style.transform = 'translateX(' + x.toFixed(1) + 'px)';
     el.style.zIndex = String(10 + i);
   });
 
