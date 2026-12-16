@@ -15,15 +15,50 @@ const SAMPLE_SOURCES = {
   'color-yellow': './assets/sounds/color-yellow.mp3' // colour named: yellow
 };
 
-/* recorded samples sit 20 % hotter than the synthesised effects */
-const SAMPLE_GAIN = 1.2;
+/* recorded samples run at double gain (2 × the old 1.2) so the voice lines
+   are clearly audible. Every decoded buffer is peak-normalised first, and a
+   compressor after the gain stage catches the peaks so it stays clean. */
+const SAMPLE_GAIN = 2.4;
+const SAMPLE_PEAK = 0.92;
 
 const samples = {};
+let sampleLimiter = null;
+
+function normalizeBuffer(buf) {
+  let peak = 0;
+  for (let c = 0; c < buf.numberOfChannels; c++) {
+    const d = buf.getChannelData(c);
+    for (let i = 0; i < d.length; i++) {
+      const a = d[i] < 0 ? -d[i] : d[i];
+      if (a > peak) peak = a;
+    }
+  }
+  if (peak > 0.0001) {
+    const scale = SAMPLE_PEAK / peak;
+    for (let c = 0; c < buf.numberOfChannels; c++) {
+      const d = buf.getChannelData(c);
+      for (let i = 0; i < d.length; i++) d[i] *= scale;
+    }
+  }
+  return buf;
+}
+
+function getSampleLimiter(a) {
+  if (sampleLimiter) return sampleLimiter;
+  sampleLimiter = a.createDynamicsCompressor();
+  sampleLimiter.threshold.value = -6;
+  sampleLimiter.knee.value = 6;
+  sampleLimiter.ratio.value = 14;
+  sampleLimiter.attack.value = 0.003;
+  sampleLimiter.release.value = 0.12;
+  sampleLimiter.connect(a.destination);
+  return sampleLimiter;
+}
 
 function decodeSample(entry, ctx) {
   if (!entry || entry.buffer || !entry.raw || !ctx) return;
   try {
-    ctx.decodeAudioData(entry.raw.slice(0), (buf) => { entry.buffer = buf; }, () => {});
+    ctx.decodeAudioData(entry.raw.slice(0), (buf) => { entry.buffer = normalizeBuffer(buf); }, () => {});
   } catch (e) {}
 }
 
@@ -55,7 +90,7 @@ function playSample(name, opts) {
     const g = a.createGain();
     g.gain.value = (o.vol === undefined ? 0.9 : o.vol) * st.sfxVol * SAMPLE_GAIN;
     src.connect(g);
-    g.connect(a.destination);
+    g.connect(getSampleLimiter(a));
     src.start(a.currentTime + (o.delay || 0));
     return true;
   } catch (e) {
