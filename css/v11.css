@@ -28,6 +28,3 @@
     inset 0 calc(var(--cw) * 0.008) 0 #ffffff,
     inset 0 calc(var(--cw) * -0.015) calc(var(--cw) * 0.022) rgba(120, 100, 60, 0.22);
 }
-
-/* hovering a card lifts it above its neighbours so the whole face can be read */
-.p-hand .card:hover { z-index: 99 !important; }

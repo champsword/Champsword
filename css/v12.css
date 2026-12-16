@@ -1,0 +1,19 @@
+/* ============================================================
+   CHAMPSWORD v0.12.0 — PLAYABLE CARDS STEP UP
+   When it is the player's turn, every card that can legally be thrown
+   lifts a little out of the row (on top of its gold glow), so the legal
+   plays read at a glance even in a crowded hand. The hover lift and
+   scale stay exactly as they were before.
+   ============================================================ */
+
+/* the raise rides on `translate`, which already transitions in game.css and
+   composes with the straight-row `transform` set by layoutHand() */
+.p-hand:not(.locked) .card.play {
+  translate: 0 -26px;
+}
+
+/* hovering a playable card lifts it a further 16px, like every other card */
+.p-hand:not(.locked) .card.play:hover {
+  translate: 0 -42px;
+  scale: 1.055;
+}

@@ -1,6 +1,6 @@
 {
   "name": "champsword-mobile",
-  "version": "0.11.1",
+  "version": "0.12.0",
   "private": true,
   "description": "CHAMPSWORD mobile game built with Capacitor",
   "scripts": {
