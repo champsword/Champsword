@@ -1,8 +1,10 @@
-import { mkdir, copyFile, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, copyFile, readFile, writeFile, cp } from 'node:fs/promises';
 
 await mkdir('www', { recursive: true });
 await copyFile('index.html', 'www/index.html');
-await copyFile('loading-screen.svg', 'www/loading-screen.svg');
+await copyFile('styles.css', 'www/styles.css');
+await copyFile('game.js', 'www/game.js');
+await cp('assets', 'www/assets', { recursive: true });
 
 // Native iPhone/iPad layout corrections for the landscape home screen.
 const homeLayoutFix = `
@@ -64,4 +66,4 @@ const output = await readFile('www/index.html', 'utf8');
 if (!output.includes('champsword-native-layout-fix')) {
   await writeFile('www/index.html', output.replace('</head>', homeLayoutFix + '\\n</head>'));
 }
-console.log('Prepared CHAMPSWORD web assets with native landscape layout fixes.');
+console.log('Prepared CHAMPSWORD web assets (index.html, styles.css, game.js, assets) for Capacitor.');

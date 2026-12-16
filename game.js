@@ -2,8 +2,15 @@ const COLORS = ['red', 'blue', 'green', 'yellow'];
 const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I'];
 const CHATS = ['Hi!', 'Nice move!', 'Watch out! 🔥', 'UNO time!', 'Good luck!', 'Haha! 😄'];
 
+const PLAYER_NAMES = ['You', 'brooooo. 02', 'Nathalia', 'BuBu'];
+const COLOR_NAMES = { red: 'RED', blue: 'BLUE', green: 'GREEN', yellow: 'YELLOW' };
+const COLOR_HEX = { red: '#ff5a4d', blue: '#3f95f2', green: '#3fd06a', yellow: '#ffd733' };
+const TURN_SECONDS = 20;
+const SAVE_KEY = 'champsword.save.v2';
+
 const st = {
   sfx: true,
+  reduceMotion: false,
   coins: 2450,
   trophies: 15684,
   mode: 'classic',
@@ -16,7 +23,71 @@ const st = {
   over: false,
   sec: 179,
   timerId: null,
-  chatIdx: 0
+  chatIdx: 0,
+  paused: false,
+  pending: false,
+  round: 0,
+  timeUp: false,
+  dailyDate: '',
+  dailyStreak: 0,
+  stats: { games: 0, wins: 0, streak: 0, bestStreak: 0, discards: 0 }
+};
+
+/* ---------- persistence ---------- */
+function loadSave() {
+  try { return JSON.parse(localStorage.getItem(SAVE_KEY) || '{}') || {}; } catch (e) { return {}; }
+}
+
+function writeSave() {
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify({
+      coins: st.coins,
+      trophies: st.trophies,
+      sfx: st.sfx,
+      reduceMotion: st.reduceMotion,
+      dailyDate: st.dailyDate,
+      dailyStreak: st.dailyStreak,
+      stats: st.stats
+    }));
+  } catch (e) {}
+}
+
+function applySave() {
+  const s = loadSave();
+  if (typeof s.coins === 'number') st.coins = s.coins;
+  if (typeof s.trophies === 'number') st.trophies = s.trophies;
+  if (typeof s.sfx === 'boolean') st.sfx = s.sfx;
+  if (typeof s.reduceMotion === 'boolean') st.reduceMotion = s.reduceMotion;
+  if (typeof s.dailyDate === 'string') st.dailyDate = s.dailyDate;
+  if (typeof s.dailyStreak === 'number') st.dailyStreak = s.dailyStreak;
+  if (s.stats && typeof s.stats === 'object') {
+    st.stats = Object.assign({ games: 0, wins: 0, streak: 0, bestStreak: 0, discards: 0 }, s.stats);
+  }
+  document.documentElement.classList.toggle('reduce-motion', st.reduceMotion);
+}
+
+function dateKey(d) {
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+
+function todayKey() { return dateKey(new Date()); }
+
+function yesterdayKey() {
+  const d = new Date();
+  d.setDate(d.getDate() - 1);
+  return dateKey(d);
+}
+
+/* reduced motion: clamp every Web Animation unless the caller opts out */
+const nativeAnimate = Element.prototype.animate;
+Element.prototype.animate = function (frames, opts) {
+  if (st.reduceMotion && opts && typeof opts === 'object' && !opts.ignoreMotion) {
+    const o = Object.assign({}, opts);
+    if (o.duration) o.duration = Math.min(o.duration, 40);
+    o.delay = 0;
+    opts = o;
+  }
+  return nativeAnimate.call(this, frames, opts);
 };
 
 /* ---------- fixed-aspect stage scaling (1440 x 720 design canvas) ---------- */
@@ -35,23 +106,132 @@ window.addEventListener('resize', fitStage);
 window.addEventListener('orientationchange', () => setTimeout(fitStage, 120));
 if (window.visualViewport) window.visualViewport.addEventListener('resize', fitStage);
 
-let ctx = null;
-function beep(f, t, d) {
-  if (!st.sfx) return;
+/* ---------- audio: a tiny synth so every action has its own voice ---------- */
+let actx = null;
+
+function audio() {
+  if (!st.sfx) return null;
   try {
-    if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
-    if (ctx.state === 'suspended') ctx.resume();
-    const o = ctx.createOscillator();
-    const g = ctx.createGain();
-    o.type = t || 'sine';
-    o.frequency.value = f;
-    g.gain.setValueAtTime(0.12, ctx.currentTime);
-    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + (d || 0.12));
-    o.connect(g);
-    g.connect(ctx.destination);
-    o.start();
-    o.stop(ctx.currentTime + (d || 0.12));
+    if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === 'suspended') actx.resume();
+    return actx;
+  } catch (e) {
+    return null;
+  }
+}
+
+function tone(freq, dur, opts) {
+  const a = audio();
+  if (!a) return;
+  const o = opts || {};
+  try {
+    const t0 = a.currentTime + (o.delay || 0);
+    const osc = a.createOscillator();
+    const g = a.createGain();
+    osc.type = o.type || 'sine';
+    osc.frequency.setValueAtTime(freq, t0);
+    if (o.to) osc.frequency.exponentialRampToValueAtTime(Math.max(24, o.to), t0 + dur);
+    const vol = o.vol === undefined ? 0.1 : o.vol;
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol), t0 + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    osc.connect(g);
+    g.connect(a.destination);
+    osc.start(t0);
+    osc.stop(t0 + dur + 0.03);
   } catch (e) {}
+}
+
+function noiseBurst(dur, opts) {
+  const a = audio();
+  if (!a) return;
+  const o = opts || {};
+  try {
+    const t0 = a.currentTime + (o.delay || 0);
+    const len = Math.max(1, Math.floor(a.sampleRate * dur));
+    const buf = a.createBuffer(1, len, a.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+    const src = a.createBufferSource();
+    src.buffer = buf;
+    const f = a.createBiquadFilter();
+    f.type = o.filter || 'bandpass';
+    f.frequency.value = o.freq || 1800;
+    f.Q.value = o.q || 0.8;
+    const g = a.createGain();
+    g.gain.setValueAtTime(o.vol === undefined ? 0.08 : o.vol, t0);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    src.connect(f);
+    f.connect(g);
+    g.connect(a.destination);
+    src.start(t0);
+    src.stop(t0 + dur + 0.03);
+  } catch (e) {}
+}
+
+function sfx(name) {
+  if (!st.sfx) return;
+  switch (name) {
+    case 'click':
+      tone(620, 0.09, { type: 'triangle', vol: 0.085 });
+      tone(930, 0.07, { type: 'triangle', vol: 0.045, delay: 0.035 });
+      break;
+    case 'back':
+      tone(430, 0.12, { type: 'triangle', vol: 0.075, to: 290 });
+      break;
+    case 'card':
+      noiseBurst(0.16, { freq: 1500, vol: 0.12 });
+      tone(300, 0.12, { type: 'sine', vol: 0.07, to: 180, delay: 0.05 });
+      break;
+    case 'deal':
+      noiseBurst(0.07, { freq: 2600, vol: 0.065 });
+      break;
+    case 'draw':
+      noiseBurst(0.13, { freq: 2300, vol: 0.085 });
+      tone(520, 0.09, { type: 'triangle', vol: 0.05, to: 660 });
+      break;
+    case 'bad':
+      tone(150, 0.09, { type: 'square', vol: 0.06 });
+      tone(118, 0.13, { type: 'square', vol: 0.055, delay: 0.085 });
+      break;
+    case 'turn':
+      tone(660, 0.12, { type: 'triangle', vol: 0.08 });
+      tone(880, 0.16, { type: 'triangle', vol: 0.08, delay: 0.1 });
+      break;
+    case 'uno':
+      tone(784, 0.12, { type: 'square', vol: 0.06 });
+      tone(988, 0.12, { type: 'square', vol: 0.06, delay: 0.1 });
+      tone(1175, 0.24, { type: 'square', vol: 0.06, delay: 0.2 });
+      break;
+    case 'win':
+      [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, 0.32, { type: 'triangle', vol: 0.095, delay: i * 0.11 }));
+      noiseBurst(0.6, { freq: 5200, vol: 0.035, delay: 0.2 });
+      break;
+    case 'lose':
+      [392, 330, 262, 196].forEach((f, i) => tone(f, 0.36, { type: 'sine', vol: 0.09, delay: i * 0.14 }));
+      break;
+    case 'coin':
+      tone(1320, 0.1, { type: 'triangle', vol: 0.085 });
+      tone(1760, 0.18, { type: 'triangle', vol: 0.075, delay: 0.07 });
+      break;
+    case 'bonus':
+      [659, 784, 988, 1319].forEach((f, i) => tone(f, 0.24, { type: 'triangle', vol: 0.085, delay: i * 0.09 }));
+      break;
+    case 'pause':
+      tone(520, 0.14, { type: 'sine', vol: 0.07, to: 380 });
+      break;
+    case 'resume':
+      tone(440, 0.12, { type: 'sine', vol: 0.07, to: 660 });
+      break;
+    case 'swap':
+      noiseBurst(0.09, { freq: 3000, vol: 0.055 });
+      tone(700, 0.08, { type: 'triangle', vol: 0.045 });
+      break;
+  }
+}
+
+function beep(f, t, d) {
+  tone(f, d || 0.12, { type: t || 'sine', vol: 0.09 });
 }
 
 function show(id) {
@@ -74,7 +254,7 @@ const iv = setInterval(() => {
   if (txt) txt.textContent = 'Shuffling 76 Letter Cards... ' + Math.min(p, 100) + '%';
   if (p >= 100) {
     clearInterval(iv);
-    splashTo = setTimeout(() => show('lobby-screen'), 250);
+    splashTo = setTimeout(gotoLobby, 260);
   }
 }, 180);
 
@@ -112,54 +292,197 @@ function closeModal() {
   document.getElementById('m-no').classList.add('hidden');
 }
 
+/* ---------- lobby: entry motion + live numbers ---------- */
+function gotoLobby() {
+  closeModal();
+  show('lobby-screen');
+  enterLobby();
+}
+
+function enterLobby() {
+  refreshLobby();
+  const ls = document.getElementById('lobby-screen');
+  if (!ls) return;
+  document.querySelectorAll('.m-card').forEach((c, i) => c.style.setProperty('--i', i));
+  ls.classList.remove('enter');
+  void ls.offsetWidth;
+  ls.classList.add('enter');
+}
+
+function updateStreakHud() {
+  const el = document.getElementById('hud-streak');
+  if (!el) return;
+  const s = st.stats.streak;
+  el.hidden = s < 2;
+  if (s >= 2) el.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M12 2c4 4 7 7 7 12a7 7 0 0 1-14 0c0-2.4 1-4.2 2.4-5.4.4 2.4 1.2 3.6 2.4 3.6 1.8 0 2.5-2.4 2.2-10.2z" fill="#fff"/></svg><b>' + s + '</b> WIN STREAK';
+}
+
+function refreshLobby() {
+  const coinsEl = document.getElementById('coins');
+  const troEl = document.getElementById('trophies');
+  if (coinsEl) coinsEl.textContent = st.coins.toLocaleString();
+  if (troEl) troEl.textContent = st.trophies.toLocaleString();
+  const level = Math.max(1, Math.floor(st.trophies / 800));
+  const pct = Math.min(100, Math.round(((st.trophies % 800) / 800) * 100));
+  const lvl = document.getElementById('lvl-txt');
+  if (lvl) lvl.textContent = 'Pass Lv.' + level;
+  const fill = document.getElementById('pc-xp-fill');
+  if (fill) fill.style.width = Math.max(4, pct) + '%';
+  const claimed = st.dailyDate === todayKey();
+  const db = document.getElementById('day-btn');
+  if (db) db.classList.toggle('claimed', claimed);
+  const dl = document.getElementById('day-lbl');
+  if (dl) dl.textContent = claimed ? 'CLAIMED TODAY' : 'DAILY BONUS';
+  updateStreakHud();
+}
+
+function popEl(el) {
+  if (!el) return;
+  el.classList.remove('pop');
+  void el.offsetWidth;
+  el.classList.add('pop');
+}
+
+function syncSfxUI() {
+  const lbl = document.getElementById('sfx-lbl');
+  const btn = document.getElementById('sfx-btn');
+  if (lbl) lbl.textContent = st.sfx ? 'SFX ON' : 'SFX OFF';
+  if (btn) btn.classList.toggle('off', !st.sfx);
+  document.querySelectorAll('.set-row[data-key="sfx"]').forEach(r => r.classList.toggle('on', st.sfx));
+}
+
+/* ---------- settings / stats ---------- */
+function setRow(key, title, desc) {
+  const on = !!st[key];
+  return '<button class="set-row' + (on ? ' on' : '') + '" data-key="' + key + '" type="button">'
+    + '<span><b>' + title + '</b><small>' + desc + '</small></span>'
+    + '<i class="sw"></i></button>';
+}
+
+function openSettings() {
+  sfx('click');
+  modal('Settings',
+    '<div class="set-list">'
+    + setRow('sfx', 'Sound effects', 'Card flicks, chimes and win fanfares')
+    + setRow('reduceMotion', 'Reduced motion', 'Shortens animations across the game')
+    + '</div>'
+    + '<button class="set-row danger" id="set-reset" type="button">RESET PROGRESS</button>',
+    { ok: 'DONE' });
+  document.querySelectorAll('.set-row[data-key]').forEach(row => {
+    row.onclick = () => {
+      const k = row.getAttribute('data-key');
+      st[k] = !st[k];
+      row.classList.toggle('on', st[k]);
+      if (k === 'sfx') { syncSfxUI(); }
+      if (k === 'reduceMotion') document.documentElement.classList.toggle('reduce-motion', st.reduceMotion);
+      writeSave();
+      sfx('click');
+    };
+  });
+  const reset = document.getElementById('set-reset');
+  if (reset) reset.onclick = () => {
+    sfx('click');
+    modal('Reset progress?', '<p>This clears your coins, trophies, streak and stats. It cannot be undone.</p>', {
+      yes: 'RESET', no: 'KEEP',
+      onYes: () => {
+        st.coins = 2450;
+        st.trophies = 15684;
+        st.dailyDate = '';
+        st.dailyStreak = 0;
+        st.stats = { games: 0, wins: 0, streak: 0, bestStreak: 0, discards: 0 };
+        writeSave();
+        refreshLobby();
+        modal('Progress reset', '<p>Fresh start. Your coins, trophies and stats are back to defaults.</p>');
+      }
+    });
+  };
+}
+
+function openStats() {
+  sfx('click');
+  const s = st.stats;
+  const rate = s.games ? Math.round((s.wins / s.games) * 100) : 0;
+  const cell = (v, label) => '<div class="stat-cell"><b>' + v + '</b><small>' + label + '</small></div>';
+  modal('My Stats',
+    '<div class="stat-grid">'
+    + cell(s.games, 'ROUNDS PLAYED')
+    + cell(s.wins, 'ROUNDS WON')
+    + cell(rate + '%', 'WIN RATE')
+    + cell(s.streak, 'CURRENT STREAK')
+    + cell(s.bestStreak, 'BEST STREAK')
+    + cell(s.discards, 'CARDS DISCARDED')
+    + '</div>',
+    { ok: 'CLOSE' });
+}
+
+/* ---------- lobby buttons ---------- */
 const sfxBtn = document.getElementById('sfx-btn');
 sfxBtn.onclick = () => {
   st.sfx = !st.sfx;
-  document.getElementById('sfx-lbl').textContent = st.sfx ? 'SFX ON' : 'SFX OFF';
-  sfxBtn.classList.toggle('off', !st.sfx);
-  beep(520, 'triangle', 0.1);
+  syncSfxUI();
+  writeSave();
+  sfx('click');
 };
+
+document.getElementById('set-btn').onclick = openSettings;
+document.getElementById('stats-btn').onclick = openStats;
 
 document.querySelectorAll('.m-card').forEach(c => {
   c.onclick = () => {
-    beep(620, 'triangle', 0.12);
+    sfx('click');
     start(c.getAttribute('data-mode') || 'classic');
   };
 });
 
 document.getElementById('qck-btn').onclick = () => {
-  beep(660, 'triangle', 0.12);
+  sfx('click');
   start('classic');
 };
 
 document.getElementById('how-btn').onclick = () => {
-  beep(480);
-  modal('How to Play Letter UNO',
-    '<ul class="m-list">'
+  sfx('click');
+  modal('How to Play',
+    '<div class="help-legend" aria-hidden="true">'
+    + '<span class="c-red">A</span><span class="c-blue">E</span><span class="c-green">G</span><span class="c-yellow">I</span>'
+    + '</div>'
+    + '<ul class="m-list">'
     + '<li><b>76-card deck:</b> red, blue, green and yellow. Letters A–I (two of each) plus one same-colour <b>Discard All</b> card.</li>'
     + '<li>Match the top card by <b>colour</b> or by <b>letter</b>.</li>'
     + '<li><b>Discard All</b> clears every card of that colour from your hand.</li>'
-    + '<li>You may draw at any time, even when you hold a playable card.</li>'
-    + '</ul>');
+    + '<li>You may draw at any time, even when you hold a playable card. A drawn card that fits can be played at once.</li>'
+    + '<li>You get <b>' + TURN_SECONDS + ' seconds</b> per turn — if the ring around your avatar runs out, a card is drawn for you.</li>'
+    + '</ul>',
+    { ok: 'LET\'S PLAY' });
 };
 
 document.getElementById('day-btn').onclick = () => {
-  beep(780, 'triangle', 0.2);
-  st.coins += 250;
-  document.getElementById('coins').textContent = st.coins.toLocaleString();
-  modal('Daily Bonus Claimed', '<p>You received <b>+250 coins</b>.</p>');
+  if (st.dailyDate === todayKey()) {
+    sfx('back');
+    modal('Already claimed', '<p>Your next daily bonus unlocks tomorrow. Come back and keep the streak alive.</p>');
+    return;
+  }
+  st.dailyStreak = st.dailyDate === yesterdayKey() ? st.dailyStreak + 1 : 1;
+  const reward = 250 + Math.min(4, st.dailyStreak - 1) * 50;
+  st.coins += reward;
+  st.dailyDate = todayKey();
+  writeSave();
+  refreshLobby();
+  popEl(document.querySelector('.pill.gold'));
+  sfx('bonus');
+  const streakLine = st.dailyStreak > 1
+    ? '<p><b>' + st.dailyStreak + '-day streak</b> · keep it going tomorrow for a bigger reward.</p>'
+    : '<p>Come back tomorrow to build a streak and grow the reward.</p>';
+  modal('Daily Bonus Claimed',
+    '<p>You received <b>+' + reward + ' coins</b>.</p>' + streakLine);
 };
 
-document.getElementById('back-btn').onclick = () => {
-  st.over = true;
-  clearInterval(st.timerId);
-  show('lobby-screen');
-};
+document.getElementById('back-btn').onclick = openPause;
 
 document.getElementById('m-ok').onclick = () => {
   const c = modalChoice;
   modalChoice = null;
   closeModal();
+  sfx('click');
   if (c && c.onYes) c.onYes();
 };
 
@@ -167,14 +490,24 @@ document.getElementById('m-no').onclick = () => {
   const c = modalChoice;
   modalChoice = null;
   closeModal();
+  sfx('back');
   if (c && c.onNo) c.onNo();
 };
-document.getElementById('uno-btn').onclick = () => { beep(880, 'triangle', 0.22); sayBubble('UNO! 🔥'); };
+
+document.getElementById('uno-btn').onclick = () => {
+  sfx('uno');
+  sayBubble('UNO! 🔥');
+  noteMove('You shouted UNO!', '#ff6a4d');
+};
+
 document.getElementById('chat-btn').onclick = () => {
-  beep(600, 'sine', 0.08);
+  sfx('click');
   st.chatIdx = (st.chatIdx + 1) % CHATS.length;
   sayBubble(CHATS.slice(st.chatIdx, st.chatIdx + 1).pop());
 };
+
+document.getElementById('sort-btn').onclick = sortHand;
+
 function startTimer() {
   clearInterval(st.timerId);
   st.sec = 179;
@@ -184,10 +517,174 @@ function startTimer() {
     document.getElementById('timer').textContent = m + ':' + s;
     const pill = document.querySelector('.timer-pill');
     if (pill) pill.classList.toggle('warn', st.sec <= 30);
-    if (st.sec > 0 && !st.over) st.sec--;
+    if (st.sec > 0 && !st.over && !st.paused) st.sec--;
+    if (st.sec <= 0 && !st.over && !st.paused && !st.timeUp) timeUp();
   };
   update();
   st.timerId = setInterval(update, 1000);
+}
+
+function timeUp() {
+  if (st.over) return;
+  st.over = true;
+  st.timeUp = true;
+  clearInterval(st.timerId);
+  clearAiTimers();
+  cancelTurnTimer();
+  let w = 0;
+  for (let i = 1; i < 4; i++) {
+    if (getHand(i).length < getHand(w).length) w = i;
+  }
+  victoryPulse(w);
+  setTimeout(() => showResult(w), 1000);
+}
+
+/* ---------- per-turn countdown ring ---------- */
+let turnTimer = null;
+
+function cancelTurnTimer() {
+  if (!turnTimer) return;
+  clearTimeout(turnTimer.to);
+  clearTimeout(turnTimer.low);
+  if (turnTimer.anim) {
+    try { turnTimer.anim.cancel(); } catch (e) {}
+  }
+  if (turnTimer.ring && turnTimer.ring.parentNode) turnTimer.ring.remove();
+  turnTimer = null;
+}
+
+function startTurnTimer(pl, dur, onEnd) {
+  cancelTurnTimer();
+  const face = seatFace(pl);
+  const ns = 'http://www.w3.org/2000/svg';
+  if (!face) {
+    turnTimer = { pl: pl, dur: dur, onEnd: onEnd, anim: null, ring: null, to: 0, low: 0, pausedAt: 0 };
+    turnTimer.to = setTimeout(() => { if (!st.paused && turnTimer && turnTimer.onEnd) turnTimer.onEnd(); }, dur);
+    return;
+  }
+  const ring = document.createElementNS(ns, 'svg');
+  ring.setAttribute('class', 'turn-ring');
+  ring.setAttribute('viewBox', '0 0 100 100');
+  ring.setAttribute('aria-hidden', 'true');
+  const bg = document.createElementNS(ns, 'circle');
+  bg.setAttribute('class', 'tr-bg');
+  bg.setAttribute('cx', '50');
+  bg.setAttribute('cy', '50');
+  bg.setAttribute('r', '47');
+  const fg = document.createElementNS(ns, 'circle');
+  fg.setAttribute('class', 'tr-fg');
+  fg.setAttribute('cx', '50');
+  fg.setAttribute('cy', '50');
+  fg.setAttribute('r', '47');
+  const C = 2 * Math.PI * 47;
+  fg.style.strokeDasharray = C.toFixed(2);
+  fg.style.strokeDashoffset = '0';
+  ring.appendChild(bg);
+  ring.appendChild(fg);
+  face.appendChild(ring);
+  const anim = fg.animate(
+    [{ strokeDashoffset: 0 }, { strokeDashoffset: C }],
+    { duration: dur, easing: 'linear', fill: 'forwards', ignoreMotion: true }
+  );
+  turnTimer = { pl: pl, dur: dur, ring: ring, anim: anim, onEnd: onEnd, pausedAt: 0, to: 0, low: 0 };
+  if (dur > 6500) {
+    turnTimer.low = setTimeout(() => {
+      if (turnTimer && turnTimer.ring) turnTimer.ring.classList.add('low');
+    }, dur - 6000);
+  }
+  turnTimer.to = setTimeout(() => {
+    if (st.paused) return;
+    const t = turnTimer;
+    if (t && t.onEnd) t.onEnd();
+  }, dur + 20);
+}
+
+function pauseTurnTimer() {
+  const tt = turnTimer;
+  if (!tt) return;
+  clearTimeout(tt.to);
+  clearTimeout(tt.low);
+  if (tt.anim) {
+    try {
+      tt.anim.pause();
+      tt.pausedAt = tt.anim.currentTime || 0;
+    } catch (e) {}
+  }
+}
+
+function resumeTurnTimer() {
+  const tt = turnTimer;
+  if (!tt) return;
+  if (tt.anim) {
+    try { tt.anim.play(); } catch (e) {}
+  }
+  const remain = Math.max(300, tt.dur - (tt.pausedAt || 0));
+  if (tt.dur > 6500) {
+    if (tt.ring) tt.ring.classList.remove('low');
+    if (remain <= 6000) {
+      if (tt.ring) tt.ring.classList.add('low');
+    } else {
+      tt.low = setTimeout(() => {
+        if (turnTimer === tt && tt.ring) tt.ring.classList.add('low');
+      }, remain - 6000);
+    }
+  }
+  tt.to = setTimeout(() => {
+    if (st.paused) return;
+    if (tt.onEnd) tt.onEnd();
+  }, remain);
+}
+
+/* a human who runs out of time draws one card and the turn passes on */
+function humanTimeout() {
+  if (st.over || st.turn !== 0 || st.paused) return;
+  const pop = document.getElementById('draw-pop');
+  if (pop && !pop.classList.contains('hidden')) {
+    pop.classList.add('hidden');
+    document.getElementById('dp-face').innerHTML = '';
+    st.pending = false;
+  }
+  if (st.over || st.turn !== 0) return;
+  sfx('bad');
+  noteMove('Time up — a card is drawn for you', '#ff8a6a');
+  const drawn = drawCard();
+  if (!drawn) { next(); return; }
+  getHand(0).push(drawn);
+  render();
+  flyDrawToHand(() => { if (!st.over && st.turn === 0 && !st.paused) next(); });
+}
+
+/* ---------- pause ---------- */
+function openPause() {
+  if (st.over || st.paused) return;
+  if (!document.getElementById('game-screen').classList.contains('active')) return;
+  st.paused = true;
+  pauseTurnTimer();
+  clearAiTimers();
+  closeModal();
+  document.getElementById('pause').classList.remove('hidden');
+  sfx('pause');
+}
+
+function closePause(resume) {
+  document.getElementById('pause').classList.add('hidden');
+  st.paused = false;
+  if (resume) {
+    sfx('resume');
+    resumeTurnTimer();
+    if (st.turn !== 0 && !st.over) scheduleAi();
+  }
+}
+
+function quitToLobby() {
+  st.paused = false;
+  st.over = true;
+  clearInterval(st.timerId);
+  clearAiTimers();
+  cancelTurnTimer();
+  hideResult();
+  document.getElementById('pause').classList.add('hidden');
+  gotoLobby();
 }
 
 function build(mode) {
@@ -199,6 +696,7 @@ function build(mode) {
     d.push({ c, v: '🔥', t: 'all' });
     if (mode === 'funpack') d.push({ c, v: '🔥', t: 'all' });
   });
+  d.forEach((c, i) => { c.id = i; });
   return d.sort(() => Math.random() - 0.5);
 }
 
@@ -206,9 +704,15 @@ function start(mode) {
   clearInterval(iv);
   clearTimeout(splashTo);
   clearAiTimers();
+  cancelTurnTimer();
+  hideResult();
+  document.getElementById('pause').classList.add('hidden');
+  st.paused = false;
   st.pending = false;
   modalChoice = null;
   st.mode = mode;
+  st.round = (st.round || 0) + 1;
+  st.timeUp = false;
   st.deck = build(mode);
   st.hands = [new Array(0), new Array(0), new Array(0), new Array(0)];
   st.turn = 0;
@@ -246,15 +750,91 @@ function start(mode) {
   startTimer();
   show('game-screen');
   spawnMotes();
+  updateStreakHud();
   render();
+  noteMove('Round ' + st.round + ' — you start', '#ffd447');
   /* the opening card should not bloom the felt, only real colour changes do */
   setTimeout(() => { st.dealt = true; }, 60);
   requestAnimationFrame(() => requestAnimationFrame(dealAnimate));
-  setTimeout(() => { if (!st.over && st.turn === 0) handOff(0); }, 700);
+  setTimeout(() => { if (!st.over && st.turn === 0 && !st.paused) handOff(0); }, 700);
 }
 
 function ok(card) {
   return card.c === st.color || card.v === st.val;
+}
+
+/* ---------- HUD helpers ---------- */
+function noteMove(text, hex) {
+  const el = document.getElementById('last-move');
+  const txt = document.getElementById('last-move-txt');
+  if (!el || !txt) return;
+  txt.textContent = text;
+  if (hex) el.style.setProperty('--lm', hex);
+  el.animate([
+    { opacity: 0, translate: '0 -7px' },
+    { opacity: 1, translate: '0 0' }
+  ], { duration: 240, easing: 'cubic-bezier(.2,.9,.3,1)' });
+}
+
+function updateColorChip() {
+  const chip = document.getElementById('color-chip');
+  if (!chip) return;
+  const hex = COLOR_HEX[st.color] || '#ffffff';
+  chip.style.setProperty('--cc', hex);
+  document.getElementById('color-name').textContent = COLOR_NAMES[st.color] || '';
+  chip.classList.remove('flash');
+  void chip.offsetWidth;
+  chip.classList.add('flash');
+}
+
+/* ---------- hand layout + FLIP animation ---------- */
+function snapshotHand() {
+  const map = {};
+  document.querySelectorAll('#h-0 .card').forEach(el => {
+    if (el.dataset.cid) map[el.dataset.cid] = el.getBoundingClientRect();
+  });
+  return map;
+}
+
+function flipHand(before) {
+  if (!before) return;
+  const m = stageMetrics();
+  document.querySelectorAll('#h-0 .card').forEach(el => {
+    const r0 = before[el.dataset.cid];
+    if (!r0) return;
+    const r1 = el.getBoundingClientRect();
+    const dx = (r0.left - r1.left) / m.scale;
+    const dy = (r0.top - r1.top) / m.scale;
+    if (Math.hypot(dx, dy) < 1.5) return;
+    el.animate([
+      { translate: dx.toFixed(1) + 'px ' + dy.toFixed(1) + 'px', rotate: '0deg', offset: 0 },
+      { translate: '0px 0px', rotate: '0deg' }
+    ], { duration: 320, easing: 'cubic-bezier(.22,.9,.3,1)' });
+  });
+}
+
+const COLOR_RANK = { red: 0, blue: 1, green: 2, yellow: 3 };
+
+function cardSortKey(c) {
+  if (c.t === 'all') return COLOR_RANK[c.c] * 100 + 99;
+  return COLOR_RANK[c.c] * 100 + LETTERS.indexOf(c.v);
+}
+
+function sortHand() {
+  if (st.over || st.paused) return;
+  const hand = getHand(0);
+  if (hand.length < 2) return;
+  const sorted = hand.slice().sort((a, b) => cardSortKey(a) - cardSortKey(b));
+  if (sorted.every((c, i) => c === hand[i])) {
+    sfx('back');
+    return;
+  }
+  const before = snapshotHand();
+  st.hands.splice(0, 1, sorted);
+  render();
+  flipHand(before);
+  sfx('swap');
+  noteMove('Hand sorted by colour', '#9fe8b5');
 }
 
 const FLAME = '<svg viewBox="0 0 48 48" aria-hidden="true">'
@@ -680,55 +1260,28 @@ function layoutFan(pl, n) {
   });
 }
 
-function handOffsets() {
-  const h0 = document.getElementById('h-0');
-  if (!h0) return [];
-  return Array.prototype.map.call(h0.querySelectorAll('.card'), el => {
-    const m = /translateX\((-?[\d.]+)px\)/.exec(el.style.transform || '');
-    return m ? parseFloat(m[1]) : undefined;
-  });
-}
-
 function layoutHand() {
   const h0 = document.getElementById('h-0');
   if (!h0) return;
   const cards = Array.from(h0.children);
   const n = cards.length;
-  const pitch = n > 8 ? 52 : 62;           // straight row, no arc
+  if (!n) return;
+  const pitch = n > 10 ? 46 : n > 8 ? 52 : 62;
+  const arcMax = Math.min(7.5, 2.2 + n * 0.45);
+  const mid = (n - 1) / 2;
   cards.forEach((el, i) => {
-    const x = (i - (n - 1) / 2) * pitch;
-    el.style.transform = 'translateX(' + x.toFixed(1) + 'px)';
+    const d = i - mid;
+    const x = d * pitch;
+    const y = d * d * 0.62;                       // centre cards ride high, edges dip
+    const rot = mid ? (d / mid) * arcMax : 0;
+    el.style.transform = 'translateX(' + x.toFixed(1) + 'px) translateY(' + y.toFixed(1) + 'px) rotate(' + rot.toFixed(2) + 'deg)';
     el.style.zIndex = String(10 + i);
-  });
-}
-
-/* the hand was rebuilt, so slide every card from its old slot to the new one;
-   called after the last render of a turn, before the next paint */
-function reflowHand(prevX, gone) {
-  const h0 = document.getElementById('h-0');
-  if (!h0 || !prevX || !prevX.length) return;
-  Array.prototype.forEach.call(h0.querySelectorAll('.card'), (el, i) => {
-    const m = /translateX\((-?[\d.]+)px\)/.exec(el.style.transform || '');
-    if (!m) return;
-    const x = parseFloat(m[1]);
-    /* every card after the one that left used to sit one slot to the right */
-    const from = prevX[i < gone ? i : i + 1];
-    if (from === undefined || Math.abs(from - x) < 1) return;
-    el.animate([
-      { transform: 'translateX(' + from.toFixed(1) + 'px)' },
-      { transform: 'translateX(' + x.toFixed(1) + 'px)' }
-    ], {
-      duration: 260,
-      delay: i * 26,
-      easing: 'cubic-bezier(.22,.9,.3,1)',
-      fill: 'backwards'
-    });
   });
 }
 
 /* a card you cannot play shrugs it off */
 function badTap(el, wrongTurn) {
-  beep(180, 'square', 0.06);
+  sfx('bad');
   el.classList.add('bad');
   setTimeout(() => el.classList.remove('bad'), 240);
   el.animate([
@@ -796,6 +1349,7 @@ function render() {
 
   if (st.shownColor !== st.color) {
     st.shownColor = st.color;
+    updateColorChip();
     if (st.dealt) colourWash(st.color);
   }
 
@@ -821,8 +1375,9 @@ function render() {
   getHand(0).forEach((c, i) => {
     const can = st.turn === 0 && ok(c);
     const el = mkCard(c, can);
+    el.dataset.cid = c.id;
     el.onclick = () => {
-      if (st.over || st.pending) return;
+      if (st.over || st.pending || st.paused) return;
       if (can) { play(0, i); return; }
       badTap(el, st.turn !== 0);
     };
@@ -832,11 +1387,13 @@ function render() {
   h0.classList.toggle('locked', st.turn !== 0);
   document.querySelector('.me-corner').classList.toggle('turn', st.turn === 0);
 
-  const nm = ['Your Turn', 'brooooo. 02...', 'Nathalia...', 'BuBu...'];
   const lbl = document.getElementById('turn-lbl');
-  const nextLbl = nm.slice(st.turn, st.turn + 1).pop();
-  if (lbl.textContent !== nextLbl) {
-    lbl.textContent = nextLbl;
+  const key = 'turn-' + st.turn;
+  if (lbl.dataset.key !== key) {
+    lbl.dataset.key = key;
+    lbl.innerHTML = st.turn === 0
+      ? 'Your Turn'
+      : PLAYER_NAMES[st.turn] + '<span class="dots"><i></i><i></i><i></i></span>';
     lbl.animate([
       { opacity: 0, transform: 'translateY(7px)' },
       { opacity: 1, transform: 'translateY(0)' }
@@ -854,16 +1411,20 @@ function drawCard() {
 }
 
 document.getElementById('draw-btn').onclick = () => {
-  if (st.turn !== 0 || st.over || st.pending) return;
-  beep(360);
+  if (st.turn !== 0 || st.over || st.pending || st.paused) return;
+  sfx('draw');
+  noteMove('You drew a card', '#9fe8b5');
   const deckEl = document.querySelector('.deck');
   if (deckEl) {
     deckEl.classList.add('drawing');
     setTimeout(() => deckEl.classList.remove('drawing'), 380);
   }
+  const prev = snapshotHand();
   const drawn = drawCard();
+  if (!drawn) return;
   getHand(0).push(drawn);
   render();
+  flipHand(prev);
 
   // a drawn card that fits may be thrown immediately — the player decides
   if (ok(drawn)) {
@@ -1164,7 +1725,10 @@ function play(pl, idx) {
   st.discard.push(c);
   st.color = c.c;
   st.val = c.v;
-  beep(540, 'triangle', 0.14);
+  sfx('card');
+  const who = PLAYER_NAMES[pl];
+  const playedName = COLOR_NAMES[c.c] + ' ' + (c.t === 'all' ? 'DISCARD ALL' : c.v);
+  noteMove(who + ' played ' + playedName, COLOR_HEX[c.c]);
 
   let blowItems = [];
   if (c.t === 'all') {
@@ -1183,12 +1747,17 @@ function play(pl, idx) {
       backs.slice(0, n).forEach(el => blowItems.push({ box: srcBox(el), node: el }));
     }
     st.hands.splice(pl, 1, kept);
+    st.stats.discards += 1 + blowItems.length;
     if (pl === 0) sayBubble('DISCARD ALL!');
+    if (blowItems.length) {
+      noteMove(who + ' discarded ' + (blowItems.length + 1) + ' ' + COLOR_NAMES[c.c] + ' cards!', COLOR_HEX[c.c]);
+    }
   }
 
   const emptied = !getHand(pl).length;
-  const prevX = pl === 0 ? handOffsets() : null;
+  const before = pl === 0 ? snapshotHand() : null;
   render();
+  flipHand(before);
   throwToPile(srcFrom, c, pl, () => {
     playFlourish(c);
     if (blowItems.length) blowAway(blowItems, c);
@@ -1197,12 +1766,12 @@ function play(pl, idx) {
   if (emptied) {
     st.over = true;
     clearInterval(st.timerId);
+    cancelTurnTimer();
     win(pl);
     return;
   }
   if (getHand(pl).length === 1) unoCall(pl);
   next();
-  if (prevX) reflowHand(prevX, idx);
 }
 
 /* ---------- turn hand-off ---------- */
@@ -1264,6 +1833,10 @@ function handOff(pl) {
     setTimeout(() => halo.remove(), 540);
   }
   ringSurge();
+  if (pl === 0 && !st.over) {
+    sfx('turn');
+    startTurnTimer(0, TURN_SECONDS * 1000, humanTimeout);
+  }
 }
 
 function clearAiTimers() {
@@ -1277,9 +1850,10 @@ function scheduleAi() {
   const fast = st.mode === 'gowild';
   const think = (fast ? 750 : 1300) + Math.random() * (fast ? 900 : 2100);
   const commit = 220 + Math.random() * 340;
+  if (!st.paused) startTurnTimer(st.turn, think + commit, null);
   st.aiTimers.push(setTimeout(() => {
-    if (st.over || st.turn === 0) return;
-    st.aiTimers.push(setTimeout(() => ai(st.turn), commit));
+    if (st.over || st.turn === 0 || st.paused) return;
+    st.aiTimers.push(setTimeout(() => { if (!st.paused) ai(st.turn); }, commit));
   }, think));
 }
 
@@ -1298,18 +1872,21 @@ function ai(pl) {
     play(pl, idx);
   } else {
     const drawn = drawCard();
+    if (!drawn) { next(); return; }
     hand.push(drawn);
     const playable = ok(drawn);
+    sfx('deal');
+    noteMove(PLAYER_NAMES[pl] + ' drew a card', '#9fe8b5');
     /* hold the count until the card actually reaches the seat */
     flyDrawToSeat(pl, () => {
       render();
-      if (st.over || st.turn !== pl) return;
+      if (st.over || st.turn !== pl || st.paused) return;
       if (playable) {
         st.aiTimers.push(setTimeout(() => {
-          if (!st.over && st.turn === pl) play(pl, getHand(pl).length - 1);
+          if (!st.over && st.turn === pl && !st.paused) play(pl, getHand(pl).length - 1);
         }, 470));
       } else {
-        st.aiTimers.push(setTimeout(() => { if (!st.over && st.turn === pl) next(); }, 300));
+        st.aiTimers.push(setTimeout(() => { if (!st.over && st.turn === pl && !st.paused) next(); }, 300));
       }
     });
   }
@@ -1317,6 +1894,7 @@ function ai(pl) {
 
 /* down to one card: the seat shouts UNO and the badge goes hot */
 function unoCall(pl) {
+  noteMove(PLAYER_NAMES[pl] + ' is down to one card — UNO!', '#ff6a4d');
   const face = seatFace(pl);
   const layer = document.getElementById('fly-layer');
   if (face && layer) {
@@ -1365,7 +1943,7 @@ function unoCall(pl) {
       ], { duration: 1100, delay: 260, easing: 'cubic-bezier(.2,.8,.3,1)' });
     }
   }
-  beep(720, 'square', 0.18);
+  sfx('uno');
 }
 
 /* the round ends: the table throws a gold wave and the winner leaps */
@@ -1418,6 +1996,7 @@ function victoryPulse(w) {
 
 function win(w) {
   clearAiTimers();
+  cancelTurnTimer();
   /* the winning card is still in the air, so the celebration waits for it */
   setTimeout(() => victoryPulse(w), 380);
   setTimeout(() => showResult(w), 1320);
@@ -1425,18 +2004,193 @@ function win(w) {
 
 function showResult(w) {
   const m = st.mode === 'gowild' ? 2 : 1;
-  if (w === 0) {
-    const cg = 200 * m;
-    const tg = st.mode === 'contest' ? 150 : 35 * m;
+  const s = st.stats;
+  const won = w === 0;
+  s.games++;
+  let cg = 0;
+  let tg = 0;
+  if (won) {
+    cg = 200 * m;
+    tg = st.mode === 'contest' ? 150 : 35 * m;
     st.coins += cg;
     st.trophies += tg;
-    document.getElementById('coins').textContent = st.coins.toLocaleString();
-    document.getElementById('trophies').textContent = st.trophies.toLocaleString();
-    beep(880, 'triangle', 0.35);
-    modal('Victory', `<p>You emptied your hand first!</p><p><b>+${cg} coins</b> &nbsp;·&nbsp; <b>+${tg} trophies</b></p>`);
+    s.wins++;
+    s.streak++;
+    if (s.streak > s.bestStreak) s.bestStreak = s.streak;
   } else {
-    const nm = ['You', 'brooooo. 02', 'Nathalia', 'BuBu'];
-    modal('Round Over', `<p><b>${nm.slice(w, w + 1).pop()}</b> won this round. Try again to claim the crown.</p>`);
+    cg = 20 * m;
+    st.coins += cg;
+    s.streak = 0;
   }
+  writeSave();
+  refreshLobby();
+  updateStreakHud();
+
+  const box = document.getElementById('result');
+  box.classList.remove('hidden', 'win', 'lose');
+  box.classList.add(won ? 'win' : 'lose');
+
+  document.getElementById('res-kicker').textContent = st.timeUp
+    ? 'TIME UP · ROUND ' + st.round
+    : 'ROUND ' + st.round + (won ? ' WON' : ' OVER');
+
+  document.getElementById('res-title').textContent = won ? 'VICTORY!' : (st.timeUp ? 'TIME UP' : 'SO CLOSE!');
+
+  let sub;
+  if (won) sub = 'You emptied your hand first.';
+  else if (st.timeUp) sub = PLAYER_NAMES[w] + ' had the fewest cards when the clock ran out.';
+  else sub = PLAYER_NAMES[w] + ' emptied their hand first.';
+  document.getElementById('res-sub').textContent = sub;
+
+  document.getElementById('res-coins').textContent = '+0';
+  document.getElementById('res-troph').textContent = '+0';
+  const rewardEls = document.querySelectorAll('#res-rewards .reward');
+  if (rewardEls[1]) rewardEls[1].hidden = !won;
+
+  const extra = document.getElementById('res-extra');
+  if (won) {
+    extra.textContent = s.streak >= 2
+      ? s.streak + ' wins in a row — keep the streak alive!'
+      : 'Win rate ' + Math.round((s.wins / s.games) * 100) + '% · Best streak ' + s.bestStreak;
+  } else {
+    extra.textContent = 'Win rate ' + Math.round((s.wins / s.games) * 100) + '% · Best streak ' + s.bestStreak;
+  }
+
   show('lobby-screen');
+  const ls = document.getElementById('lobby-screen');
+  if (ls) ls.classList.remove('enter');
+
+  countUp(document.getElementById('res-coins'), cg, 750, '+');
+  if (won) countUp(document.getElementById('res-troph'), tg, 900, '+');
+
+  if (won) {
+    sfx('win');
+    setTimeout(() => sfx('coin'), 420);
+    burstConfetti(70);
+    clearInterval(confettiTimer);
+    confettiTimer = setInterval(() => {
+      if (!box.classList.contains('hidden') && !st.reduceMotion) burstConfetti(26);
+      else { clearInterval(confettiTimer); confettiTimer = null; }
+    }, 2800);
+  } else {
+    sfx('lose');
+  }
 }
+
+let confettiTimer = null;
+
+function hideResult() {
+  const box = document.getElementById('result');
+  if (!box) return;
+  box.classList.add('hidden');
+  box.classList.remove('win', 'lose');
+  clearInterval(confettiTimer);
+  confettiTimer = null;
+  const host = document.getElementById('res-confetti');
+  if (host) host.innerHTML = '';
+}
+
+function countUp(el, to, dur, prefix) {
+  if (!el) return;
+  const pre = prefix || '';
+  const start = performance.now();
+  const step = (now) => {
+    const k = Math.min(1, (now - start) / dur);
+    const e = 1 - Math.pow(1 - k, 3);
+    el.textContent = pre + Math.round(to * e).toLocaleString();
+    if (k < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
+function burstConfetti(n) {
+  if (st.reduceMotion) return;
+  const host = document.getElementById('res-confetti');
+  if (!host) return;
+  const palette = ['#ff4b3c', '#3f95f2', '#3fd06a', '#ffd733', '#ffffff', '#ffb347', '#b06be0'];
+  for (let i = 0; i < n; i++) {
+    const piece = document.createElement('span');
+    const cardlet = i % 5 === 0;
+    piece.className = 'cf' + (cardlet ? ' cardlet' : '');
+    const col = palette[Math.floor(Math.random() * palette.length)];
+    if (cardlet) piece.style.background = 'linear-gradient(160deg, ' + col + ', rgba(0,0,0,.28))';
+    else piece.style.background = col;
+    piece.style.left = (Math.random() * 100) + '%';
+    if (!cardlet) {
+      piece.style.width = (6 + Math.random() * 7) + 'px';
+      piece.style.height = (10 + Math.random() * 12) + 'px';
+    }
+    host.appendChild(piece);
+    const drift = (Math.random() * 260 - 130);
+    const spin = (360 + Math.random() * 720) * (Math.random() < 0.5 ? -1 : 1);
+    const dur = 2600 + Math.random() * 2600;
+    const a = piece.animate([
+      { transform: 'translate3d(0, 0, 0) rotate(0deg)', opacity: 0, offset: 0 },
+      { opacity: 1, offset: 0.06 },
+      { transform: 'translate3d(' + (drift * 0.55).toFixed(0) + 'px, ' + ((STAGE_H + 240) * 0.55).toFixed(0) + 'px, 0) rotate(' + (spin * 0.55).toFixed(0) + 'deg)', opacity: 1, offset: 0.55 },
+      { transform: 'translate3d(' + drift.toFixed(0) + 'px, ' + (STAGE_H + 240) + 'px, 0) rotate(' + spin.toFixed(0) + 'deg)', opacity: 0.9 }
+    ], { duration: dur, delay: Math.random() * 900, easing: 'cubic-bezier(.25,.4,.55,1)', fill: 'both' });
+    a.onfinish = () => piece.remove();
+    setTimeout(() => piece.remove(), dur + 1100);
+  }
+}
+
+/* result overlay buttons */
+document.getElementById('res-rematch').onclick = () => {
+  sfx('click');
+  hideResult();
+  start(st.mode);
+};
+
+document.getElementById('res-lobby').onclick = () => {
+  sfx('click');
+  hideResult();
+  quitToLobby();
+};
+
+/* pause overlay buttons */
+document.getElementById('pause-resume').onclick = () => closePause(true);
+document.getElementById('pause-restart').onclick = () => {
+  document.getElementById('pause').classList.add('hidden');
+  st.paused = false;
+  sfx('click');
+  start(st.mode);
+};
+document.getElementById('pause-settings').onclick = openSettings;
+document.getElementById('pause-quit').onclick = () => { sfx('back'); quitToLobby(); };
+
+/* keyboard shortcuts */
+window.addEventListener('keydown', (e) => {
+  const modalOpen = !document.getElementById('modal').classList.contains('hidden');
+  const pauseOpen = !document.getElementById('pause').classList.contains('hidden');
+  const gameOn = document.getElementById('game-screen').classList.contains('active');
+
+  if (e.key === 'Escape') {
+    if (modalOpen) { closeModal(); return; }
+    if (pauseOpen) { closePause(true); return; }
+    if (gameOn && !st.over) openPause();
+    return;
+  }
+  if (modalOpen) {
+    if (e.key === 'Enter') document.getElementById('m-ok').click();
+    return;
+  }
+  if (pauseOpen || !gameOn || st.over || st.paused || st.pending) return;
+
+  if (e.key >= '1' && e.key <= '9') {
+    const idx = parseInt(e.key, 10) - 1;
+    const cards = document.querySelectorAll('#h-0 .card');
+    if (cards[idx]) cards[idx].click();
+  } else if (e.key === 'd' || e.key === 'D') {
+    document.getElementById('draw-btn').click();
+  } else if (e.key === 's' || e.key === 'S') {
+    sortHand();
+  } else if (e.key === 'u' || e.key === 'U') {
+    document.getElementById('uno-btn').click();
+  }
+});
+
+/* ---------- boot ---------- */
+applySave();
+syncSfxUI();
+refreshLobby();
