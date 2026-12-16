@@ -1,0 +1,35 @@
+/* ============================================================
+   CHAMPSWORD v0.13.0 — UNO!-SIZED HAND
+   Matches the UNO! Mobile reference: one straight row of equal cards
+   sitting flush on the bottom edge, cut about a sixth of their height
+   below the screen line, overlapped to ~40% of a card so the top-left
+   index reads as a strip, the last card in front shown whole, and the
+   playable cards lifted so their lower edge rests just above the bottom.
+   ============================================================ */
+
+/* cards sit deeper past the bottom edge, like the reference */
+.p-hand {
+  bottom: calc(var(--bleed, 41px) * -1);
+}
+
+/* the soft spotlight sits under the new, lower row */
+.p-hand::before {
+  bottom: calc(var(--bleed, 41px) * -1 - 5px);
+}
+
+/* one transform builds every hand card: row offset (--hx) + lift (--lift)
+   + hover growth (--sc). Origin is the bottom centre. */
+.p-hand .card {
+  translate: none;
+  scale: none;
+  transform: translateX(var(--hx, 0px)) translateY(var(--lift, 0px)) scale(var(--sc, 1));
+  transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+}
+
+/* previous hover effect: 16px lift + 1.055 scale, no jump to front */
+.p-hand:not(.locked) .card:hover {
+  translate: none;
+  scale: none;
+  --lift: -16px;
+  --sc: 1.055;
+}

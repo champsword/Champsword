@@ -435,10 +435,10 @@ function layoutFan(pl, n) {
    a big hand closing ranks so every card still shows a sliver with its corner
    index. Past ~20 cards the cards themselves shrink a step so the row never
    runs off-screen. */
-const HAND_STRIP = 800;      // widest the player's hand may span (stage px)
+const HAND_STRIP = 840;      // widest the player's hand may span (stage px)
 const HAND_GAP_MAX = 60;     // airy pitch for a short hand
-const HAND_CW = 137;         // base card width
-const HAND_SHOW = 0.25;      // smallest share of a card that stays uncovered
+const HAND_CW = 154;         // base card width
+const HAND_SHOW = 0.30;      // smallest share of a card that stays uncovered
 
 function layoutHand() {
   const h0 = document.getElementById('h-0');
@@ -461,12 +461,14 @@ function layoutHand() {
     const d = i - mid;
     const x = d * pitch;
     el.style.setProperty('--cw', cw.toFixed(2) + 'px');
-    el.style.transform = 'translateX(' + x.toFixed(1) + 'px)';
+    el.style.setProperty('--hx', x.toFixed(1) + 'px');
     el.style.zIndex = String(10 + i);
   });
 
   h0.classList.toggle('compact', pitch < 50);
   h0.style.setProperty('--hand-w', (n > 1 ? (n - 1) * pitch + cw : cw).toFixed(1) + 'px');
+  /* the row sits a sixth of a card below the bottom line, like UNO! */
+  h0.style.setProperty('--bleed', (cw * 0.264).toFixed(1) + 'px');
 }
 
 /* ---------- hand layout + FLIP animation ---------- */

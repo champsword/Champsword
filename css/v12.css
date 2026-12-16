@@ -1,19 +1,19 @@
 /* ============================================================
-   CHAMPSWORD v0.12.0 — PLAYABLE CARDS STEP UP
+   CHAMPSWORD v0.12.0 — PLAYABLE CARDS LIFT (same size, like UNO!)
    When it is the player's turn, every card that can legally be thrown
-   lifts a little out of the row (on top of its gold glow), so the legal
-   plays read at a glance even in a crowded hand. The hover lift and
-   scale stay exactly as they were before.
+   slides up out of the row — same size as the rest, no scaling — so the
+   row stays straight and even like the UNO! Mobile reference. The base
+   row is cut deeper at the bottom, so a lifted card's lower edge sits
+   just above the bottom line instead of floating mid-table.
    ============================================================ */
 
-/* the raise rides on `translate`, which already transitions in game.css and
-   composes with the straight-row `transform` set by layoutHand() */
+/* lift is a fifth of the card's height, so it reads the same at any hand size */
 .p-hand:not(.locked) .card.play {
-  translate: 0 -26px;
+  --lift: calc(var(--cw) * -0.3185);
 }
 
-/* hovering a playable card lifts it a further 16px, like every other card */
+/* hovering a playable card keeps the original 16px lift + 1.055 scale */
 .p-hand:not(.locked) .card.play:hover {
-  translate: 0 -42px;
-  scale: 1.055;
+  --lift: calc(var(--cw) * -0.3185 - 16px);
+  --sc: 1.055;
 }
