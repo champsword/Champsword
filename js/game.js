@@ -295,7 +295,7 @@ function cardName(c) {
   return c.v;
 }
 
-function mkCard(card, play) {
+function mkCard(card, play, faceColor) {
   const el = document.createElement('div');
   const all = card.t === 'all';
   const colorWild = card.t === 'wild';
@@ -304,7 +304,10 @@ function mkCard(card, play) {
   const pipHtml = colorWild
     ? '<span class="mini-grid" aria-hidden="true"><i class="mg-red"></i><i class="mg-blue"></i><i class="mg-green"></i><i class="mg-yellow"></i></span>'
     : pip;
-  el.className = 'card c-' + card.c + (play ? ' play' : '') + (all ? ' all' : '') + (power ? ' power' : '') + (colorWild ? ' wild' : '');
+  /* once a colour is named, the colour-change card on the pile wears that
+     colour instead of staying black */
+  const shownColor = (colorWild && faceColor) ? faceColor : card.c;
+  el.className = 'card c-' + shownColor + (play ? ' play' : '') + (all ? ' all' : '') + (power ? ' power' : '') + (colorWild ? ' wild' : '');
   const face = all
     ? '<div class="oval"><span class="flame">' + FLAME + '</span></div>'
     : colorWild
@@ -397,8 +400,10 @@ function render() {
   }
 
   const dp = document.getElementById('discard');
+  const topCard = st.discard.slice(-1).pop();
+  const topColor = (topCard.t === 'wild' && !st.choosingColor) ? st.color : null;
   dp.innerHTML = '';
-  dp.appendChild(mkCard(st.discard.slice(-1).pop(), false));
+  dp.appendChild(mkCard(topCard, false, topColor));
   document.getElementById('deck-cnt').textContent = st.deck.length;
   deckDepth();
 
@@ -606,6 +611,8 @@ function play(pl, idx) {
   if (!emptied && isWild) {
     if (pl === 0) {
       wildPending = true;
+      st.choosingColor = true;   /* pile card stays neutral until a colour is named */
+      cancelTurnTimer();
     } else {
       st.color = aiPickColor(hand);
     }
@@ -629,10 +636,8 @@ function play(pl, idx) {
   if (getHand(pl).length === 1) unoCall(pl);
 
   if (wildPending) {
-    /* stop the turn clock while the player chooses; next() restarts it.
-       The picker waits a beat so the throw and its four-colour emblem land first. */
-    cancelTurnTimer();
-    st.choosingColor = true;
+    /* the turn clock is already paused and the pile card stays neutral until the
+       player names a colour; give the throw + emblem a beat to land first */
     setTimeout(() => { if (st.choosingColor) showWildPick(); }, 820);
     return;
   }

@@ -1,4 +1,4 @@
-# Champsword — Letter UNO (v0.4.2)
+# Champsword — Letter UNO (v0.4.3)
 
 A standalone, installable four-player Letter UNO game. No build step, no dependencies, no third-party requests.
 
@@ -50,7 +50,7 @@ Scripts load in this order: config → audio → fx → ui → game → missions
 ### Power Pack rules
 - **Skip** (2 per colour) — the next seat in play order loses its turn.
 - **Reverse** (1 per colour) — play order flips for the rest of the round (the arrows on the felt spin the other way).
-- **Colour Change** (4 colourless cards, marked with a four-square emblem instead of a name) — playable on anything at any time. The player then picks the new active colour from four squares (the AI picks the colour it holds most of). The felt washes to the chosen colour exactly like a colour card changing the pile.
+- **Colour Change** (4 colourless cards, marked with a four-square emblem instead of a name) — playable on anything at any time. The player then picks the new active colour from four squares (the AI picks the colour it holds most of). The played card on the pile turns into the chosen colour (no longer black) and the felt washes to that colour exactly like a colour card changing the pile.
 - Skip and Reverse are coloured cards: match them by colour or card type. Colour Change needs no match at all.
 - Official UNO-style Wild cards are planned as a later addition; the four colour-change cards are not named "Wild".
 

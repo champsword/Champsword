@@ -261,7 +261,7 @@
 .mg-yellow { background: #f7c11e; }
 
 /* the colour-blind corner marker would crowd the four-square symbol */
-html.cb-mode .card.c-wild .cb-shape { display: none; }
+html.cb-mode .card.wild .cb-shape { display: none; }
 
 /* ---------- colour-change throw: the emblem bursts over the pile ---------- */
 .flourish.flourish-emblem {
