@@ -322,10 +322,6 @@ html.cb-mode .card.wild .cb-shape { display: none; }
   text-shadow: 0 2px 4px rgba(0, 0, 0, 0.35);
 }
 
-.card.w4 .oval {
-  position: relative;
-}
-
 /* "+4" stamped over the emblem burst on the felt */
 .flourish-emblem .fg-plus {
   position: absolute;
