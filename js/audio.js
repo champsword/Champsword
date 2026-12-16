@@ -135,10 +135,10 @@ function sfx(name) {
       tone(330, 0.2, { type: 'triangle', vol: 0.075, to: 700 });
       tone(700, 0.22, { type: 'triangle', vol: 0.06, delay: 0.16, to: 480 });
       break;
-    case 'swapx':
-      tone(520, 0.11, { type: 'triangle', vol: 0.08, to: 820 });
-      tone(820, 0.14, { type: 'triangle', vol: 0.075, delay: 0.09, to: 500 });
-      noiseBurst(0.12, { freq: 2800, vol: 0.05, delay: 0.02 });
+    case 'wild':
+      tone(880, 0.14, { type: 'triangle', vol: 0.08 });
+      tone(1175, 0.2, { type: 'triangle', vol: 0.075, delay: 0.08 });
+      noiseBurst(0.28, { freq: 4200, vol: 0.035, delay: 0.02 });
       break;
   }
 }

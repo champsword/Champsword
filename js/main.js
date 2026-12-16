@@ -68,7 +68,7 @@ document.getElementById('how-btn').onclick = () => {
     + '<li>Match the top card by <b>colour</b> or by <b>letter</b>.</li>'
     + '<li><b>Discard All</b> clears every card of that colour from your hand.</li>'
     + '<li>You may draw at any time, even when you hold a playable card. A drawn card that fits can be played at once.</li>'
-    + '<li><b>Power Pack:</b> adds 92-card action cards — <b>Skip</b> (next seat loses a turn), <b>Reverse</b> (play order flips) and <b>Swap Hands</b> (trade hands with the next seat).</li>'
+    + '<li><b>Power Pack:</b> adds 92-card action cards — <b>Skip</b> (next seat loses a turn), <b>Reverse</b> (play order flips) and <b>Wild</b> (playable on anything; choose the new colour from four squares).</li>'
     + '<li>You get <b>' + TURN_SECONDS + ' seconds</b> per turn — if the ring around your avatar runs out, a card is drawn for you.</li>'
     + '<li>Your round is <b>saved automatically</b> — close the tab and continue from the lobby.</li>'
     + '</ul>',
@@ -133,7 +133,7 @@ document.getElementById('chat-btn').onclick = () => {
 document.getElementById('sort-btn').onclick = sortHand;
 
 document.getElementById('draw-btn').onclick = () => {
-  if (st.turn !== 0 || st.over || st.pending || st.paused) return;
+  if (st.turn !== 0 || st.over || st.pending || st.paused || st.choosingColor) return;
   sfx('draw');
   haptic(10);
   noteMove('You drew a card', '#9fe8b5');
@@ -189,12 +189,24 @@ document.getElementById('pause-settings').onclick = openSettings;
 
 document.getElementById('pause-quit').onclick = () => { sfx('back'); quitToLobby(); };
 
+/* wild colour picker */
+document.querySelectorAll('.wp-swatch').forEach(btn => {
+  btn.onclick = () => resolveWild(btn.getAttribute('data-color'));
+});
+
 /* coach-mark buttons */
 document.getElementById('coach-next').onclick = advanceCoach;
 document.getElementById('coach-skip').onclick = () => { sfx('back'); finishTutorial(); };
 
 /* ---------- keyboard shortcuts ---------- */
 window.addEventListener('keydown', (e) => {
+  if (st.choosingColor) {
+    if (e.key >= '1' && e.key <= '4') {
+      e.preventDefault();
+      resolveWild(COLORS[parseInt(e.key, 10) - 1]);
+    }
+    return;
+  }
   const modalOpen = !document.getElementById('modal').classList.contains('hidden');
   const pauseOpen = !document.getElementById('pause').classList.contains('hidden');
   const gameOn = document.getElementById('game-screen').classList.contains('active');

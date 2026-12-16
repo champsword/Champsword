@@ -369,7 +369,7 @@ function playFlourish(card) {
   if (!layer) return;
   const to = toStage(document.getElementById('discard').getBoundingClientRect());
   const el = document.createElement('div');
-  const powerWord = { skip: 'SKIP!', rev: 'REVERSE', swap: 'SWAP!' }[card.t] || '';
+  const powerWord = { skip: 'SKIP!', rev: 'REVERSE', wild: 'WILD!' }[card.t] || '';
   el.className = 'flourish c-' + card.c + (card.t === 'all' ? ' all' : '') + (powerWord ? ' power-word' : '');
   el.style.left = (to.x + to.w / 2) + 'px';
   el.style.top = (to.y + to.h / 2) + 'px';
@@ -764,7 +764,7 @@ function burstConfetti(n) {
 
 /* ============================================================
    POWER PACK EFFECTS (v0.4.0)
-   Table callouts for skip / reverse / swap-hand cards
+   Effects for Power Pack action cards: skip, reverse, wild colour change
    ============================================================ */
 function seatHaloOnce(pl, ms) {
   const face = seatFace(pl);
@@ -829,21 +829,9 @@ function powerReverseFx() {
   noteMove('Direction reversed — play order flipped', '#8fe6ff');
 }
 
-/* SWAP HANDS: the player and the next seat trade whole hands */
-function powerSwapFx(a, b) {
-  sfx('swapx');
-  haptic(20);
-  bumpCount(a);
-  bumpCount(b);
-  seatHaloOnce(a, 620);
-  seatHaloOnce(b, 620);
-  const h0 = document.getElementById('h-0');
-  if (h0 && (a === 0 || b === 0)) {
-    h0.animate([
-      { translate: '0 28px', opacity: 0.25 },
-      { translate: '0 -4px', opacity: 1, offset: 0.62 },
-      { translate: '0 0', opacity: 1 }
-    ], { duration: 460, easing: 'cubic-bezier(.2,.9,.3,1.1)' });
-  }
-  noteMove('Hands swapped — ' + PLAYER_NAMES[a] + ' ↔ ' + PLAYER_NAMES[b], '#c9a0ff');
+/* WILD: the colour has been chosen — the seat gets a halo and the ticker
+   announces the new colour (the felt wash itself runs from render()) */
+function wildColorFx(pl) {
+  seatHaloOnce(pl, 520);
+  noteMove(PLAYER_NAMES[pl] + ' changed the colour to ' + COLOR_NAMES[st.color], COLOR_HEX[st.color]);
 }

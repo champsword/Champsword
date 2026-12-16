@@ -1,6 +1,6 @@
 /* ============================================================
    CHAMPSWORD v0.4.0 — 07 · POWER PACK
-   Fifth lobby mode, action-card faces, skip/reverse/swap FX
+   Fifth lobby mode, action-card faces, skip/reverse/wild FX + colour picker
    ============================================================ */
 
 /* ---------- lobby: five modes in one row ---------- */
@@ -93,4 +93,144 @@
 /* ---------- reversed play order: the felt arrows spin backwards ---------- */
 #ring.reverse .arrow-spin {
   animation-direction: reverse;
+}
+
+
+/* ---------- WILD card: colourless, four colour squares in the middle ---------- */
+.card.c-wild {
+  --c1: #3c3c43;
+  --c2: #101013;
+  --ink: #000000;
+}
+
+.card.wild .tl,
+.card.wild .br {
+  font: 600 calc(var(--cw) * 0.1) / 1 var(--font-b);
+  letter-spacing: 0.3px;
+}
+
+.card.wild .body::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(150deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0) 40%, rgba(0, 0, 0, 0.18) 100%);
+}
+
+.card .oval .wild-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+  gap: 7%;
+  width: 54%;
+  aspect-ratio: 1;
+  transform: rotate(22deg);
+  -webkit-text-stroke: 0;
+}
+
+.card .oval .wild-grid .wg {
+  border-radius: 18%;
+  border: calc(var(--cw) * 0.017) solid rgba(255, 255, 255, 0.95);
+  box-shadow: inset 0 -3px 5px rgba(0, 0, 0, 0.22);
+}
+
+.wg-red { background: linear-gradient(160deg, #ff5b4d, #c51114); }
+.wg-blue { background: linear-gradient(160deg, #3d95f5, #0b56a5); }
+.wg-green { background: linear-gradient(160deg, #4ed460, #1a8427); }
+.wg-yellow { background: linear-gradient(160deg, #ffd84a, #dc9a05); }
+
+/* ---------- wild colour picker ---------- */
+.wild-pick {
+  position: absolute;
+  inset: -90px;
+  z-index: 104;
+  display: grid;
+  place-items: center;
+  background: rgba(3, 9, 5, 0.62);
+  backdrop-filter: blur(6px);
+  animation: fadeIn 0.2s ease-out both;
+}
+
+.wild-pick.hidden { display: none; }
+
+.wp-box {
+  width: 430px;
+  padding: 22px 26px 18px;
+  border-radius: 26px;
+  text-align: center;
+  background: linear-gradient(180deg, #223a2a, #0d1c13);
+  border: 3px solid var(--gold-300);
+  box-shadow: 0 0 0 3px rgba(124, 74, 6, 0.85), 0 30px 60px rgba(0, 0, 0, 0.65), inset 0 2px 0 rgba(255, 240, 190, 0.28);
+}
+
+.wp-box.pop-in {
+  animation: wpPop 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.1) both;
+}
+
+@keyframes wpPop {
+  0% { opacity: 0; scale: 0.86; }
+  100% { opacity: 1; scale: 1; }
+}
+
+.wp-title {
+  margin-bottom: 14px;
+  font: 800 12px/1 var(--font-b);
+  letter-spacing: 2.6px;
+  color: rgba(255, 214, 128, 0.85);
+}
+
+.wp-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.wp-swatch {
+  display: grid;
+  place-items: center;
+  height: 108px;
+  border-radius: 20px;
+  border: 4px solid rgba(255, 255, 255, 0.92);
+  cursor: pointer;
+  font: 700 18px/1 var(--font-d);
+  letter-spacing: 1.6px;
+  color: #fff;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 8px 0 rgba(0, 0, 0, 0.28), 0 14px 22px rgba(0, 0, 0, 0.45), inset 0 3px 0 rgba(255, 255, 255, 0.35);
+  transition: translate 0.15s ease, filter 0.15s ease, scale 0.15s ease;
+}
+
+.wp-swatch:hover {
+  translate: 0 -4px;
+  scale: 1.03;
+  filter: brightness(1.08);
+}
+
+.wp-swatch:active {
+  translate: 0 0;
+  scale: 0.97;
+}
+
+.sw-red { background: linear-gradient(170deg, #ff5b4d, #b4000c); }
+.sw-blue { background: linear-gradient(170deg, #3d95f5, #084b8f); }
+.sw-green { background: linear-gradient(170deg, #4ed460, #157a22); }
+.sw-yellow { background: linear-gradient(170deg, #ffd84a, #c98f00); color: #4a2a00; text-shadow: none; }
+
+.wp-swatch span { pointer-events: none; }
+
+.wp-swatch.chosen {
+  animation: swatchPick 0.32s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+
+@keyframes swatchPick {
+  0% { scale: 1; }
+  40% { scale: 1.13; filter: brightness(1.35); }
+  100% { scale: 1.05; }
+}
+
+.wp-hint {
+  margin-top: 12px;
+  font: 700 12px/1 var(--font-b);
+  color: rgba(220, 245, 226, 0.55);
 }

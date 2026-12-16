@@ -1,4 +1,4 @@
-# Champsword — Letter UNO (v0.4.0)
+# Champsword — Letter UNO (v0.4.1)
 
 A standalone, installable four-player Letter UNO game. No build step, no dependencies, no third-party requests.
 
@@ -30,7 +30,7 @@ css/lobby.css               top bar, profile, mode cards, footer
 css/game.css                room, felt, seats, cards, hand, HUD
 css/overlays.css            draw prompt, modal, pause, result, rotate gate, effects
 css/v03.css                 missions, settings controls, coach marks, toast, share, colour-blind
-css/v04.css                 Power Pack mode: fifth lobby card, action-card faces, skip/reverse/swap FX
+css/v04.css                 Power Pack mode: fifth lobby card, action-card faces, skip/reverse/wild FX + colour picker
 js/config.js                constants, state, save/load, round autosave, stage fit
 js/audio.js                 synthesised SFX, ambient music loop, haptics
 js/fx.js                    card throws, deals, draws, particle + celebration effects
@@ -48,15 +48,15 @@ scripts/prepare-web.mjs     copies the web build into www/ for Capacitor
 Scripts load in this order: config → audio → fx → ui → game → missions → tutorial → share → main. Styles load: fonts → base → splash → lobby → game → overlays → v03 → v04.
 
 ### Power Pack rules
-- **Skip** — the next seat in play order loses its turn.
-- **Reverse** — play order flips for the rest of the round (the arrows on the felt spin the other way).
-- **Swap Hands** — you trade your whole hand with the next seat in play order.
-- All three are coloured cards: match them by colour or by card type; they always show a glyph so they read at a glance.
+- **Skip** (2 per colour) — the next seat in play order loses its turn.
+- **Reverse** (1 per colour) — play order flips for the rest of the round (the arrows on the felt spin the other way).
+- **Wild** (4 cards, colourless, four colour squares on the face) — playable on anything at any time. The player then picks the new active colour from four squares (the AI picks the colour it holds most of). The felt washes to the chosen colour exactly like a colour card changing the pile.
+- Skip and Reverse are coloured cards: match them by colour or by card type. Wild needs no match at all.
 
 ## Game
 - 4 players, 7 cards each. Four colours, letters A–I (two of each per colour), one Discard All per colour. 76 cards (80 in Fun Pack).
 - Match the top card by colour or letter. Discard All clears every card of that colour from your hand.
-- Power Pack mode (92 cards) adds Skip, Reverse and Swap Hands — see below.
+- Power Pack mode (92 cards) adds Skip, Reverse and Wild (colour-change) — see below.
 - You may draw at any time, even when a playable card exists.
 
 | Mode | Twist |
@@ -65,7 +65,7 @@ Scripts load in this order: config → audio → fx → ui → game → missions
 | Go Wild | 2× rewards, faster AI turns |
 | Fun Pack | Extra Discard All cards |
 | Contest | Win the crown, +150 trophies |
-| Power Pack | 92 cards — adds Skip, Reverse and Swap Hands action cards; +300 coins, +50 trophies on a win |
+| Power Pack | 92 cards — adds Skip, Reverse and Wild (colour-change) cards; +300 coins, +50 trophies on a win |
 
 ## Features
 **Play**

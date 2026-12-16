@@ -274,6 +274,8 @@ function closePause(resume) {
 function quitToLobby() {
   st.paused = false;
   st.over = true;
+  st.choosingColor = false;
+  if (typeof hideWildPick === 'function') hideWildPick();
   clearInterval(st.timerId);
   clearAiTimers();
   cancelTurnTimer();

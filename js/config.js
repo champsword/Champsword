@@ -47,6 +47,7 @@ const st = {
   chatIdx: 0,
   paused: false,
   pending: false,
+  choosingColor: false,
   round: 0,
   timeUp: false,
   dir: 1,

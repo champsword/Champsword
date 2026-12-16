@@ -137,7 +137,7 @@ function resumeTurnTimer() {
 
 /* a human who runs out of time draws one card and the turn passes on */
 function humanTimeout() {
-  if (st.over || st.turn !== 0 || st.paused) return;
+  if (st.over || st.turn !== 0 || st.paused || st.choosingColor) return;
   const pop = document.getElementById('draw-pop');
   if (pop && !pop.classList.contains('hidden')) {
     pop.classList.add('hidden');
@@ -167,9 +167,12 @@ function build(mode) {
     if (mode === 'powerpack') {
       d.push({ c, v: 'skip', t: 'skip' }, { c, v: 'skip', t: 'skip' });
       d.push({ c, v: 'rev', t: 'rev' });
-      d.push({ c, v: 'swap', t: 'swap' });
     }
   });
+  if (mode === 'powerpack') {
+    /* four colourless wilds — playable on anything, they set the colour */
+    for (let w = 0; w < 4; w++) d.push({ c: 'wild', v: 'wild', t: 'wild' });
+  }
   d.forEach((c, i) => { c.id = i; });
   return d.sort(() => Math.random() - 0.5);
 }
@@ -190,6 +193,8 @@ function start(mode) {
   st.timeUp = false;
   st.lastResult = null;
   st.dir = 1;
+  st.choosingColor = false;
+  hideWildPick();
   st.deck = build(mode);
   st.hands = [new Array(0), new Array(0), new Array(0), new Array(0)];
   st.turn = 0;
@@ -232,6 +237,7 @@ function start(mode) {
 }
 
 function ok(card) {
+  if (card.t === 'wild') return true;
   return card.c === st.color || card.v === st.val;
 }
 
@@ -241,7 +247,7 @@ function cardSortKey(c) {
   if (c.t === 'all') return COLOR_RANK[c.c] * 100 + 99;
   if (c.t === 'skip') return COLOR_RANK[c.c] * 100 + 93;
   if (c.t === 'rev') return COLOR_RANK[c.c] * 100 + 95;
-  if (c.t === 'swap') return COLOR_RANK[c.c] * 100 + 97;
+  if (c.t === 'wild') return 400;
   return COLOR_RANK[c.c] * 100 + LETTERS.indexOf(c.v);
 }
 
@@ -262,7 +268,7 @@ function sortHand() {
   noteMove('Hand sorted by colour', '#9fe8b5');
 }
 
-/* Power Pack glyphs (skip / reverse / swap hands) drawn inline so they
+/* Power Pack glyphs (skip / reverse) drawn inline so they
    stay crisp at every card size and work offline */
 const POWER_GLYPH = {
   skip: '<svg viewBox="0 0 48 48" aria-hidden="true">'
@@ -275,37 +281,37 @@ const POWER_GLYPH = {
     + '<path d="M38.5 23a14.5 14.5 0 0 1-24.5 10.5" fill="none" stroke="#ffffff" stroke-width="5.6" stroke-linecap="round"/>'
     + '<path d="M12.5 41.5L6 32l11.5-1.5z" fill="#ffffff"/>'
     + '</svg>',
-  swap: '<svg viewBox="0 0 48 48" aria-hidden="true">'
-    + '<path d="M8 17h22" stroke="#ffffff" stroke-width="5.6" stroke-linecap="round"/>'
-    + '<path d="M36 17l-11-8v16z" fill="#ffffff"/>'
-    + '<path d="M40 31H18" stroke="#ffffff" stroke-width="5.6" stroke-linecap="round"/>'
-    + '<path d="M12 31l11 8V23z" fill="#ffffff"/>'
-    + '</svg>'
 };
 
 function isPowerCard(c) {
-  return c.t === 'skip' || c.t === 'rev' || c.t === 'swap';
+  return c.t === 'skip' || c.t === 'rev';
 }
 
 function cardName(c) {
   if (c.t === 'all') return 'DISCARD ALL';
   if (c.t === 'skip') return 'SKIP';
   if (c.t === 'rev') return 'REVERSE';
-  if (c.t === 'swap') return 'SWAP HANDS';
+  if (c.t === 'wild') return 'WILD';
   return c.v;
 }
 
 function mkCard(card, play) {
   const el = document.createElement('div');
-  const wild = card.t === 'all';
+  const all = card.t === 'all';
+  const colorWild = card.t === 'wild';
   const power = isPowerCard(card);
-  const pip = wild ? 'ALL' : power ? card.t.toUpperCase() : card.v;
-  el.className = 'card c-' + card.c + (play ? ' play' : '') + (wild ? ' all' : '') + (power ? ' power' : '');
-  const face = wild
+  const pip = all ? 'ALL' : colorWild ? 'WILD' : power ? card.t.toUpperCase() : card.v;
+  el.className = 'card c-' + card.c + (play ? ' play' : '') + (all ? ' all' : '') + (power ? ' power' : '') + (colorWild ? ' wild' : '');
+  const face = all
     ? '<div class="oval"><span class="flame">' + FLAME + '</span></div>'
-    : power
-      ? '<div class="oval"><span class="pwr">' + POWER_GLYPH[card.t] + '</span></div>'
-      : '<div class="oval"><span>' + card.v + '</span></div>';
+    : colorWild
+      ? '<div class="oval"><span class="wild-grid">'
+        + '<i class="wg wg-red"></i><i class="wg wg-blue"></i>'
+        + '<i class="wg wg-green"></i><i class="wg wg-yellow"></i>'
+        + '</span></div>'
+      : power
+        ? '<div class="oval"><span class="pwr">' + POWER_GLYPH[card.t] + '</span></div>'
+        : '<div class="oval"><span>' + card.v + '</span></div>';
   el.innerHTML = '<div class="body">' + face + '</div>'
     + '<span class="tl">' + pip + '</span>'
     + '<span class="br">' + pip + '</span>'
@@ -411,7 +417,7 @@ function render() {
     const el = mkCard(c, can);
     el.dataset.cid = c.id;
     el.onclick = () => {
-      if (st.over || st.pending || st.paused) return;
+      if (st.over || st.pending || st.paused || st.choosingColor) return;
       if (can) { play(0, i); return; }
       badTap(el, st.turn !== 0);
     };
@@ -540,8 +546,9 @@ function play(pl, idx) {
 
   const hand = getHand(pl);
   const c = hand.splice(idx, 1).pop();
+  const isWild = c.t === 'wild';
   st.discard.push(c);
-  st.color = c.c;
+  if (!isWild) st.color = c.c;
   st.val = c.v;
   sfx('card');
   haptic(12);
@@ -551,8 +558,8 @@ function play(pl, idx) {
     if (typeof tutorialOnPlay === 'function') tutorialOnPlay();
   }
   const who = PLAYER_NAMES[pl];
-  const playedName = COLOR_NAMES[c.c] + ' ' + cardName(c);
-  noteMove(who + ' played ' + playedName, COLOR_HEX[c.c]);
+  const playedName = isWild ? cardName(c) : COLOR_NAMES[c.c] + ' ' + cardName(c);
+  noteMove(who + ' played ' + playedName, isWild ? '#f4f4f6' : COLOR_HEX[c.c]);
 
   let blowItems = [];
   if (c.t === 'all') {
@@ -584,20 +591,15 @@ function play(pl, idx) {
      A card that empties the hand still wins outright, so effects only run
      when the round carries on. */
   let skippedSeat = -1;
-  let swappedWith = -1;
-  let reversed = false;
-  if (!emptied) {
-    if (c.t === 'skip') {
-      skippedSeat = (pl + st.dir + 4) % 4;
-    } else if (c.t === 'rev') {
-      st.dir = -st.dir;
-      reversed = true;
-    } else if (c.t === 'swap') {
-      swappedWith = (pl + st.dir + 4) % 4;
-      const myHand = getHand(pl);
-      const theirHand = getHand(swappedWith);
-      st.hands.splice(pl, 1, theirHand);
-      st.hands.splice(swappedWith, 1, myHand);
+
+  /* Wilds let the player name the colour. The AI decides at once, from the
+     colours it holds most of; the human gets the four-colour picker. */
+  let wildPending = false;
+  if (!emptied && isWild) {
+    if (pl === 0) {
+      wildPending = true;
+    } else {
+      st.color = aiPickColor(hand);
     }
   }
 
@@ -617,23 +619,84 @@ function play(pl, idx) {
     return;
   }
   if (getHand(pl).length === 1) unoCall(pl);
-  if (swappedWith !== -1 && getHand(swappedWith).length === 1) unoCall(swappedWith);
 
+  if (wildPending) {
+    /* stop the turn clock while the player chooses; next() restarts it */
+    cancelTurnTimer();
+    st.choosingColor = true;
+    showWildPick();
+    return;
+  }
+  if (isWild) {
+    sfx('wild');
+    haptic(15);
+    wildColorFx(pl);
+    next();
+    return;
+  }
   if (c.t === 'skip') {
     powerSkipFx(skippedSeat);
     next(2);
     return;
   }
-  if (reversed) {
+  if (c.t === 'rev') {
+    st.dir = -st.dir;
     powerReverseFx();
     next();
     return;
   }
-  if (swappedWith !== -1) {
-    powerSwapFx(pl, swappedWith);
-    next();
-    return;
+  next();
+}
+
+/* the colour an AI picks after throwing a wild: whatever it holds most of */
+function aiPickColor(hand) {
+  const counts = { red: 0, blue: 0, green: 0, yellow: 0 };
+  hand.forEach(card => {
+    if (counts[card.c] !== undefined) counts[card.c]++;
+  });
+  let best = COLORS[0];
+  let bestN = -1;
+  COLORS.forEach(col => {
+    if (counts[col] > bestN) { bestN = counts[col]; best = col; }
+  });
+  if (bestN <= 0) return COLORS[Math.floor(Math.random() * COLORS.length)];
+  return best;
+}
+
+/* ---------- wild colour picker ---------- */
+function showWildPick() {
+  const el = document.getElementById('wild-pick');
+  if (!el) return;
+  el.classList.remove('hidden', 'picked');
+  const box = el.querySelector('.wp-box');
+  if (box) {
+    box.classList.remove('pop-in');
+    void box.offsetWidth;
+    box.classList.add('pop-in');
   }
+}
+
+function hideWildPick() {
+  const el = document.getElementById('wild-pick');
+  if (el) el.classList.add('hidden');
+}
+
+function resolveWild(color) {
+  if (!st.choosingColor || COLORS.indexOf(color) === -1) return;
+  const swatch = document.querySelector('.wp-swatch[data-color="' + color + '"]');
+  if (swatch) swatch.classList.add('chosen');
+  sfx('wild');
+  haptic(20);
+  st.choosingColor = false;
+  st.color = color;
+  st.val = 'wild';
+  setTimeout(() => {
+    hideWildPick();
+    document.querySelectorAll('.wp-swatch.chosen').forEach(n => n.classList.remove('chosen'));
+  }, 170);
+  noteMove('You changed the colour to ' + COLOR_NAMES[color], COLOR_HEX[color]);
+  render();
+  wildColorFx(0);
   next();
 }
 
@@ -714,7 +777,9 @@ function next(steps) {
 function ai(pl) {
   if (st.over || st.turn !== pl) return;
   const hand = getHand(pl);
-  const idx = hand.findIndex(ok);
+  /* hold the wild back while a normal card fits — spend it only when stuck */
+  let idx = hand.findIndex(c => c.t !== 'wild' && ok(c));
+  if (idx === -1) idx = hand.findIndex(c => c.t === 'wild');
   if (idx !== -1) {
     play(pl, idx);
   } else {
@@ -830,6 +895,8 @@ function showResult(w) {
     st.coins += cg;
     s.streak = 0;
   }
+  st.choosingColor = false;
+  hideWildPick();
   st.lastResult = { won: won, cg: cg, tg: tg, streak: s.streak, mode: st.mode, round: st.round, timeUp: st.timeUp, winner: w };
   missionProgress('play_rounds', 1);
   if (won) missionProgress('win_rounds', 1);
@@ -918,6 +985,8 @@ function resumeRound() {
   document.getElementById('pause').classList.add('hidden');
   st.paused = false;
   st.pending = false;
+  st.choosingColor = false;
+  hideWildPick();
   modalChoice = null;
   st.mode = r.mode;
   st.round = r.round || ((st.round || 0) + 1);
