@@ -1,4 +1,4 @@
-# Champsword — Letter UNO (v0.6.4)
+# Champsword — Letter UNO (v0.7.0)
 
 A standalone, installable four-player Letter UNO game. No build step, no dependencies, no third-party requests.
 
@@ -32,6 +32,7 @@ css/overlays.css            draw prompt, modal, pause, result, rotate gate, effe
 css/v03.css                 missions, settings controls, coach marks, toast, share, colour-blind
 css/v04.css                 Power Pack mode: fifth lobby card, action-card faces, skip/reverse/wild FX + colour picker
 css/v06.css                 card set v3: deeper palette, glossy body + grain, raised oval, symbol corner indices
+css/v07.css                 turn-direction ring: three-arrow dial, mirrored on Reverse so heads follow play order
 js/config.js                constants, state, save/load, round autosave, stage fit
 js/audio.js                 synthesised SFX, ambient music loop, haptics
 js/fx.js                    card throws, deals, draws, particle + celebration effects
@@ -55,7 +56,7 @@ Scripts load in this order: config → audio → fx → ui → game → missions
 
 ### Power Pack rules (104 cards)
 - **Skip** (2 per colour) — the next seat in play order loses its turn.
-- **Reverse** (1 per colour) — play order flips for the rest of the round (the arrows on the felt spin the other way).
+- **Reverse** (1 per colour) — play order flips for the rest of the round. The three-arrow dial on the felt mirrors and flips round, so its arrowheads point along the new direction.
 - **Draw Two +2** (2 per colour) — the next seat draws 2 cards from the deck and loses its turn. Match it by colour or by symbol (a +2 can be played on a +2).
 - **Colour Change** (4 cards, colourless, four-square symbol on the face) — playable on anything at any time. The player picks the new active colour from four squares; the felt washes and the played card turns into that colour.
 - **Wild Draw Four +4** (4 cards, colourless, four-square emblem with a "+4" tag) — playable on anything at any time. The player picks the colour, then the next seat draws 4 cards and loses its turn. (Any-time play is the house rule here; official UNO restricts it to hands with no card of the active colour.)

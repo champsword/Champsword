@@ -1,0 +1,48 @@
+/* ============================================================
+   CHAMPSWORD v0.7.0 — 09 · TURN-DIRECTION RING
+   Three-arrow dial printed on the felt. The graphic always spins
+   clockwise in its own coordinates; in reversed play the whole
+   dial is mirrored (scaleX(-1)) so the arrowheads point the way
+   play actually moves. Reversing flips the dial on screen.
+   ============================================================ */
+
+.table-arrows {
+  perspective: 900px;
+}
+
+/* normal play: clockwise, arrowheads lead clockwise */
+#ring .arrow-spin {
+  animation: arrowFlow 42s linear infinite;
+}
+
+/* reversed play: mirror the dial in the felt plane. The spin
+   keyframes stay the same, so the mirrored dial visibly turns
+   anti-clockwise and the mirrored heads point anti-clockwise. */
+#ring.reverse {
+  transform: rotateX(38deg) scaleX(-1);
+}
+
+#ring.reverse .arrow-spin {
+  animation-direction: normal;
+}
+
+/* a soft halo pulse when the direction is flipped */
+@keyframes ringFlipFlash {
+  0% { opacity: 0; }
+  35% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+#ring::after {
+  content: "";
+  position: absolute;
+  inset: -18px;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(circle, rgba(143, 230, 255, 0) 55%, rgba(143, 230, 255, 0.32) 70%, rgba(143, 230, 255, 0) 78%);
+}
+
+#ring.flip-pulse::after {
+  animation: ringFlipFlash 0.9s ease-out;
+}

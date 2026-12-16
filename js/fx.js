@@ -822,18 +822,24 @@ function powerReverseFx() {
   haptic(15);
   const ring = document.getElementById('ring');
   if (ring) {
+    const to = st.dir < 0 ? -1 : 1;
+    /* mirror the dial so the arrowheads point along the new play order */
+    ring.classList.toggle('reverse', to < 0);
+    ring.classList.remove('flip-pulse');
+    void ring.offsetWidth;
+    ring.classList.add('flip-pulse');
+    setTimeout(() => ring.classList.remove('flip-pulse'), 950);
     ring.animate([
       { filter: 'brightness(1) drop-shadow(0 4px 6px rgba(24, 16, 0, .28))' },
-      { filter: 'brightness(1.7) drop-shadow(0 0 26px rgba(120, 220, 255, .95))', offset: 0.28 },
+      { filter: 'brightness(1.7) drop-shadow(0 0 28px rgba(120, 220, 255, .95))', offset: 0.34 },
       { filter: 'brightness(1) drop-shadow(0 4px 6px rgba(24, 16, 0, .28))' }
     ], { duration: 950, easing: 'ease-out' });
-    const spin = ring.querySelector('.arrow-spin');
-    if (spin) {
-      spin.animate([
-        { rotate: '0deg' },
-        { rotate: (st.dir < 0 ? '-360deg' : '360deg') }
-      ], { duration: 900, easing: 'cubic-bezier(.3,.8,.3,1)' });
-    }
+    /* flip the whole dial through edge-on so the change of direction is visible */
+    ring.animate([
+      { transform: 'rotateX(38deg) scaleX(' + (-to) + ')' },
+      { transform: 'rotateX(38deg) scaleX(0)', offset: 0.42 },
+      { transform: 'rotateX(38deg) scaleX(' + to + ')' }
+    ], { duration: 520, easing: 'cubic-bezier(.3,.8,.3,1)' });
   }
   noteMove('Direction reversed — play order flipped', '#8fe6ff');
 }

@@ -90,10 +90,6 @@
   will-change: transform, opacity;
 }
 
-/* ---------- reversed play order: the felt arrows spin backwards ---------- */
-#ring.reverse .arrow-spin {
-  animation-direction: reverse;
-}
 
 
 /* ---------- WILD card: colourless, four colour squares in the middle ---------- */
