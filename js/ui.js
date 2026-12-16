@@ -113,7 +113,7 @@ function refreshContinue() {
   const saved = peekRound();
   btn.hidden = !saved;
   if (saved && lbl) {
-    const name = { classic: 'CLASSIC', gowild: 'GO WILD', funpack: 'FUN PACK', contest: 'CONTEST' }[saved.mode] || 'ROUND';
+    const name = { classic: 'CLASSIC', gowild: 'GO WILD', funpack: 'FUN PACK', contest: 'CONTEST', powerpack: 'POWER PACK' }[saved.mode] || 'ROUND';
     lbl.textContent = 'CONTINUE · ' + name;
   }
 }

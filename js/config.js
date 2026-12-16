@@ -15,7 +15,8 @@ const MODE_LABELS = {
   classic: 'CLASSIC • 76 CARDS',
   gowild: 'GO WILD • 2× REWARDS',
   funpack: 'FUN PACK • EXTRA DISCARD ALL',
-  contest: 'CONTEST • +150 TROPHIES'
+  contest: 'CONTEST • +150 TROPHIES',
+  powerpack: 'POWER PACK • 92 CARDS'
 };
 const TURN_SECONDS = 20;
 const SAVE_KEY = 'champsword.save.v2';
@@ -48,6 +49,7 @@ const st = {
   pending: false,
   round: 0,
   timeUp: false,
+  dir: 1,
   dailyDate: '',
   dailyStreak: 0,
   stats: { games: 0, wins: 0, streak: 0, bestStreak: 0, discards: 0 },
@@ -133,6 +135,7 @@ function saveRound() {
       val: st.val,
       sec: st.sec,
       deckPeak: st.deckPeak,
+      dir: st.dir,
       savedAt: Date.now()
     }));
   } catch (e) {}

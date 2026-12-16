@@ -1,0 +1,96 @@
+/* ============================================================
+   CHAMPSWORD v0.4.0 — 07 · POWER PACK
+   Fifth lobby mode, action-card faces, skip/reverse/swap FX
+   ============================================================ */
+
+/* ---------- lobby: five modes in one row ---------- */
+.modes {
+  grid-template-columns: repeat(5, 208px);
+  gap: 16px;
+}
+
+.m-card {
+  padding: 18px 10px 16px;
+}
+
+.m-art {
+  width: 84px;
+  height: 84px;
+  margin: 2px 0 10px;
+  border-radius: 24px;
+}
+
+.m-art svg {
+  width: 58px;
+  height: 58px;
+}
+
+.m-card h3 {
+  font-size: 23px;
+  letter-spacing: 1.1px;
+}
+
+.m-card p {
+  margin-top: 8px;
+  font-size: 12px;
+}
+
+.mc-5 {
+  background: linear-gradient(175deg, #17a6b6, #054a56);
+}
+
+/* ---------- action card faces (skip / reverse / swap) ---------- */
+.card .oval .pwr svg {
+  width: 74%;
+  height: 74%;
+  display: block;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.32));
+}
+
+.card.power .tl,
+.card.power .br {
+  font: 600 calc(var(--cw) * 0.1) / 1 var(--font-b);
+  letter-spacing: 0.2px;
+}
+
+/* slight metallic rim so power cards read as "special" at a glance */
+.card.power .body::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(150deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0) 38%, rgba(0, 0, 0, 0.12) 100%);
+}
+
+/* ---------- action-card flourish: big word across the felt ---------- */
+.flourish.power-word {
+  font-size: 150px;
+  letter-spacing: 3px;
+  -webkit-text-stroke-width: 11px;
+  filter: drop-shadow(0 18px 26px rgba(0, 0, 0, 0.35));
+}
+
+/* ---------- "SKIPPED" stamp over a seat ---------- */
+.seat-stamp {
+  position: absolute;
+  z-index: 14;
+  padding: 6px 13px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ff5b45, #b61a0c);
+  border: 2px solid #fff;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.55);
+  font-family: var(--font-d);
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  color: #fff;
+  white-space: nowrap;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+/* ---------- reversed play order: the felt arrows spin backwards ---------- */
+#ring.reverse .arrow-spin {
+  animation-direction: reverse;
+}

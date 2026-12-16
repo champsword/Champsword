@@ -369,10 +369,11 @@ function playFlourish(card) {
   if (!layer) return;
   const to = toStage(document.getElementById('discard').getBoundingClientRect());
   const el = document.createElement('div');
-  el.className = 'flourish c-' + card.c + (card.t === 'all' ? ' all' : '');
+  const powerWord = { skip: 'SKIP!', rev: 'REVERSE', swap: 'SWAP!' }[card.t] || '';
+  el.className = 'flourish c-' + card.c + (card.t === 'all' ? ' all' : '') + (powerWord ? ' power-word' : '');
   el.style.left = (to.x + to.w / 2) + 'px';
   el.style.top = (to.y + to.h / 2) + 'px';
-  el.textContent = card.t === 'all' ? 'ALL' : card.v;
+  el.textContent = card.t === 'all' ? 'ALL' : powerWord || card.v;
   layer.appendChild(el);
   const a = el.animate([
     { transform: 'translate(-50%,-50%) scale(.35) rotate(-20deg)', opacity: 0, offset: 0 },
@@ -759,4 +760,90 @@ function burstConfetti(n) {
     a.onfinish = () => piece.remove();
     setTimeout(() => piece.remove(), dur + 1100);
   }
+}
+
+/* ============================================================
+   POWER PACK EFFECTS (v0.4.0)
+   Table callouts for skip / reverse / swap-hand cards
+   ============================================================ */
+function seatHaloOnce(pl, ms) {
+  const face = seatFace(pl);
+  if (!face) return;
+  const halo = document.createElement('span');
+  halo.className = 'seat-halo';
+  face.appendChild(halo);
+  const a = halo.animate([
+    { transform: 'scale(.84)', opacity: 0.95 },
+    { transform: 'scale(1.18)', opacity: 0.45, offset: 0.55 },
+    { transform: 'scale(1.3)', opacity: 0 }
+  ], { duration: ms || 560, easing: 'cubic-bezier(.2,.7,.4,1)' });
+  a.onfinish = () => halo.remove();
+  setTimeout(() => halo.remove(), (ms || 560) + 90);
+}
+
+/* SKIP: the next seat loses its turn */
+function powerSkipFx(skipped) {
+  sfx('skip');
+  haptic(15);
+  seatHaloOnce(skipped, 520);
+  const face = seatFace(skipped);
+  const layer = document.getElementById('fly-layer');
+  if (face && layer) {
+    const r = toStage(face.getBoundingClientRect());
+    const tag = document.createElement('span');
+    tag.className = 'seat-stamp';
+    tag.textContent = 'SKIPPED';
+    tag.style.left = (r.x + r.w / 2) + 'px';
+    tag.style.top = (r.y + r.h / 2) + 'px';
+    layer.appendChild(tag);
+    tag.animate([
+      { transform: 'translate(-50%,-50%) rotate(-14deg) scale(1.7)', opacity: 0, offset: 0 },
+      { transform: 'translate(-50%,-50%) rotate(-8deg) scale(1)', opacity: 1, offset: 0.24 },
+      { transform: 'translate(-50%,-50%) rotate(-8deg) scale(1)', opacity: 1, offset: 0.78 },
+      { transform: 'translate(-50%,-60%) rotate(-8deg) scale(.92)', opacity: 0 }
+    ], { duration: 1150, fill: 'backwards', easing: 'cubic-bezier(.2,.8,.3,1)' });
+    setTimeout(() => tag.remove(), 1220);
+  }
+  noteMove('SKIPPED ' + PLAYER_NAMES[skipped] + ' — turn jumps ahead', '#ffd447');
+}
+
+/* REVERSE: the arrows on the felt spin the other way */
+function powerReverseFx() {
+  sfx('revx');
+  haptic(15);
+  const ring = document.getElementById('ring');
+  if (ring) {
+    ring.animate([
+      { filter: 'brightness(1) drop-shadow(0 4px 6px rgba(24, 16, 0, .28))' },
+      { filter: 'brightness(1.7) drop-shadow(0 0 26px rgba(120, 220, 255, .95))', offset: 0.28 },
+      { filter: 'brightness(1) drop-shadow(0 4px 6px rgba(24, 16, 0, .28))' }
+    ], { duration: 950, easing: 'ease-out' });
+    const spin = ring.querySelector('.arrow-spin');
+    if (spin) {
+      spin.animate([
+        { rotate: '0deg' },
+        { rotate: (st.dir < 0 ? '-360deg' : '360deg') }
+      ], { duration: 900, easing: 'cubic-bezier(.3,.8,.3,1)' });
+    }
+  }
+  noteMove('Direction reversed — play order flipped', '#8fe6ff');
+}
+
+/* SWAP HANDS: the player and the next seat trade whole hands */
+function powerSwapFx(a, b) {
+  sfx('swapx');
+  haptic(20);
+  bumpCount(a);
+  bumpCount(b);
+  seatHaloOnce(a, 620);
+  seatHaloOnce(b, 620);
+  const h0 = document.getElementById('h-0');
+  if (h0 && (a === 0 || b === 0)) {
+    h0.animate([
+      { translate: '0 28px', opacity: 0.25 },
+      { translate: '0 -4px', opacity: 1, offset: 0.62 },
+      { translate: '0 0', opacity: 1 }
+    ], { duration: 460, easing: 'cubic-bezier(.2,.9,.3,1.1)' });
+  }
+  noteMove('Hands swapped — ' + PLAYER_NAMES[a] + ' ↔ ' + PLAYER_NAMES[b], '#c9a0ff');
 }

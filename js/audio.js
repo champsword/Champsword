@@ -127,6 +127,19 @@ function sfx(name) {
       noiseBurst(0.09, { freq: 3000, vol: 0.055 });
       tone(700, 0.08, { type: 'triangle', vol: 0.045 });
       break;
+    case 'skip':
+      tone(560, 0.16, { type: 'triangle', vol: 0.08, to: 260 });
+      noiseBurst(0.18, { freq: 850, vol: 0.1 });
+      break;
+    case 'revx':
+      tone(330, 0.2, { type: 'triangle', vol: 0.075, to: 700 });
+      tone(700, 0.22, { type: 'triangle', vol: 0.06, delay: 0.16, to: 480 });
+      break;
+    case 'swapx':
+      tone(520, 0.11, { type: 'triangle', vol: 0.08, to: 820 });
+      tone(820, 0.14, { type: 'triangle', vol: 0.075, delay: 0.09, to: 500 });
+      noiseBurst(0.12, { freq: 2800, vol: 0.05, delay: 0.02 });
+      break;
   }
 }
 

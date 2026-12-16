@@ -164,6 +164,11 @@ function build(mode) {
     });
     d.push({ c, v: '🔥', t: 'all' });
     if (mode === 'funpack') d.push({ c, v: '🔥', t: 'all' });
+    if (mode === 'powerpack') {
+      d.push({ c, v: 'skip', t: 'skip' }, { c, v: 'skip', t: 'skip' });
+      d.push({ c, v: 'rev', t: 'rev' });
+      d.push({ c, v: 'swap', t: 'swap' });
+    }
   });
   d.forEach((c, i) => { c.id = i; });
   return d.sort(() => Math.random() - 0.5);
@@ -184,6 +189,7 @@ function start(mode) {
   st.round = (st.round || 0) + 1;
   st.timeUp = false;
   st.lastResult = null;
+  st.dir = 1;
   st.deck = build(mode);
   st.hands = [new Array(0), new Array(0), new Array(0), new Array(0)];
   st.turn = 0;
@@ -198,7 +204,7 @@ function start(mode) {
   }
 
   let first = st.deck.pop();
-  while (first.t === 'all') {
+  while (first.t !== 'num') {
     st.deck.unshift(first);
     first = st.deck.pop();
   }
@@ -233,6 +239,9 @@ const COLOR_RANK = { red: 0, blue: 1, green: 2, yellow: 3 };
 
 function cardSortKey(c) {
   if (c.t === 'all') return COLOR_RANK[c.c] * 100 + 99;
+  if (c.t === 'skip') return COLOR_RANK[c.c] * 100 + 93;
+  if (c.t === 'rev') return COLOR_RANK[c.c] * 100 + 95;
+  if (c.t === 'swap') return COLOR_RANK[c.c] * 100 + 97;
   return COLOR_RANK[c.c] * 100 + LETTERS.indexOf(c.v);
 }
 
@@ -253,14 +262,50 @@ function sortHand() {
   noteMove('Hand sorted by colour', '#9fe8b5');
 }
 
+/* Power Pack glyphs (skip / reverse / swap hands) drawn inline so they
+   stay crisp at every card size and work offline */
+const POWER_GLYPH = {
+  skip: '<svg viewBox="0 0 48 48" aria-hidden="true">'
+    + '<circle cx="24" cy="24" r="15" fill="none" stroke="#ffffff" stroke-width="6"/>'
+    + '<path d="M13.5 34.5L34.5 13.5" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/>'
+    + '</svg>',
+  rev: '<svg viewBox="0 0 48 48" aria-hidden="true">'
+    + '<path d="M9.5 25a14.5 14.5 0 0 1 24.5-10.5" fill="none" stroke="#ffffff" stroke-width="5.6" stroke-linecap="round"/>'
+    + '<path d="M35.5 6.5l6.5 9.5-11.5 1.5z" fill="#ffffff"/>'
+    + '<path d="M38.5 23a14.5 14.5 0 0 1-24.5 10.5" fill="none" stroke="#ffffff" stroke-width="5.6" stroke-linecap="round"/>'
+    + '<path d="M12.5 41.5L6 32l11.5-1.5z" fill="#ffffff"/>'
+    + '</svg>',
+  swap: '<svg viewBox="0 0 48 48" aria-hidden="true">'
+    + '<path d="M8 17h22" stroke="#ffffff" stroke-width="5.6" stroke-linecap="round"/>'
+    + '<path d="M36 17l-11-8v16z" fill="#ffffff"/>'
+    + '<path d="M40 31H18" stroke="#ffffff" stroke-width="5.6" stroke-linecap="round"/>'
+    + '<path d="M12 31l11 8V23z" fill="#ffffff"/>'
+    + '</svg>'
+};
+
+function isPowerCard(c) {
+  return c.t === 'skip' || c.t === 'rev' || c.t === 'swap';
+}
+
+function cardName(c) {
+  if (c.t === 'all') return 'DISCARD ALL';
+  if (c.t === 'skip') return 'SKIP';
+  if (c.t === 'rev') return 'REVERSE';
+  if (c.t === 'swap') return 'SWAP HANDS';
+  return c.v;
+}
+
 function mkCard(card, play) {
   const el = document.createElement('div');
   const wild = card.t === 'all';
-  const pip = wild ? 'ALL' : card.v;
-  el.className = 'card c-' + card.c + (play ? ' play' : '') + (wild ? ' all' : '');
+  const power = isPowerCard(card);
+  const pip = wild ? 'ALL' : power ? card.t.toUpperCase() : card.v;
+  el.className = 'card c-' + card.c + (play ? ' play' : '') + (wild ? ' all' : '') + (power ? ' power' : '');
   const face = wild
     ? '<div class="oval"><span class="flame">' + FLAME + '</span></div>'
-    : '<div class="oval"><span>' + card.v + '</span></div>';
+    : power
+      ? '<div class="oval"><span class="pwr">' + POWER_GLYPH[card.t] + '</span></div>'
+      : '<div class="oval"><span>' + card.v + '</span></div>';
   el.innerHTML = '<div class="body">' + face + '</div>'
     + '<span class="tl">' + pip + '</span>'
     + '<span class="br">' + pip + '</span>'
@@ -388,6 +433,8 @@ function render() {
       { opacity: 1, transform: 'translateY(0)' }
     ], { duration: 230, easing: 'cubic-bezier(.2,.9,.3,1)' });
   }
+  const ring = document.getElementById('ring');
+  if (ring) ring.classList.toggle('reverse', st.dir < 0);
   if (!st.over) saveRound();
 }
 
@@ -476,7 +523,7 @@ function resolveDraw(kind) {
 
 function cardLabel(c) {
   const name = { red: 'Red', blue: 'Blue', green: 'Green', yellow: 'Yellow' }[c.c] || '';
-  return name + ' ' + (c.t === 'all' ? 'Discard All' : c.v);
+  return name + ' ' + cardName(c);
 }
 
 function play(pl, idx) {
@@ -504,7 +551,7 @@ function play(pl, idx) {
     if (typeof tutorialOnPlay === 'function') tutorialOnPlay();
   }
   const who = PLAYER_NAMES[pl];
-  const playedName = COLOR_NAMES[c.c] + ' ' + (c.t === 'all' ? 'DISCARD ALL' : c.v);
+  const playedName = COLOR_NAMES[c.c] + ' ' + cardName(c);
   noteMove(who + ' played ' + playedName, COLOR_HEX[c.c]);
 
   let blowItems = [];
@@ -532,6 +579,28 @@ function play(pl, idx) {
   }
 
   const emptied = !getHand(pl).length;
+
+  /* Power Pack effects resolve before the next player is handed the turn.
+     A card that empties the hand still wins outright, so effects only run
+     when the round carries on. */
+  let skippedSeat = -1;
+  let swappedWith = -1;
+  let reversed = false;
+  if (!emptied) {
+    if (c.t === 'skip') {
+      skippedSeat = (pl + st.dir + 4) % 4;
+    } else if (c.t === 'rev') {
+      st.dir = -st.dir;
+      reversed = true;
+    } else if (c.t === 'swap') {
+      swappedWith = (pl + st.dir + 4) % 4;
+      const myHand = getHand(pl);
+      const theirHand = getHand(swappedWith);
+      st.hands.splice(pl, 1, theirHand);
+      st.hands.splice(swappedWith, 1, myHand);
+    }
+  }
+
   const before = pl === 0 ? snapshotHand() : null;
   render();
   flipHand(before);
@@ -548,6 +617,23 @@ function play(pl, idx) {
     return;
   }
   if (getHand(pl).length === 1) unoCall(pl);
+  if (swappedWith !== -1 && getHand(swappedWith).length === 1) unoCall(swappedWith);
+
+  if (c.t === 'skip') {
+    powerSkipFx(skippedSeat);
+    next(2);
+    return;
+  }
+  if (reversed) {
+    powerReverseFx();
+    next();
+    return;
+  }
+  if (swappedWith !== -1) {
+    powerSwapFx(pl, swappedWith);
+    next();
+    return;
+  }
   next();
 }
 
@@ -617,8 +703,9 @@ function scheduleAi() {
   }, think));
 }
 
-function next() {
-  st.turn = (st.turn + 1) % 4;
+function next(steps) {
+  const n = steps || 1;
+  st.turn = ((st.turn + st.dir * n) % 4 + 4) % 4;
   render();
   if (!st.over) handOff(st.turn);
   if (st.turn !== 0 && !st.over) scheduleAi();
@@ -726,15 +813,20 @@ function showResult(w) {
   let cg = 0;
   let tg = 0;
   if (won) {
-    cg = 200 * m;
-    tg = st.mode === 'contest' ? 150 : 35 * m;
+    if (st.mode === 'powerpack') {
+      cg = 300;
+      tg = 50;
+    } else {
+      cg = 200 * m;
+      tg = st.mode === 'contest' ? 150 : 35 * m;
+    }
     st.coins += cg;
     st.trophies += tg;
     s.wins++;
     s.streak++;
     if (s.streak > s.bestStreak) s.bestStreak = s.streak;
   } else {
-    cg = 20 * m;
+    cg = st.mode === 'powerpack' ? 30 : 20 * m;
     st.coins += cg;
     s.streak = 0;
   }
@@ -839,6 +931,7 @@ function resumeRound() {
   st.color = COLOR_NAMES[r.color] ? r.color : 'red';
   st.val = r.val;
   st.deckPeak = r.deckPeak || r.deck.length || 1;
+  st.dir = r.dir === -1 ? -1 : 1;
   st.dealt = true;
   st.shownColor = undefined;
   document.getElementById('mode-lbl').textContent = MODE_LABELS[st.mode] || MODE_LABELS.classic;
