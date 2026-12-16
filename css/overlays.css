@@ -163,18 +163,6 @@
 }
 
 
-/* the felt picks up the colour that is live on the pile */
-.felt-wash {
-  position: absolute;
-  inset: -6%;
-  border-radius: 50%;
-  background: radial-gradient(circle at 50% 47%, var(--wash, #ffffff) 0%, var(--wash, #ffffff) 26%, rgba(255, 255, 255, 0) 68%);
-  mix-blend-mode: color;
-  opacity: 0;
-  pointer-events: none;
-  will-change: opacity, transform;
-}
-
 /* Discard All: a colour wave rolls out from the pile across the felt */
 .felt-shock {
   position: absolute;

@@ -396,19 +396,10 @@ function deckDepth() {
 /* when the live colour changes the felt takes a bloom of it, so the table
    always reads which colour is on the pile */
 function colourWash(col) {
-  const el = document.querySelector('.felt-wash');
-  if (!el) return;
-  const hex = { red: '#ff2418', blue: '#1f7dff', green: '#2ee060', yellow: '#ffd400' }[col] || '#ffffff';
-  el.style.setProperty('--wash', hex);
+  /* The felt stays green: the active colour is carried by the turn-ring
+     arrows (recolour + pulse) and a flare on the pile itself. */
+  ringColourFx(col);
 
-  if (el.__an) el.__an.cancel();
-  el.__an = el.animate([
-    { opacity: 0, transform: 'scale(.58)' },
-    { opacity: 0.62, transform: 'scale(1.04)', offset: 0.42 },
-    { opacity: 0.45, transform: 'scale(1)', offset: 1 }
-  ], { duration: 720, easing: 'cubic-bezier(.2,.75,.3,1)', fill: 'forwards' });
-
-  /* the pile itself flares in the new colour, which names it unambiguously */
   const glow = document.querySelector('.pile-glow');
   if (glow) {
     if (glow.__an) glow.__an.cancel();
@@ -429,6 +420,7 @@ function render() {
     st.shownColor = st.color;
     updateColorChip();
     if (st.dealt) colourWash(st.color);
+    else applyRingColour(st.color);
   }
 
   const dp = document.getElementById('discard');

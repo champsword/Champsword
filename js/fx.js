@@ -881,3 +881,40 @@ function penaltyFx(victim, n) {
   sfx('penalty');
   haptic(15);
 }
+
+
+/* ============================================================
+   TURN-RING COLOUR (v0.7.1)
+   The dial takes the colour that is live on the pile: when a colour
+   card is thrown or a colour is named, the arrows recolour and a
+   ring pulse rolls off the dial. The felt itself stays green.
+   ============================================================ */
+const RING_COLOURS = {
+  red:    { hi: '#ff8f7e', c1: '#e0141c', c2: '#98000d', ink: '#4d0005' },
+  blue:   { hi: '#7ec2ff', c1: '#0f6fca', c2: '#03386e', ink: '#012042' },
+  green:  { hi: '#8eeb97', c1: '#22a433', c2: '#0b6117', ink: '#05380c' },
+  yellow: { hi: '#fff0a0', c1: '#f7c415', c2: '#bb8200', ink: '#5e3f00' },
+  neutral:{ hi: '#ffe9b8', c1: '#ffc46a', c2: '#e8942c', ink: '#7d4408' }
+};
+
+function applyRingColour(col) {
+  const ring = document.getElementById('ring');
+  if (!ring) return;
+  const c = RING_COLOURS[col] || RING_COLOURS.neutral;
+  ring.style.setProperty('--ar-hi', c.hi);
+  ring.style.setProperty('--ar-c1', c.c1);
+  ring.style.setProperty('--ar-c2', c.c2);
+  ring.style.setProperty('--ar-ink', c.ink);
+  ring.setAttribute('data-color', RING_COLOURS[col] ? col : 'neutral');
+}
+
+function ringColourFx(col) {
+  applyRingColour(col);
+  const ring = document.getElementById('ring');
+  if (!ring) return;
+  ring.classList.remove('colour-pulse');
+  void ring.offsetWidth;
+  ring.classList.add('colour-pulse');
+  clearTimeout(ring.__cpTo);
+  ring.__cpTo = setTimeout(() => ring.classList.remove('colour-pulse'), 900);
+}

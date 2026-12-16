@@ -68,7 +68,7 @@
         <p id="bar-txt" class="bar-txt">Shuffling 76 Letter Cards... 0%</p>
       </div>
 
-      <span class="ver">v0.7.0</span>
+      <span class="ver">v0.7.1</span>
     </section>
 
     <!-- ============================ LOBBY ============================ -->
@@ -246,7 +246,6 @@
               <div class="felt-light"></div>
               <div class="felt-sweep"></div>
               <div class="felt-motes"></div>
-              <div class="felt-wash"></div>
             </div>
           </div>
         </div>
@@ -272,11 +271,13 @@
         <div id="ring" class="table-arrows">
           <svg viewBox="0 0 360 360" aria-hidden="true">
             <defs>
+              <!-- gradient stops read the ring's colour variables, so the dial
+                   adopts whichever colour is live on the pile -->
               <linearGradient id="arBody" x1="0" y1="0" x2="0.35" y2="1">
-                <stop offset="0" stop-color="#ffe9b8"/><stop offset=".28" stop-color="#ffc46a"/><stop offset=".72" stop-color="#e8942c"/><stop offset="1" stop-color="#b56713"/>
+                <stop offset="0" style="stop-color: var(--ar-hi, #ffe9b8)"/><stop offset=".3" style="stop-color: var(--ar-c1, #ffc46a)"/><stop offset=".72" style="stop-color: var(--ar-c2, #e8942c)"/><stop offset="1" style="stop-color: var(--ar-ink, #7d4408)"/>
               </linearGradient>
               <linearGradient id="arHead" x1="0" y1="0" x2="0.6" y2="1">
-                <stop offset="0" stop-color="#ffd48a"/><stop offset=".55" stop-color="#f0a23a"/><stop offset="1" stop-color="#bb6a12"/>
+                <stop offset="0" style="stop-color: var(--ar-hi, #ffd48a)"/><stop offset=".55" style="stop-color: var(--ar-c1, #f0a23a)"/><stop offset="1" style="stop-color: var(--ar-c2, #bb6a12)"/>
               </linearGradient>
             </defs>
 
@@ -292,7 +293,7 @@
                 <path d="M246.0 294.32A132.0 132.0 0 0 1 95.15 281.12"/>
                 <path d="M48.0 180.0A132.0 132.0 0 0 1 134.85 55.96"/>
               </g>
-              <g fill="none" stroke="#7d4408" stroke-width="19" stroke-linecap="round" transform="translate(0 5)">
+              <g fill="none" stroke="var(--ar-ink, #7d4408)" stroke-width="19" stroke-linecap="round" transform="translate(0 5)">
                 <path d="M246.0 65.68A132.0 132.0 0 0 1 309.99 202.92"/>
                 <path d="M246.0 294.32A132.0 132.0 0 0 1 95.15 281.12"/>
                 <path d="M48.0 180.0A132.0 132.0 0 0 1 134.85 55.96"/>
@@ -312,12 +313,12 @@
                 <polygon points="75.45,288.26 64.55,243.99 101.16,261.65"/>
                 <polygon points="138.52,35.33 182.3,48.02 148.72,70.9"/>
               </g>
-              <g fill="#7d4408" transform="translate(0 5)" stroke="#7d4408" stroke-width="3" stroke-linejoin="round">
+              <g fill="var(--ar-ink, #7d4408)" transform="translate(0 5)" stroke="var(--ar-ink, #7d4408)" stroke-width="3" stroke-linejoin="round">
                 <polygon points="326.03,216.41 293.15,247.99 290.13,207.46"/>
                 <polygon points="75.45,288.26 64.55,243.99 101.16,261.65"/>
                 <polygon points="138.52,35.33 182.3,48.02 148.72,70.9"/>
               </g>
-              <g fill="url(#arHead)" stroke="#8a4a0a" stroke-width="2" stroke-linejoin="round">
+              <g fill="url(#arHead)" stroke="var(--ar-ink, #8a4a0a)" stroke-width="2" stroke-linejoin="round">
                 <polygon points="326.03,216.41 293.15,247.99 290.13,207.46"/>
                 <polygon points="75.45,288.26 64.55,243.99 101.16,261.65"/>
                 <polygon points="138.52,35.33 182.3,48.02 148.72,70.9"/>
