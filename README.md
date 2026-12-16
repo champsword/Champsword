@@ -1,4 +1,4 @@
-# Champsword — Letter UNO (v0.6.2)
+# Champsword — Letter UNO (v0.6.3)
 
 A standalone, installable four-player Letter UNO game. No build step, no dependencies, no third-party requests.
 
@@ -42,7 +42,7 @@ js/tutorial.js              first-round spotlight coach marks
 js/share.js                 canvas result card + Web Share / download / clipboard
 js/main.js                  boot, button bindings, keyboard, PWA registration
 fonts/                      Fredoka + Nunito variable woff2
-assets/                     room backdrop, OG image, PWA icons, sounds/ (play-card.mp3, draw-card.mp3)
+assets/                     room backdrop, OG image, PWA icons, sounds/ (play-card, draw-card, color-red/blue/green/yellow)
 scripts/prepare-web.mjs     copies the web build into www/ for Capacitor
 ```
 

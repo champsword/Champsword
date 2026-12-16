@@ -674,7 +674,7 @@ function play(pl, idx) {
     return;
   }
   if (isWild) {
-    sfx('wild');
+    playColorSound(st.color);
     haptic(15);
     wildColorFx(pl);
     if (c.t === 'wild4') {
@@ -741,7 +741,7 @@ function resolveWild(color) {
   if (!st.choosingColor || COLORS.indexOf(color) === -1) return;
   const swatch = document.querySelector('.wp-swatch[data-color="' + color + '"]');
   if (swatch) swatch.classList.add('chosen');
-  sfx('wild');
+  playColorSound(color);
   haptic(20);
   st.choosingColor = false;
   st.color = color;

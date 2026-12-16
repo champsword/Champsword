@@ -7,9 +7,16 @@ let actx = null;
 
 /* ---------- sampled sounds (real recordings in assets/sounds) ---------- */
 const SAMPLE_SOURCES = {
-  card: './assets/sounds/play-card.mp3',  // card thrown onto the table
-  draw: './assets/sounds/draw-card.mp3'   // card taken from the deck
+  card: './assets/sounds/play-card.mp3',          // card thrown onto the table
+  draw: './assets/sounds/draw-card.mp3',          // card taken from the deck
+  'color-red': './assets/sounds/color-red.mp3',   // colour named: red
+  'color-blue': './assets/sounds/color-blue.mp3', // colour named: blue
+  'color-green': './assets/sounds/color-green.mp3', // colour named: green
+  'color-yellow': './assets/sounds/color-yellow.mp3' // colour named: yellow
 };
+
+/* recorded samples sit 20 % hotter than the synthesised effects */
+const SAMPLE_GAIN = 1.2;
 
 const samples = {};
 
@@ -46,7 +53,7 @@ function playSample(name, opts) {
     src.buffer = entry.buffer;
     if (o.rate) src.playbackRate.value = o.rate;
     const g = a.createGain();
-    g.gain.value = (o.vol === undefined ? 0.9 : o.vol) * st.sfxVol;
+    g.gain.value = (o.vol === undefined ? 0.9 : o.vol) * st.sfxVol * SAMPLE_GAIN;
     src.connect(g);
     g.connect(a.destination);
     src.start(a.currentTime + (o.delay || 0));
@@ -54,6 +61,14 @@ function playSample(name, opts) {
   } catch (e) {
     return false;
   }
+}
+
+/* colour-change / Wild +4: play the recording that matches the named colour;
+   fall back to the synth chime when the sample is not available */
+function playColorSound(color) {
+  if (COLORS.indexOf(color) === -1) { sfx('wild'); return; }
+  if (playSample('color-' + color, { vol: 0.92 })) return;
+  sfx('wild');
 }
 
 function getACtx() {
