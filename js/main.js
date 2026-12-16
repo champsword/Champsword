@@ -68,7 +68,7 @@ document.getElementById('how-btn').onclick = () => {
     + '<li>Match the top card by <b>colour</b> or by <b>letter</b>.</li>'
     + '<li><b>Discard All</b> clears every card of that colour from your hand.</li>'
     + '<li>You may draw at any time, even when you hold a playable card. A drawn card that fits can be played at once.</li>'
-    + '<li><b>Power Pack:</b> adds 92-card action cards — <b>Skip</b> (next seat loses a turn), <b>Reverse</b> (play order flips) and <b>Wild</b> (playable on anything; choose the new colour from four squares).</li>'
+    + '<li><b>Power Pack:</b> adds 92-card action cards — <b>Skip</b> (next seat loses a turn), <b>Reverse</b> (play order flips) and <b>Colour Change</b> (playable on anything; choose the new colour from four squares).</li>'
     + '<li>You get <b>' + TURN_SECONDS + ' seconds</b> per turn — if the ring around your avatar runs out, a card is drawn for you.</li>'
     + '<li>Your round is <b>saved automatically</b> — close the tab and continue from the lobby.</li>'
     + '</ul>',
@@ -130,8 +130,6 @@ document.getElementById('chat-btn').onclick = () => {
   sayBubble(CHATS.slice(st.chatIdx, st.chatIdx + 1).pop());
 };
 
-document.getElementById('sort-btn').onclick = sortHand;
-
 document.getElementById('draw-btn').onclick = () => {
   if (st.turn !== 0 || st.over || st.pending || st.paused || st.choosingColor) return;
   sfx('draw');
@@ -156,7 +154,7 @@ document.getElementById('draw-btn').onclick = () => {
     st.pending = true;
     setTimeout(() => showDrawPop(drawn), 240);
   } else {
-    flyDrawToHand(() => next());
+    flyDrawToHand(() => next(), drawn.id);
   }
 };
 
@@ -229,8 +227,6 @@ window.addEventListener('keydown', (e) => {
     if (cards[idx]) cards[idx].click();
   } else if (e.key === 'd' || e.key === 'D') {
     document.getElementById('draw-btn').click();
-  } else if (e.key === 's' || e.key === 'S') {
-    sortHand();
   } else if (e.key === 'u' || e.key === 'U') {
     document.getElementById('uno-btn').click();
   }

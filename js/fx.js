@@ -369,11 +369,16 @@ function playFlourish(card) {
   if (!layer) return;
   const to = toStage(document.getElementById('discard').getBoundingClientRect());
   const el = document.createElement('div');
-  const powerWord = { skip: 'SKIP!', rev: 'REVERSE', wild: 'WILD!' }[card.t] || '';
-  el.className = 'flourish c-' + card.c + (card.t === 'all' ? ' all' : '') + (powerWord ? ' power-word' : '');
+  const powerWord = { skip: 'SKIP!', rev: 'REVERSE' }[card.t] || '';
+  const emblem = card.t === 'wild';
+  el.className = 'flourish c-' + card.c + (card.t === 'all' ? ' all' : '') + (powerWord ? ' power-word' : '') + (emblem ? ' flourish-emblem' : '');
   el.style.left = (to.x + to.w / 2) + 'px';
   el.style.top = (to.y + to.h / 2) + 'px';
-  el.textContent = card.t === 'all' ? 'ALL' : powerWord || card.v;
+  if (emblem) {
+    el.innerHTML = '<i class="fg-red"></i><i class="fg-blue"></i><i class="fg-green"></i><i class="fg-yellow"></i>';
+  } else {
+    el.textContent = card.t === 'all' ? 'ALL' : powerWord || card.v;
+  }
   layer.appendChild(el);
   const a = el.animate([
     { transform: 'translate(-50%,-50%) scale(.35) rotate(-20deg)', opacity: 0, offset: 0 },
@@ -472,8 +477,11 @@ function peekCard(el) {
 }
 
 /* a dead card is dealt straight into the hand, no prompt */
-function flyDrawToHand(done) {
-  const last = document.querySelector('#h-0 .card:last-child');
+function flyDrawToHand(done, cid) {
+  const slot = (cid !== undefined && cid !== null)
+    ? document.querySelector('#h-0 .card[data-cid="' + cid + '"]')
+    : null;
+  const last = slot || document.querySelector('#h-0 .card:last-child');
   const deckEl = document.querySelector('.deck-face');
   const layer = document.getElementById('fly-layer');
   let finished = false;

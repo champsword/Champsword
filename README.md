@@ -1,4 +1,4 @@
-# Champsword — Letter UNO (v0.4.1)
+# Champsword — Letter UNO (v0.4.2)
 
 A standalone, installable four-player Letter UNO game. No build step, no dependencies, no third-party requests.
 
@@ -50,13 +50,14 @@ Scripts load in this order: config → audio → fx → ui → game → missions
 ### Power Pack rules
 - **Skip** (2 per colour) — the next seat in play order loses its turn.
 - **Reverse** (1 per colour) — play order flips for the rest of the round (the arrows on the felt spin the other way).
-- **Wild** (4 cards, colourless, four colour squares on the face) — playable on anything at any time. The player then picks the new active colour from four squares (the AI picks the colour it holds most of). The felt washes to the chosen colour exactly like a colour card changing the pile.
-- Skip and Reverse are coloured cards: match them by colour or by card type. Wild needs no match at all.
+- **Colour Change** (4 colourless cards, marked with a four-square emblem instead of a name) — playable on anything at any time. The player then picks the new active colour from four squares (the AI picks the colour it holds most of). The felt washes to the chosen colour exactly like a colour card changing the pile.
+- Skip and Reverse are coloured cards: match them by colour or card type. Colour Change needs no match at all.
+- Official UNO-style Wild cards are planned as a later addition; the four colour-change cards are not named "Wild".
 
 ## Game
 - 4 players, 7 cards each. Four colours, letters A–I (two of each per colour), one Discard All per colour. 76 cards (80 in Fun Pack).
 - Match the top card by colour or letter. Discard All clears every card of that colour from your hand.
-- Power Pack mode (92 cards) adds Skip, Reverse and Wild (colour-change) — see below.
+- Power Pack mode (92 cards) adds Skip, Reverse and Colour Change cards — see below.
 - You may draw at any time, even when a playable card exists.
 
 | Mode | Twist |
@@ -65,14 +66,14 @@ Scripts load in this order: config → audio → fx → ui → game → missions
 | Go Wild | 2× rewards, faster AI turns |
 | Fun Pack | Extra Discard All cards |
 | Contest | Win the crown, +150 trophies |
-| Power Pack | 92 cards — adds Skip, Reverse and Wild (colour-change) cards; +300 coins, +50 trophies on a win |
+| Power Pack | 92 cards — adds Skip, Reverse and Colour Change cards; +300 coins, +50 trophies on a win |
 
 ## Features
 **Play**
 - Per-turn 20 s countdown ring around the active avatar; timeout auto-draws and passes.
 - 3-minute round clock; when it hits zero the fewest-card player wins.
 - Pause menu (gear / `Esc`): resume, restart, settings, quit — truly freezes clock, AI and ring.
-- Sort hand (`S`), keyboard controls (`1–9` play, `D` draw, `S` sort, `U` UNO, `Esc` pause), live move ticker, active-colour chip, win-streak chip.
+- **Auto-arranged hand**: cards are always grouped by colour (red → blue → green → yellow), letters A–I then action cards, so a drawn card slots straight into its colour group like UNO. Keyboard controls (`1–9` play, `D` draw, `U` UNO, `Esc` pause), live move ticker, active-colour chip, win-streak chip.
 - Auto-saved round: close the tab mid-game and the lobby offers **CONTINUE · MODE**.
 
 **Progression**

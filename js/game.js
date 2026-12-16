@@ -153,7 +153,7 @@ function humanTimeout() {
   if (!drawn) { next(); return; }
   getHand(0).push(drawn);
   render();
-  flyDrawToHand(() => { if (!st.over && st.turn === 0 && !st.paused) next(); });
+  flyDrawToHand(() => { if (!st.over && st.turn === 0 && !st.paused) next(); }, drawn.id);
 }
 
 function build(mode) {
@@ -291,7 +291,7 @@ function cardName(c) {
   if (c.t === 'all') return 'DISCARD ALL';
   if (c.t === 'skip') return 'SKIP';
   if (c.t === 'rev') return 'REVERSE';
-  if (c.t === 'wild') return 'WILD';
+  if (c.t === 'wild') return 'COLOUR CHANGE';
   return c.v;
 }
 
@@ -300,7 +300,10 @@ function mkCard(card, play) {
   const all = card.t === 'all';
   const colorWild = card.t === 'wild';
   const power = isPowerCard(card);
-  const pip = all ? 'ALL' : colorWild ? 'WILD' : power ? card.t.toUpperCase() : card.v;
+  const pip = all ? 'ALL' : power ? card.t.toUpperCase() : card.v;
+  const pipHtml = colorWild
+    ? '<span class="mini-grid" aria-hidden="true"><i class="mg-red"></i><i class="mg-blue"></i><i class="mg-green"></i><i class="mg-yellow"></i></span>'
+    : pip;
   el.className = 'card c-' + card.c + (play ? ' play' : '') + (all ? ' all' : '') + (power ? ' power' : '') + (colorWild ? ' wild' : '');
   const face = all
     ? '<div class="oval"><span class="flame">' + FLAME + '</span></div>'
@@ -313,8 +316,8 @@ function mkCard(card, play) {
         ? '<div class="oval"><span class="pwr">' + POWER_GLYPH[card.t] + '</span></div>'
         : '<div class="oval"><span>' + card.v + '</span></div>';
   el.innerHTML = '<div class="body">' + face + '</div>'
-    + '<span class="tl">' + pip + '</span>'
-    + '<span class="br">' + pip + '</span>'
+    + '<span class="tl">' + pipHtml + '</span>'
+    + '<span class="br">' + pipHtml + '</span>'
     + '<span class="cb-shape" aria-hidden="true"></span>';
   return el;
 }
@@ -409,6 +412,11 @@ function render() {
     const seat = document.getElementById('seat-' + pl);
     if (seat) seat.classList.toggle('turn', st.turn === pl);
   });
+
+  /* UNO-style hand order: colours grouped together, letters low to high,
+     action cards after the letters; a drawn card slots straight into its group */
+  const myHand = getHand(0);
+  if (myHand.length > 1) myHand.sort((a, b) => cardSortKey(a) - cardSortKey(b));
 
   const h0 = document.getElementById('h-0');
   h0.innerHTML = '';
@@ -621,10 +629,11 @@ function play(pl, idx) {
   if (getHand(pl).length === 1) unoCall(pl);
 
   if (wildPending) {
-    /* stop the turn clock while the player chooses; next() restarts it */
+    /* stop the turn clock while the player chooses; next() restarts it.
+       The picker waits a beat so the throw and its four-colour emblem land first. */
     cancelTurnTimer();
     st.choosingColor = true;
-    showWildPick();
+    setTimeout(() => { if (st.choosingColor) showWildPick(); }, 820);
     return;
   }
   if (isWild) {
