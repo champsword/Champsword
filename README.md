@@ -1,4 +1,4 @@
-# Champsword — Letter UNO (v0.10.0)
+# Champsword — Letter UNO (v0.10.1)
 
 A standalone, installable four-player Letter UNO game. No build step, no dependencies, no third-party requests.
 

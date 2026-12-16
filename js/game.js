@@ -157,6 +157,7 @@ function humanTimeout() {
   haptic(30);
   missionProgress('draw_cards', 1);
   noteMove('Time up — a card is drawn for you', '#ff8a6a');
+  st.drew = true;
   const drawn = drawCard();
   if (!drawn) { next(); return; }
   getHand(0).push(drawn);
@@ -197,6 +198,7 @@ function start(mode) {
   document.getElementById('pause').classList.add('hidden');
   st.paused = false;
   st.pending = false;
+  st.drew = false;
   modalChoice = null;
   st.mode = mode;
   st.round = (st.round || 0) + 1;
@@ -461,11 +463,11 @@ function render() {
   const h0 = document.getElementById('h-0');
   h0.innerHTML = '';
   getHand(0).forEach((c, i) => {
-    const can = st.turn === 0 && !st.challenging && ok(c);
+    const can = st.turn === 0 && !st.challenging && !st.drew && ok(c);
     const el = mkCard(c, can);
     el.dataset.cid = c.id;
     el.onclick = () => {
-      if (st.over || st.pending || st.paused || st.choosingColor || st.challenging) return;
+      if (st.over || st.pending || st.paused || st.choosingColor || st.challenging || st.drew) return;
       if (can) { play(0, i); return; }
       badTap(el, st.turn !== 0);
     };
@@ -1006,6 +1008,7 @@ function scheduleAi() {
 
 function next(steps) {
   const n = steps || 1;
+  st.drew = false;
   st.turn = ((st.turn + st.dir * n) % 4 + 4) % 4;
   render();
   if (!st.over) handOff(st.turn);
@@ -1226,6 +1229,7 @@ function resumeRound() {
   document.getElementById('pause').classList.add('hidden');
   st.paused = false;
   st.pending = false;
+  st.drew = false;
   st.choosingColor = false;
   hideWildPick();
   st.challenging = false;

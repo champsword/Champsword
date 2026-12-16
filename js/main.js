@@ -131,7 +131,8 @@ document.getElementById('chat-btn').onclick = () => {
 };
 
 document.getElementById('draw-btn').onclick = () => {
-  if (st.turn !== 0 || st.over || st.pending || st.paused || st.choosingColor || st.challenging) return;
+  if (st.turn !== 0 || st.over || st.pending || st.paused || st.choosingColor || st.challenging || st.drew) return;
+  st.drew = true;                    /* one card per turn — extra taps do nothing */
   sfx('draw');
   haptic(10);
   noteMove('You drew a card', '#9fe8b5');

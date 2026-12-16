@@ -47,6 +47,7 @@ const st = {
   chatIdx: 0,
   paused: false,
   pending: false,
+  drew: false,          /* the human has already drawn this turn — one card per turn */
   choosingColor: false,
   challenging: false,   /* a Wild +4 is waiting for the next seat's challenge call */
   wild4: null,          /* { by, prevColor, hadColor, victim } while that call is open */
