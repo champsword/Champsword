@@ -369,13 +369,14 @@ function playFlourish(card) {
   if (!layer) return;
   const to = toStage(document.getElementById('discard').getBoundingClientRect());
   const el = document.createElement('div');
-  const powerWord = { skip: 'SKIP!', rev: 'REVERSE' }[card.t] || '';
-  const emblem = card.t === 'wild';
+  const powerWord = { skip: 'SKIP!', rev: 'REVERSE', draw2: '+2!' }[card.t] || '';
+  const emblem = card.t === 'wild' || card.t === 'wild4';
   el.className = 'flourish c-' + card.c + (card.t === 'all' ? ' all' : '') + (powerWord ? ' power-word' : '') + (emblem ? ' flourish-emblem' : '');
   el.style.left = (to.x + to.w / 2) + 'px';
   el.style.top = (to.y + to.h / 2) + 'px';
   if (emblem) {
-    el.innerHTML = '<i class="fg-red"></i><i class="fg-blue"></i><i class="fg-green"></i><i class="fg-yellow"></i>';
+    el.innerHTML = '<i class="fg-red"></i><i class="fg-blue"></i><i class="fg-green"></i><i class="fg-yellow"></i>'
+      + (card.t === 'wild4' ? '<b class="fg-plus">+4</b>' : '');
   } else {
     el.textContent = card.t === 'all' ? 'ALL' : powerWord || card.v;
   }
@@ -842,4 +843,35 @@ function powerReverseFx() {
 function wildColorFx(pl) {
   seatHaloOnce(pl, 520);
   noteMove(PLAYER_NAMES[pl] + ' changed the colour to ' + COLOR_NAMES[st.color], COLOR_HEX[st.color]);
+}
+
+/* ---------- Draw Two / Wild Draw Four (v0.5.0) ---------- */
+function stampSeat(pl, text) {
+  const face = seatFace(pl);
+  const layer = document.getElementById('fly-layer');
+  if (!face || !layer) return;
+  const r = toStage(face.getBoundingClientRect());
+  const tag = document.createElement('span');
+  tag.className = 'seat-stamp penalty-stamp';
+  tag.textContent = text;
+  tag.style.left = (r.x + r.w / 2) + 'px';
+  tag.style.top = (r.y + r.h / 2) + 'px';
+  layer.appendChild(tag);
+  tag.animate([
+    { transform: 'translate(-50%,-50%) rotate(-14deg) scale(1.8)', opacity: 0, offset: 0 },
+    { transform: 'translate(-50%,-50%) rotate(-8deg) scale(1)', opacity: 1, offset: 0.22 },
+    { transform: 'translate(-50%,-50%) rotate(-8deg) scale(1)', opacity: 1, offset: 0.78 },
+    { transform: 'translate(-50%,-62%) rotate(-8deg) scale(.92)', opacity: 0 }
+  ], { duration: 1150, fill: 'backwards', easing: 'cubic-bezier(.2,.8,.3,1)' });
+  setTimeout(() => tag.remove(), 1220);
+}
+
+/* penaltyFx: the seat that got hit by +2 / +4 shows a stamp and the ticker
+   explains what happened. The card flights come from applyDrawPenalty(). */
+function penaltyFx(victim, n) {
+  seatHaloOnce(victim, 560);
+  stampSeat(victim, '+' + n);
+  noteMove(PLAYER_NAMES[victim] + ' draws ' + n + ' card' + (n > 1 ? 's' : '') + ' and misses a turn', '#ff8a6a');
+  sfx('penalty');
+  haptic(15);
 }

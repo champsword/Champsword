@@ -167,11 +167,13 @@ function build(mode) {
     if (mode === 'powerpack') {
       d.push({ c, v: 'skip', t: 'skip' }, { c, v: 'skip', t: 'skip' });
       d.push({ c, v: 'rev', t: 'rev' });
+      d.push({ c, v: '+2', t: 'draw2' }, { c, v: '+2', t: 'draw2' });
     }
   });
   if (mode === 'powerpack') {
-    /* four colourless wilds — playable on anything, they set the colour */
+    /* four colourless colour-change cards + four Wild Draw Four cards */
     for (let w = 0; w < 4; w++) d.push({ c: 'wild', v: 'wild', t: 'wild' });
+    for (let w = 0; w < 4; w++) d.push({ c: 'wild', v: 'wild4', t: 'wild4' });
   }
   d.forEach((c, i) => { c.id = i; });
   return d.sort(() => Math.random() - 0.5);
@@ -237,7 +239,7 @@ function start(mode) {
 }
 
 function ok(card) {
-  if (card.t === 'wild') return true;
+  if (card.t === 'wild' || card.t === 'wild4') return true;
   return card.c === st.color || card.v === st.val;
 }
 
@@ -245,9 +247,11 @@ const COLOR_RANK = { red: 0, blue: 1, green: 2, yellow: 3 };
 
 function cardSortKey(c) {
   if (c.t === 'all') return COLOR_RANK[c.c] * 100 + 99;
+  if (c.t === 'draw2') return COLOR_RANK[c.c] * 100 + 90;
   if (c.t === 'skip') return COLOR_RANK[c.c] * 100 + 93;
   if (c.t === 'rev') return COLOR_RANK[c.c] * 100 + 95;
   if (c.t === 'wild') return 400;
+  if (c.t === 'wild4') return 410;
   return COLOR_RANK[c.c] * 100 + LETTERS.indexOf(c.v);
 }
 
@@ -292,22 +296,25 @@ function cardName(c) {
   if (c.t === 'skip') return 'SKIP';
   if (c.t === 'rev') return 'REVERSE';
   if (c.t === 'wild') return 'COLOUR CHANGE';
+  if (c.t === 'draw2') return 'DRAW TWO';
+  if (c.t === 'wild4') return 'WILD DRAW FOUR';
   return c.v;
 }
 
 function mkCard(card, play, faceColor) {
   const el = document.createElement('div');
   const all = card.t === 'all';
-  const colorWild = card.t === 'wild';
+  const colorWild = card.t === 'wild' || card.t === 'wild4';
   const power = isPowerCard(card);
-  const pip = all ? 'ALL' : power ? card.t.toUpperCase() : card.v;
-  const pipHtml = colorWild
+  const pip = all ? 'ALL' : card.t === 'wild4' ? '+4' : power ? card.t.toUpperCase() : card.v;
+  const pipHtml = card.t === 'wild'
     ? '<span class="mini-grid" aria-hidden="true"><i class="mg-red"></i><i class="mg-blue"></i><i class="mg-green"></i><i class="mg-yellow"></i></span>'
     : pip;
   /* once a colour is named, the colour-change card on the pile wears that
      colour instead of staying black */
   const shownColor = (colorWild && faceColor) ? faceColor : card.c;
-  el.className = 'card c-' + shownColor + (play ? ' play' : '') + (all ? ' all' : '') + (power ? ' power' : '') + (colorWild ? ' wild' : '');
+  el.className = 'card c-' + shownColor + (play ? ' play' : '') + (all ? ' all' : '') + (power ? ' power' : '') + (colorWild ? ' wild' : '')
+    + (card.t === 'draw2' ? ' w2' : '') + (card.t === 'wild4' ? ' w4' : '');
   const face = all
     ? '<div class="oval"><span class="flame">' + FLAME + '</span></div>'
     : colorWild
@@ -401,7 +408,7 @@ function render() {
 
   const dp = document.getElementById('discard');
   const topCard = st.discard.slice(-1).pop();
-  const topColor = (topCard.t === 'wild' && !st.choosingColor) ? st.color : null;
+  const topColor = ((topCard.t === 'wild' || topCard.t === 'wild4') && !st.choosingColor) ? st.color : null;
   dp.innerHTML = '';
   dp.appendChild(mkCard(topCard, false, topColor));
   document.getElementById('deck-cnt').textContent = st.deck.length;
@@ -559,7 +566,7 @@ function play(pl, idx) {
 
   const hand = getHand(pl);
   const c = hand.splice(idx, 1).pop();
-  const isWild = c.t === 'wild';
+  const isWild = c.t === 'wild' || c.t === 'wild4';
   st.discard.push(c);
   if (!isWild) st.color = c.c;
   st.val = c.v;
@@ -645,7 +652,17 @@ function play(pl, idx) {
     sfx('wild');
     haptic(15);
     wildColorFx(pl);
-    next();
+    if (c.t === 'wild4') {
+      applyDrawPenalty((pl + st.dir + 4) % 4, 4);
+      next(2);
+    } else {
+      next();
+    }
+    return;
+  }
+  if (c.t === 'draw2') {
+    applyDrawPenalty((pl + st.dir + 4) % 4, 2);
+    next(2);
     return;
   }
   if (c.t === 'skip') {
@@ -711,7 +728,43 @@ function resolveWild(color) {
   noteMove('You changed the colour to ' + COLOR_NAMES[color], COLOR_HEX[color]);
   render();
   wildColorFx(0);
-  next();
+  const top = st.discard.slice(-1).pop();
+  if (top && top.t === 'wild4') {
+    applyDrawPenalty((0 + st.dir + 4) % 4, 4);
+    next(2);
+  } else {
+    next();
+  }
+}
+
+/* ---------- Draw Two / Wild Draw Four penalty ---------- */
+/* The next seat takes 2 (or 4) cards from the deck and loses its turn. */
+function applyDrawPenalty(victim, count) {
+  const hand = getHand(victim);
+  let taken = 0;
+  for (let i = 0; i < count; i++) {
+    const card = drawCard();
+    if (!card) break;
+    hand.push(card);
+    taken++;
+  }
+  render();
+  if (!taken) return;
+  for (let i = 0; i < taken; i++) {
+    setTimeout(() => flyDrawToSeat(victim, null), 130 + i * 190);
+  }
+  penaltyFx(victim, taken);
+  if (victim === 0) {
+    const h0 = document.getElementById('h-0');
+    if (h0) {
+      h0.animate([
+        { translate: '0 16px', opacity: 0.5 },
+        { translate: '0 -3px', opacity: 1, offset: 0.65 },
+        { translate: '0 0', opacity: 1 }
+      ], { duration: 430, easing: 'cubic-bezier(.2,.9,.3,1.1)' });
+    }
+    haptic([25, 40, 25]);
+  }
 }
 
 /* ---------- turn hand-off ---------- */

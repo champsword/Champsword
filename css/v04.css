@@ -285,3 +285,66 @@ html.cb-mode .card.wild .cb-shape { display: none; }
 .fg-blue { background: linear-gradient(160deg, #3d95f5, #0b56a5); }
 .fg-green { background: linear-gradient(160deg, #4ed460, #1a8427); }
 .fg-yellow { background: linear-gradient(160deg, #ffd84a, #dc9a05); }
+
+/* ============================================================
+   v0.5.0 — Draw Two (+2) and Wild Draw Four (+4)
+   ============================================================ */
+
+/* Draw Two: coloured card, big "+2" in the oval, compact corners */
+.card.w2 .oval span {
+  font-size: calc(var(--cw) * 0.4);
+  letter-spacing: 0;
+  -webkit-text-stroke-width: calc(var(--cw) * 0.032);
+}
+
+.card.w2 .tl,
+.card.w2 .br,
+.card.w4 .tl,
+.card.w4 .br {
+  font: 600 calc(var(--cw) * 0.12) / 1 var(--font-b);
+  letter-spacing: 0;
+}
+
+.card.w4 .tl,
+.card.w4 .br {
+  line-height: 1;
+}
+
+/* Wild Draw Four: same four-square emblem as Colour Change plus a "+4" tag */
+.card .oval .w4-badge {
+  position: absolute;
+  right: 3%;
+  bottom: 6%;
+  font: 700 calc(var(--cw) * 0.2) / 1 var(--font-d);
+  color: #ffffff;
+  -webkit-text-stroke: calc(var(--cw) * 0.03) var(--ink);
+  paint-order: stroke fill;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.35);
+}
+
+.card.w4 .oval {
+  position: relative;
+}
+
+/* "+4" stamped over the emblem burst on the felt */
+.flourish-emblem .fg-plus {
+  position: absolute;
+  left: 50%;
+  top: 52%;
+  transform: translate(-50%, -50%) rotate(-6deg);
+  font: 800 132px / 1 var(--font-d);
+  color: #ffffff;
+  -webkit-text-stroke: 11px #16161a;
+  paint-order: stroke fill;
+  text-shadow: 0 8px 16px rgba(0, 0, 0, 0.5);
+  white-space: nowrap;
+}
+
+/* the penalty stamp: orange like the "+2 / +4" arrows, not red */
+.seat-stamp.penalty-stamp {
+  background: linear-gradient(180deg, #ffb347, #c95a00);
+  color: #fff;
+  font-size: 22px;
+  min-width: 64px;
+  text-align: center;
+}

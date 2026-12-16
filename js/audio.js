@@ -140,6 +140,11 @@ function sfx(name) {
       tone(1175, 0.2, { type: 'triangle', vol: 0.075, delay: 0.08 });
       noiseBurst(0.28, { freq: 4200, vol: 0.035, delay: 0.02 });
       break;
+    case 'penalty':
+      tone(520, 0.11, { type: 'triangle', vol: 0.08, to: 300 });
+      noiseBurst(0.14, { freq: 1700, vol: 0.075, delay: 0.05 });
+      tone(300, 0.16, { type: 'triangle', vol: 0.06, to: 190, delay: 0.13 });
+      break;
   }
 }
 

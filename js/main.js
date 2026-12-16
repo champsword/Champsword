@@ -68,7 +68,7 @@ document.getElementById('how-btn').onclick = () => {
     + '<li>Match the top card by <b>colour</b> or by <b>letter</b>.</li>'
     + '<li><b>Discard All</b> clears every card of that colour from your hand.</li>'
     + '<li>You may draw at any time, even when you hold a playable card. A drawn card that fits can be played at once.</li>'
-    + '<li><b>Power Pack:</b> adds 92-card action cards — <b>Skip</b> (next seat loses a turn), <b>Reverse</b> (play order flips) and <b>Colour Change</b> (playable on anything; choose the new colour from four squares).</li>'
+    + '<li><b>Power Pack</b> (104 cards): <b>Skip</b> (next seat loses a turn), <b>Reverse</b> (play order flips), <b>Draw Two +2</b> (next seat draws 2 and loses a turn), <b>Colour Change</b> (playable on anything, choose a colour) and <b>Wild Draw Four +4</b> (playable on anything, choose a colour, next seat draws 4 and loses a turn).</li>'
     + '<li>You get <b>' + TURN_SECONDS + ' seconds</b> per turn — if the ring around your avatar runs out, a card is drawn for you.</li>'
     + '<li>Your round is <b>saved automatically</b> — close the tab and continue from the lobby.</li>'
     + '</ul>',
