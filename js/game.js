@@ -145,7 +145,7 @@ function humanTimeout() {
     st.pending = false;
   }
   if (st.over || st.turn !== 0) return;
-  sfx('bad');
+  sfx('draw');
   haptic(30);
   missionProgress('draw_cards', 1);
   noteMove('Time up — a card is drawn for you', '#ff8a6a');
@@ -776,7 +776,10 @@ function applyDrawPenalty(victim, count) {
   render();
   if (!taken) return;
   for (let i = 0; i < taken; i++) {
-    setTimeout(() => flyDrawToSeat(victim, null), 130 + i * 190);
+    setTimeout(() => {
+      flyDrawToSeat(victim, null);
+      sfx('draw');
+    }, 130 + i * 190);
   }
   penaltyFx(victim, taken);
   if (victim === 0) {
@@ -879,7 +882,7 @@ function ai(pl) {
     if (!drawn) { next(); return; }
     hand.push(drawn);
     const playable = ok(drawn);
-    sfx('deal');
+    sfx('draw');
     noteMove(PLAYER_NAMES[pl] + ' drew a card', '#9fe8b5');
     /* hold the count until the card actually reaches the seat */
     flyDrawToSeat(pl, () => {

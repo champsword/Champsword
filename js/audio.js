@@ -7,7 +7,8 @@ let actx = null;
 
 /* ---------- sampled sounds (real recordings in assets/sounds) ---------- */
 const SAMPLE_SOURCES = {
-  card: './assets/sounds/play-card.mp3'   // card thrown onto the table
+  card: './assets/sounds/play-card.mp3',  // card thrown onto the table
+  draw: './assets/sounds/draw-card.mp3'   // card taken from the deck
 };
 
 const samples = {};
@@ -140,6 +141,8 @@ function sfx(name) {
       noiseBurst(0.07, { freq: 2600, vol: 0.065 });
       break;
     case 'draw':
+      /* the recorded card slide, synth fallback underneath */
+      if (playSample('draw', { vol: 0.92 })) break;
       noiseBurst(0.13, { freq: 2300, vol: 0.085 });
       tone(520, 0.09, { type: 'triangle', vol: 0.05, to: 660 });
       break;

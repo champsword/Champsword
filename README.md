@@ -1,4 +1,4 @@
-# Champsword — Letter UNO (v0.6.1)
+# Champsword — Letter UNO (v0.6.2)
 
 A standalone, installable four-player Letter UNO game. No build step, no dependencies, no third-party requests.
 
@@ -42,7 +42,7 @@ js/tutorial.js              first-round spotlight coach marks
 js/share.js                 canvas result card + Web Share / download / clipboard
 js/main.js                  boot, button bindings, keyboard, PWA registration
 fonts/                      Fredoka + Nunito variable woff2
-assets/                     room backdrop, OG image, PWA icons, sounds/ (card-placement sample)
+assets/                     room backdrop, OG image, PWA icons, sounds/ (play-card.mp3, draw-card.mp3)
 scripts/prepare-web.mjs     copies the web build into www/ for Capacitor
 ```
 
@@ -75,7 +75,7 @@ Scripts load in this order: config → audio → fx → ui → game → missions
 
 **Polish**
 - First-round coach marks pointing at a playable card, the deck and the UNO button.
-- Card throws play a recorded card slap (`assets/sounds/play-card.mp3`, WebAudio buffer, respects the SFX volume and keeps a synthesised fallback); every other action is synthesised, plus the procedural ambient pad.
+- Card throws play a recorded card slap (`assets/sounds/play-card.mp3`) and card draws play a recorded slide (`assets/sounds/draw-card.mp3`) — both via WebAudio buffers that respect the SFX volume, with synthesised fallbacks. Other actions are synthesised, plus the procedural ambient pad. Draws include your Draw button, timeout auto-draws, AI draws and each card dealt by a +2 / +4 penalty.
 - Motion throughout: staggered lobby entrance, card shine, 3D throws with motion smear, discard-all shockwave, deal/draw flights, UNO shout, victory confetti and reward count-up.
 
 ## Mobile app
