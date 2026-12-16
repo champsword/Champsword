@@ -5,9 +5,60 @@
 
 let actx = null;
 
+/* ---------- sampled sounds (real recordings in assets/sounds) ---------- */
+const SAMPLE_SOURCES = {
+  card: './assets/sounds/play-card.mp3'   // card thrown onto the table
+};
+
+const samples = {};
+
+function decodeSample(entry, ctx) {
+  if (!entry || entry.buffer || !entry.raw || !ctx) return;
+  try {
+    ctx.decodeAudioData(entry.raw.slice(0), (buf) => { entry.buffer = buf; }, () => {});
+  } catch (e) {}
+}
+
+/* fetch the file early (no AudioContext needed); decoding waits for the first
+   audio context, which only exists after a user gesture */
+function loadSamples() {
+  Object.keys(SAMPLE_SOURCES).forEach((name) => {
+    if (samples[name]) return;
+    const entry = { raw: null, buffer: null, loading: true, failed: false };
+    samples[name] = entry;
+    fetch(SAMPLE_SOURCES[name])
+      .then((r) => { if (!r.ok) throw new Error('http ' + r.status); return r.arrayBuffer(); })
+      .then((raw) => { entry.raw = raw; entry.loading = false; decodeSample(entry, actx); })
+      .catch(() => { entry.loading = false; entry.failed = true; });
+  });
+}
+
+function playSample(name, opts) {
+  const entry = samples[name];
+  if (!entry) return false;
+  const a = audio();
+  if (!a) return false;
+  if (!entry.buffer) { decodeSample(entry, a); return false; }
+  const o = opts || {};
+  try {
+    const src = a.createBufferSource();
+    src.buffer = entry.buffer;
+    if (o.rate) src.playbackRate.value = o.rate;
+    const g = a.createGain();
+    g.gain.value = (o.vol === undefined ? 0.9 : o.vol) * st.sfxVol;
+    src.connect(g);
+    g.connect(a.destination);
+    src.start(a.currentTime + (o.delay || 0));
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
 function getACtx() {
   try {
     if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+    Object.keys(samples).forEach((k) => decodeSample(samples[k], actx));
     if (actx.state === 'suspended') actx.resume();
     return actx;
   } catch (e) {
@@ -80,6 +131,8 @@ function sfx(name) {
       tone(430, 0.12, { type: 'triangle', vol: 0.075, to: 290 });
       break;
     case 'card':
+      /* the recorded card slap, with the synthesised version as a fallback */
+      if (playSample('card', { vol: 0.92 })) break;
       noiseBurst(0.16, { freq: 1500, vol: 0.12 });
       tone(300, 0.12, { type: 'sine', vol: 0.07, to: 180, delay: 0.05 });
       break;

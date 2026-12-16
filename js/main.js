@@ -272,6 +272,7 @@ function initInstallPrompt() {
 
 /* ---------- boot ---------- */
 applySave();
+loadSamples();
 syncSfxUI();
 ensureMissions();
 refreshLobby();
