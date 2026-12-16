@@ -1,0 +1,280 @@
+/* ============================================================
+   CHAMPSWORD v0.3.0 — 02 · AUDIO & HAPTICS
+   Synthesised SFX (no files), procedural ambient music, vibration
+   ============================================================ */
+
+let actx = null;
+
+function getACtx() {
+  try {
+    if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === 'suspended') actx.resume();
+    return actx;
+  } catch (e) {
+    return null;
+  }
+}
+
+function audio() {
+  if (!st.sfx) return null;
+  return getACtx();
+}
+
+function tone(freq, dur, opts) {
+  const a = audio();
+  if (!a) return;
+  const o = opts || {};
+  try {
+    const t0 = a.currentTime + (o.delay || 0);
+    const osc = a.createOscillator();
+    const g = a.createGain();
+    osc.type = o.type || 'sine';
+    osc.frequency.setValueAtTime(freq, t0);
+    if (o.to) osc.frequency.exponentialRampToValueAtTime(Math.max(24, o.to), t0 + dur);
+    const vol = (o.vol === undefined ? 0.1 : o.vol) * st.sfxVol;
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol), t0 + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    osc.connect(g);
+    g.connect(a.destination);
+    osc.start(t0);
+    osc.stop(t0 + dur + 0.03);
+  } catch (e) {}
+}
+
+function noiseBurst(dur, opts) {
+  const a = audio();
+  if (!a) return;
+  const o = opts || {};
+  try {
+    const t0 = a.currentTime + (o.delay || 0);
+    const len = Math.max(1, Math.floor(a.sampleRate * dur));
+    const buf = a.createBuffer(1, len, a.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+    const src = a.createBufferSource();
+    src.buffer = buf;
+    const f = a.createBiquadFilter();
+    f.type = o.filter || 'bandpass';
+    f.frequency.value = o.freq || 1800;
+    f.Q.value = o.q || 0.8;
+    const g = a.createGain();
+    g.gain.setValueAtTime((o.vol === undefined ? 0.08 : o.vol) * st.sfxVol, t0);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    src.connect(f);
+    f.connect(g);
+    g.connect(a.destination);
+    src.start(t0);
+    src.stop(t0 + dur + 0.03);
+  } catch (e) {}
+}
+
+function sfx(name) {
+  if (!st.sfx) return;
+  switch (name) {
+    case 'click':
+      tone(620, 0.09, { type: 'triangle', vol: 0.085 });
+      tone(930, 0.07, { type: 'triangle', vol: 0.045, delay: 0.035 });
+      break;
+    case 'back':
+      tone(430, 0.12, { type: 'triangle', vol: 0.075, to: 290 });
+      break;
+    case 'card':
+      noiseBurst(0.16, { freq: 1500, vol: 0.12 });
+      tone(300, 0.12, { type: 'sine', vol: 0.07, to: 180, delay: 0.05 });
+      break;
+    case 'deal':
+      noiseBurst(0.07, { freq: 2600, vol: 0.065 });
+      break;
+    case 'draw':
+      noiseBurst(0.13, { freq: 2300, vol: 0.085 });
+      tone(520, 0.09, { type: 'triangle', vol: 0.05, to: 660 });
+      break;
+    case 'bad':
+      tone(150, 0.09, { type: 'square', vol: 0.06 });
+      tone(118, 0.13, { type: 'square', vol: 0.055, delay: 0.085 });
+      break;
+    case 'turn':
+      tone(660, 0.12, { type: 'triangle', vol: 0.08 });
+      tone(880, 0.16, { type: 'triangle', vol: 0.08, delay: 0.1 });
+      break;
+    case 'uno':
+      tone(784, 0.12, { type: 'square', vol: 0.06 });
+      tone(988, 0.12, { type: 'square', vol: 0.06, delay: 0.1 });
+      tone(1175, 0.24, { type: 'square', vol: 0.06, delay: 0.2 });
+      break;
+    case 'win':
+      [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, 0.32, { type: 'triangle', vol: 0.095, delay: i * 0.11 }));
+      noiseBurst(0.6, { freq: 5200, vol: 0.035, delay: 0.2 });
+      break;
+    case 'lose':
+      [392, 330, 262, 196].forEach((f, i) => tone(f, 0.36, { type: 'sine', vol: 0.09, delay: i * 0.14 }));
+      break;
+    case 'coin':
+      tone(1320, 0.1, { type: 'triangle', vol: 0.085 });
+      tone(1760, 0.18, { type: 'triangle', vol: 0.075, delay: 0.07 });
+      break;
+    case 'bonus':
+      [659, 784, 988, 1319].forEach((f, i) => tone(f, 0.24, { type: 'triangle', vol: 0.085, delay: i * 0.09 }));
+      break;
+    case 'pause':
+      tone(520, 0.14, { type: 'sine', vol: 0.07, to: 380 });
+      break;
+    case 'resume':
+      tone(440, 0.12, { type: 'sine', vol: 0.07, to: 660 });
+      break;
+    case 'swap':
+      noiseBurst(0.09, { freq: 3000, vol: 0.055 });
+      tone(700, 0.08, { type: 'triangle', vol: 0.045 });
+      break;
+  }
+}
+
+function beep(f, t, d) {
+  tone(f, d || 0.12, { type: t || 'sine', vol: 0.09 });
+}
+
+/* ---------- haptics ---------- */
+function haptic(pattern) {
+  if (!st.haptics) return;
+  try {
+    if (navigator.vibrate) navigator.vibrate(pattern);
+  } catch (e) {}
+}
+
+/* ---------- ambient music: slow felt-lounge pad, generated live ---------- */
+/* Four-bar loop: Cmaj7 → Am7 → Fmaj7 → G6, each held ~4.8 s, with quiet
+   high sparkles drawn from the chord. No audio files, no licensing. */
+const MUSIC_CHORDS = [
+  { bass: 130.81, notes: [261.63, 329.63, 392.00, 493.88] },
+  { bass: 110.00, notes: [220.00, 261.63, 329.63, 392.00] },
+  { bass: 87.31,  notes: [174.61, 220.00, 261.63, 329.63] },
+  { bass: 98.00,  notes: [196.00, 246.94, 293.66, 329.63] }
+];
+const MUSIC_STEP = 4.8;
+
+const music = {
+  on: false,
+  master: null,
+  timer: null,
+  nextTime: 0,
+  idx: 0
+};
+
+function musicGainTarget() {
+  return st.musicVol * 0.42;
+}
+
+function schedulePad(t, chord, dur) {
+  const a = getACtx();
+  if (!a || !music.master) return;
+  chord.notes.forEach((f, i) => {
+    const osc = a.createOscillator();
+    const detune = (i % 2 ? 6 : -6);
+    osc.type = i === 0 ? 'sine' : 'triangle';
+    osc.frequency.value = f;
+    osc.detune.value = detune;
+    const g = a.createGain();
+    const peak = (i === 0 ? 0.10 : 0.07);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(peak, t + 1.6);
+    g.gain.setValueAtTime(peak, t + dur - 1.8);
+    g.gain.linearRampToValueAtTime(0.0001, t + dur);
+    const lp = a.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = 1100;
+    lp.Q.value = 0.4;
+    osc.connect(g);
+    g.connect(lp);
+    lp.connect(music.master);
+    osc.start(t);
+    osc.stop(t + dur + 0.1);
+  });
+  // soft bass
+  const bass = a.createOscillator();
+  const bg = a.createGain();
+  bass.type = 'sine';
+  bass.frequency.value = chord.bass;
+  bg.gain.setValueAtTime(0.0001, t);
+  bg.gain.linearRampToValueAtTime(0.14, t + 1.2);
+  bg.gain.setValueAtTime(0.14, t + dur - 1.6);
+  bg.gain.linearRampToValueAtTime(0.0001, t + dur);
+  bass.connect(bg);
+  bg.connect(music.master);
+  bass.start(t);
+  bass.stop(t + dur + 0.1);
+}
+
+function scheduleSparkle(t, freq) {
+  const a = getACtx();
+  if (!a || !music.master) return;
+  const osc = a.createOscillator();
+  const g = a.createGain();
+  osc.type = 'sine';
+  osc.frequency.value = freq;
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(0.035, t + 0.03);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 1.1);
+  osc.connect(g);
+  g.connect(music.master);
+  osc.start(t);
+  osc.stop(t + 1.2);
+}
+
+function scheduleMusic() {
+  const a = getACtx();
+  if (!a || !music.on) return;
+  while (music.nextTime < a.currentTime + 1.2) {
+    const chord = MUSIC_CHORDS[music.idx % MUSIC_CHORDS.length];
+    schedulePad(music.nextTime, chord, MUSIC_STEP + 0.6);
+    const t0 = music.nextTime;
+    // three gentle sparkles per chord
+    for (let i = 0; i < 3; i++) {
+      const f = chord.notes[(i + music.idx) % chord.notes.length] * 2;
+      scheduleSparkle(t0 + 0.9 + i * 1.35 + (i % 2 ? 0.22 : 0), f);
+    }
+    music.idx++;
+    music.nextTime += MUSIC_STEP;
+  }
+}
+
+function startMusic() {
+  if (music.on) return;
+  const a = getACtx();
+  if (!a) return;
+  music.on = true;
+  if (!music.master) {
+    music.master = a.createGain();
+    music.master.gain.value = 0.0001;
+    music.master.connect(a.destination);
+  }
+  music.master.gain.cancelScheduledValues(a.currentTime);
+  music.master.gain.setTargetAtTime(musicGainTarget(), a.currentTime, 0.9);
+  music.nextTime = a.currentTime + 0.15;
+  music.idx = 0;
+  scheduleMusic();
+  music.timer = setInterval(scheduleMusic, 300);
+}
+
+function stopMusic() {
+  if (!music.on) return;
+  music.on = false;
+  clearInterval(music.timer);
+  music.timer = null;
+  const a = getACtx();
+  if (a && music.master) {
+    music.master.gain.cancelScheduledValues(a.currentTime);
+    music.master.gain.setTargetAtTime(0.0001, a.currentTime, 0.35);
+  }
+}
+
+function setMusicVolume() {
+  const a = getACtx();
+  if (!a || !music.master || !music.on) return;
+  music.master.gain.setTargetAtTime(musicGainTarget(), a.currentTime, 0.12);
+}
+
+function syncMusic() {
+  if (st.musicOn) startMusic();
+  else stopMusic();
+}

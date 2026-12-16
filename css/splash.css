@@ -1,0 +1,185 @@
+/* ============================================================
+   CHAMPSWORD v0.3.0 — 02 · SPLASH
+   Boot screen: logo, progress bar, version tag
+   ============================================================ */
+/* ============================================================
+   SPLASH
+   ============================================================ */
+#splash-screen {
+  display: none;
+  place-items: center;
+}
+
+#splash-screen.active {
+  display: grid;
+}
+
+.sp-bg {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 50% 42%, #20653a 0%, #144a29 34%, #0b2c17 66%, #061a0d 100%);
+}
+
+.sp-rays {
+  position: absolute;
+  inset: -55%;
+  background: repeating-conic-gradient(from 0deg, rgba(255, 232, 160, 0.055) 0deg 9deg, rgba(0, 0, 0, 0) 9deg 18deg);
+  animation: spin 60s linear infinite;
+}
+
+.sp-glow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 38%, rgba(255, 214, 120, 0.24), rgba(0, 0, 0, 0) 55%);
+}
+
+.sp-content {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: pop 0.6s ease-out both;
+}
+
+.logo-fan {
+  display: flex;
+  align-items: flex-end;
+  height: 128px;
+  margin-bottom: -18px;
+}
+
+.lc {
+  position: relative;
+  width: 92px;
+  height: 128px;
+  margin: 0 -10px;
+  border: 6px solid #fff;
+  border-radius: 16px;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 14px 26px rgba(0, 0, 0, 0.5);
+}
+
+.lc::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 10px;
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0) 46%);
+}
+
+.lc-idx {
+  position: absolute;
+  top: 6px;
+  left: 9px;
+  font: 700 17px/1 var(--font-d);
+  color: #fff;
+  text-shadow: 0 2px 3px rgba(0, 0, 0, 0.3);
+  z-index: 2;
+}
+
+.lc-main {
+  width: 56px;
+  height: 76px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.94);
+  transform: rotate(18deg);
+  display: grid;
+  place-items: center;
+}
+
+.lc-main b {
+  display: block;
+  transform: rotate(-18deg) translateY(-6%);
+  font: 700 38px/1 var(--font-d);
+  line-height: 0.82;
+}
+
+.lc-r { background: linear-gradient(160deg, #ff4b3e, #c6231a); transform: rotate(-15deg) translateY(10px); }
+.lc-r .lc-main { color: #d93829; }
+.lc-b { background: linear-gradient(160deg, #3a8ef0, #1450a8); transform: rotate(-5deg); }
+.lc-b .lc-main { color: #1e64c8; }
+.lc-g { background: linear-gradient(160deg, #3fd06a, #14763a); transform: rotate(6deg); }
+.lc-g .lc-main { color: #218a4c; }
+.lc-y { background: linear-gradient(160deg, #ffd633, #e29500); transform: rotate(16deg) translateY(10px); }
+.lc-y .lc-main { color: #c98d04; }
+
+.logo-banner {
+  position: relative;
+  z-index: 3;
+  padding: 10px 44px 12px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #21351f, #0d1a0d);
+  border: 4px solid var(--gold-300);
+  box-shadow: 0 0 0 3px rgba(124, 74, 6, 0.9), 0 16px 34px rgba(0, 0, 0, 0.6), inset 0 2px 0 rgba(255, 240, 190, 0.35);
+}
+
+.logo-banner h1 {
+  font: 600 52px/1 var(--font-d);
+  letter-spacing: 5px;
+  background: linear-gradient(180deg, #fffbe4 6%, #ffd94d 46%, #e08e00 96%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 3px 0 rgba(90, 45, 0, 0.55));
+}
+
+.logo-tag {
+  position: absolute;
+  left: 50%;
+  bottom: -17px;
+  transform: translateX(-50%);
+  padding: 5px 18px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ef3a2c, #9c0d11);
+  border: 2px solid #ffb3ab;
+  font: 900 12px/1 var(--font-b);
+  letter-spacing: 2.4px;
+  color: #fff;
+  white-space: nowrap;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.45);
+}
+
+.sp-welcome {
+  margin-top: 40px;
+  font: 800 19px/1 var(--font-b);
+  color: #d8f5e0;
+  letter-spacing: 0.4px;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+}
+
+.bar-wrap {
+  width: 420px;
+  height: 18px;
+  margin-top: 12px;
+  padding: 3px;
+  border-radius: 999px;
+  background: rgba(4, 14, 7, 0.9);
+  border: 2px solid rgba(201, 138, 21, 0.9);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.7);
+}
+
+.bar-fill {
+  width: 0%;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #d98200, #ffd500 55%, #fff4b8);
+  box-shadow: 0 0 14px rgba(255, 205, 60, 0.75);
+  transition: width 0.16s ease-out;
+}
+
+.bar-txt {
+  margin-top: 10px;
+  font: 800 13px/1 var(--font-b);
+  color: rgba(232, 255, 238, 0.72);
+  letter-spacing: 0.4px;
+}
+
+.ver {
+  position: absolute;
+  right: 24px;
+  bottom: 16px;
+  font: 800 12px/1 var(--font-b);
+  color: rgba(255, 255, 255, 0.42);
+}

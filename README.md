@@ -1,26 +1,56 @@
-# Champsword — Letter UNO (v0.2.0)
+# Champsword — Letter UNO (v0.3.0)
 
-A standalone, responsive four-player Letter UNO game. No build tools or dependencies are required for the web build.
+A standalone, installable four-player Letter UNO game. No build step, no dependencies, no third-party requests.
 
 ## Run locally
-Open `index.html` in a modern browser.
+Serve the folder with any static server (service workers and modules are happier on `http://localhost` than `file://`):
+
+```bash
+python3 -m http.server 8080
+# open http://localhost:8080
+```
 
 ## Deploy on Render
 1. Create a **Static Site** on Render and connect this repository.
-2. Set the **Publish Directory** to `.`.
-3. Leave Build Command empty.
-4. Deploy.
+2. **Publish Directory:** `.`
+3. **Build Command:** leave empty.
+4. Deploy. `sw.js`, `manifest.webmanifest` and all folders are served as-is.
+
+## Project layout
+Everything is split by concern and loaded with plain `<link>` / `<script>` tags — no bundler.
+
+```
+index.html                  markup: splash, lobby, game table, overlays, coach marks
+manifest.webmanifest        PWA metadata, icons, Quick Play shortcut
+sw.js                       service worker: precache app shell, offline-first
+css/fonts.css               self-hosted Fredoka + Nunito (variable woff2, latin)
+css/base.css                tokens, reset, stage shell, shared primitives
+css/splash.css              boot screen
+css/lobby.css               top bar, profile, mode cards, footer
+css/game.css                room, felt, seats, cards, hand, HUD
+css/overlays.css            draw prompt, modal, pause, result, rotate gate, effects
+css/v03.css                 missions, settings controls, coach marks, toast, share, colour-blind
+js/config.js                constants, state, save/load, round autosave, stage fit
+js/audio.js                 synthesised SFX, ambient music loop, haptics
+js/fx.js                    card throws, deals, draws, particle + celebration effects
+js/ui.js                    screens, modals, lobby, settings, stats, pause, toast
+js/game.js                  rules, turns, AI, play/draw/resolve, scoring, resume
+js/missions.js              daily missions: selection, progress, claiming
+js/tutorial.js              first-round spotlight coach marks
+js/share.js                 canvas result card + Web Share / download / clipboard
+js/main.js                  boot, button bindings, keyboard, PWA registration
+fonts/                      Fredoka + Nunito variable woff2
+assets/                     room backdrop, OG image, PWA icons
+scripts/prepare-web.mjs     copies the web build into www/ for Capacitor
+```
+
+Scripts load in this order: config → audio → fx → ui → game → missions → tutorial → share → main. Styles load: fonts → base → splash → lobby → game → overlays → v03.
 
 ## Game
-- 4 players; 7 cards each.
-- 4 colours: red, blue, green, yellow.
-- Letters A–I, two copies of each per colour.
-- One same-colour Discard All per colour.
-- 76 cards total (80 in Fun Pack).
-- Match by colour or letter; Discard All clears every card of that colour from your hand.
-- The human player may draw even when a playable card exists.
+- 4 players, 7 cards each. Four colours, letters A–I (two of each per colour), one Discard All per colour. 76 cards (80 in Fun Pack).
+- Match the top card by colour or letter. Discard All clears every card of that colour from your hand.
+- You may draw at any time, even when a playable card exists.
 
-## Modes
 | Mode | Twist |
 | --- | --- |
 | Classic | Standard 76-card game |
@@ -29,21 +59,31 @@ Open `index.html` in a modern browser.
 | Contest | Win the crown, +150 trophies |
 
 ## Features
-- **Per-turn countdown ring** around the active avatar (20 s for the player; auto-draws and passes on timeout).
-- **Pause menu** (gear button or `Esc`): resume, restart, settings, quit to lobby.
-- **Sort hand** button or `S`: FLIP-animates every card into colour/letter order.
-- **Keyboard controls**: `1–9` play that card, `D` draw, `S` sort, `U` call UNO, `Esc` pause/close dialog.
-- **Live move ticker** and **active-colour chip** in the HUD.
-- **Victory / defeat overlay** with confetti, animated reward count-up, rematch and lobby buttons.
-- **Progression saved locally** (coins, trophies, level bar, daily bonus streak, win stats).
-- **Daily bonus** once per day with an escalating streak reward.
-- **Stats screen** and **Settings** (sound effects, reduced motion, reset progress).
-- **Synthesised sound design** for every action — no audio files needed.
-- **Motion everywhere**: staggered lobby entrance, card hover shine, 3D card throws with motion smear, discard-all shockwave, deal/draw flights, UNO shout, seat halos.
+**Play**
+- Per-turn 20 s countdown ring around the active avatar; timeout auto-draws and passes.
+- 3-minute round clock; when it hits zero the fewest-card player wins.
+- Pause menu (gear / `Esc`): resume, restart, settings, quit — truly freezes clock, AI and ring.
+- Sort hand (`S`), keyboard controls (`1–9` play, `D` draw, `S` sort, `U` UNO, `Esc` pause), live move ticker, active-colour chip, win-streak chip.
+- Auto-saved round: close the tab mid-game and the lobby offers **CONTINUE · MODE**.
 
-## Difficulty / fairness notes
-- AI players think for a randomised beat, then play the first legal card or draw one.
-- A round also ends when the 3-minute round clock reaches zero; the player with the fewest cards wins.
+**Progression**
+- Coins, trophies, level + XP bar, win stats, daily bonus with escalating streak — all saved to `localStorage`.
+- Three rotating **Daily Missions** with progress bars and coin claims; badge count on the lobby button.
+- Settings: sound effects + volume, ambient music + volume, colour-blind shape markers, vibration feedback, reduced motion, replay tutorial, reset progress.
+
+**PWA & sharing**
+- Installable (standalone, landscape), works offline after first load, Quick Play app shortcut (`?quick=1`).
+- Share result: canvas result card (1080×1080) through the Web Share API, falling back to PNG download + copied text.
+- Open Graph / Twitter preview image (`assets/og-image.png`), self-hosted fonts (no Google Fonts request).
+
+**Polish**
+- First-round coach marks pointing at a playable card, the deck and the UNO button.
+- Synthesised sound for every action + procedural ambient pad — no audio files.
+- Motion throughout: staggered lobby entrance, card shine, 3D throws with motion smear, discard-all shockwave, deal/draw flights, UNO shout, victory confetti and reward count-up.
 
 ## Mobile app
-See `MOBILE-APP.md`. `npm run prepare:web` now copies `index.html`, `styles.css`, `game.js` and `assets/` into `www/` for Capacitor.
+See `MOBILE-APP.md`. `npm run prepare:web` copies `index.html`, `manifest.webmanifest`, `sw.js`, `css/`, `js/`, `fonts/` and `assets/` into `www/` for Capacitor.
+
+## Notes
+- AI think time is randomised; an AI plays the first legal card or draws one.
+- Icons and the OG image were rendered from vector sources; the source HTML used to generate them is not kept in the repo.

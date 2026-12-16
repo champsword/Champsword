@@ -1,0 +1,209 @@
+/* ============================================================
+   CHAMPSWORD v0.3.0 — 01 · BASE
+   Design tokens, reset, stage shell, shared primitives, type
+   ============================================================ */
+/* ============================================================
+   CHAMPSWORD — Letter UNO
+   Design system: fixed 1440x720 landscape stage, scaled to fit.
+   ============================================================ */
+
+:root {
+  --gold-50: #fff9df;
+  --gold-100: #fff0b4;
+  --gold-200: #ffdf7e;
+  --gold-300: #ffc94d;
+  --gold-400: #f2a922;
+  --gold-500: #d1840f;
+  --gold-700: #7c4a06;
+
+  --wood-100: #cfa571;
+  --wood-200: #a2743f;
+  --wood-300: #79512b;
+  --wood-400: #523317;
+  --wood-500: #33200e;
+
+  --felt-100: #6fd39a;
+  --felt-200: #46ad74;
+  --felt-300: #2f8754;
+  --felt-400: #1d6338;
+  --felt-500: #124526;
+
+  --ink: #0c1a11;
+  --panel: rgba(12, 20, 14, 0.82);
+  --panel-line: rgba(255, 216, 130, 0.55);
+
+  --font-d: 'Fredoka', 'Nunito', 'Trebuchet MS', system-ui, sans-serif;
+  --font-b: 'Nunito', 'Segoe UI', system-ui, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #060b06;
+  color: #fff;
+  font-family: var(--font-b);
+  overscroll-behavior: none;
+  touch-action: manipulation;
+}
+
+/* ---------- fixed-aspect stage ---------- */
+#viewport {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 42%, #23402a 0%, #142319 46%, #0a120d 100%);
+}
+
+#stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 90;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 50% 44%, rgba(0, 0, 0, 0) 52%, rgba(0, 0, 0, 0.26) 82%, rgba(0, 0, 0, 0.5) 100%),
+    linear-gradient(180deg, rgba(0, 0, 0, 0.18), rgba(0, 0, 0, 0) 18%);
+}
+
+#stage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1440px;
+  height: 664px;
+  overflow: hidden;
+  transform: translate(-50%, -50%) scale(var(--scale, 1));
+  transform-origin: center center;
+  background: #10200f;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.55), 0 40px 90px rgba(0, 0, 0, 0.75);
+}
+
+.screen {
+  position: absolute;
+  inset: 0;
+  display: none;
+  overflow: hidden;
+}
+
+.screen.active {
+  display: block;
+}
+
+/* ---------- shared primitives ---------- */
+.btn {
+  cursor: pointer;
+  border: 0;
+  background: none;
+  font-family: inherit;
+  color: inherit;
+  transition: transform 0.12s ease, filter 0.18s ease;
+}
+
+.btn:active {
+  transform: scale(0.955);
+}
+
+.btn:focus-visible {
+  outline: 3px solid #ffe08a;
+  outline-offset: 3px;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 38px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(28, 40, 28, 0.92), rgba(10, 18, 12, 0.92));
+  border: 2px solid rgba(255, 214, 128, 0.42);
+  box-shadow: inset 0 1px 0 rgba(255, 236, 190, 0.28), 0 4px 10px rgba(0, 0, 0, 0.4);
+  font: 800 15px/1 var(--font-b);
+  color: #fff;
+  letter-spacing: 0.2px;
+  white-space: nowrap;
+}
+
+.pill.gold {
+  color: var(--gold-200);
+}
+
+.pill.gem {
+  color: #a9e9ff;
+}
+
+.pill.online {
+  border-color: rgba(86, 210, 122, 0.55);
+  color: #86f2a3;
+  font-size: 13px;
+  letter-spacing: 1px;
+}
+
+.pill.online i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #6ff09a;
+  box-shadow: 0 0 10px #6ff09a;
+}
+
+.ico-coin,
+.ico-gem {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+
+.sec-title {
+  font: 600 24px/1 var(--font-d);
+  letter-spacing: 3px;
+  color: var(--gold-100);
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.45), 0 0 22px rgba(255, 196, 77, 0.45);
+}
+
+@keyframes arrowFlow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.arrow-spin {
+  transform-origin: 180px 180px;
+  animation: arrowFlow 56s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes floatY {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+@keyframes thinkPulse {
+  0%, 100% { transform: translateY(-3px) scale(1.03); }
+  50% { transform: translateY(-5px) scale(1.055); }
+}
+
+@keyframes pop {
+  0% { transform: scale(0.55); opacity: 0; }
+  70% { transform: scale(1.04); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes dealPop {
+  0% { transform: scale(0.5) translateY(-26px); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
