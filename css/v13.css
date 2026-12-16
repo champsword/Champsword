@@ -33,3 +33,14 @@
   --lift: -16px;
   --sc: 1.055;
 }
+
+/* in a squeezed hand a 16px lift hides the corner index under the next card:
+   hover lifts by a quarter of the card so the whole index clears the row */
+.p-hand.compact:not(.locked) .card:hover {
+  --lift: calc(var(--cw) * -0.26);
+}
+
+/* a playable card starts higher, so its hover adds on top of its own lift */
+.p-hand.compact:not(.locked) .card.play:hover {
+  --lift: calc(var(--cw) * -0.439);
+}

@@ -435,9 +435,12 @@ function layoutFan(pl, n) {
    a big hand closing ranks so every card still shows a sliver with its corner
    index. Past ~20 cards the cards themselves shrink a step so the row never
    runs off-screen. */
-const HAND_STRIP = 840;      // widest the player's hand may span (stage px)
 const HAND_GAP_MAX = 60;     // airy pitch for a short hand
 const HAND_CW = 154;         // base card width
+/* the hand is locked to the width of a 9-card hand (a full hand plus the
+   draws a turn or two brings): every extra card is squeezed into that same
+   section instead of growing the row. Seven cards simply sit centred in it. */
+const HAND_STRIP = HAND_CW + 8 * HAND_GAP_MAX;   // 634 px
 const HAND_SHOW = 0.30;      // smallest share of a card that stays uncovered
 
 function layoutHand() {
@@ -450,7 +453,7 @@ function layoutHand() {
   /* card width: only steps down once even a quarter-card overlap won't fit */
   let cw = HAND_CW;
   if (n > 1) cw = Math.min(HAND_CW, HAND_STRIP / (1 + (n - 1) * HAND_SHOW));
-  cw = Math.max(92, cw);
+  cw = Math.max(76, cw);
 
   const pitch = n > 1 ? Math.min(HAND_GAP_MAX, (HAND_STRIP - cw) / (n - 1)) : 0;
   const mid = (n - 1) / 2;

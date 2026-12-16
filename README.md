@@ -1,4 +1,4 @@
-# Champsword — Letter UNO (v0.13.1)
+# Champsword — Letter UNO (v0.14.0)
 
 A standalone, installable four-player Letter UNO game. No build step, no dependencies, no third-party requests.
 
@@ -86,7 +86,7 @@ Scripts load in this order: config → audio → fx → ui → game → missions
 - First-round coach marks pointing at a playable card, the deck and the UNO button.
 - Card throws play a recorded card slap (`assets/sounds/play-card.mp3`) and card draws play a recorded slide (`assets/sounds/draw-card.mp3`) — both via WebAudio buffers that respect the SFX volume, with synthesised fallbacks. Other actions are synthesised, plus the procedural ambient pad. Draws include your Draw button, timeout auto-draws, AI draws and each card dealt by a +2 / +4 penalty.
 - Motion throughout: staggered lobby entrance, card shine, 3D throws with motion smear, discard-all shockwave, deal/draw flights, UNO shout, victory confetti and reward count-up.
-- Hand layout matches the UNO! Mobile reference: one straight row of equal 154 px cards inside a fixed 840 px strip, sitting flush on the bottom edge with about a sixth of the card cut below the line, overlapped to ~40% so every card shows its corner index, last card in front shown whole; past ~16 cards the cards step down in size (never spilling across the bottom of the screen). On your turn the playable cards slide up out of the row (~11% of card height, same size) with their gold glow so the legal plays read at a glance; lifted cards stay cropped by the bottom line like the rest of the row. Hover stays the original 16 px lift + 1.055 scale. Bot rows compress the same way once they pass a handful of cards.
+- Hand layout matches the UNO! Mobile reference: one straight row of equal 154 px cards locked to a fixed 634 px section — the width of a 9-card hand (154 + 8 × 60) — sitting flush on the bottom edge with about a sixth of the card cut below the line, overlapped so every card shows its corner index, last card in front shown whole. The opening 7-card hand simply centres in that section; with more cards the row squeezes inside it (12 cards = 147 px at 44 px pitch, 16 = 115 px, 22 = 87 px, floor 76 px) and never spills sideways. On your turn the playable cards slide up out of the row (~11% of card height, same size) with their gold glow so the legal plays read at a glance; lifted cards stay cropped by the bottom line like the rest of the row. Hover is the original 16 px lift + 1.055 scale, and in a squeezed hand hover lifts ~26% of the card so its corner index clears the row. Bot rows compress the same way once they pass a handful of cards.
 
 ## Mobile app
 See `MOBILE-APP.md`. `npm run prepare:web` copies `index.html`, `manifest.json`, `sw.js`, `css/`, `js/`, `fonts/` and `assets/` into `www/` for Capacitor.
