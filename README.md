@@ -1,4 +1,4 @@
-# Champsword — Letter UNO (v0.7.2)
+# Champsword — Letter UNO (v0.8.0)
 
 A standalone, installable four-player Letter UNO game. No build step, no dependencies, no third-party requests.
 
@@ -33,6 +33,7 @@ css/v03.css                 missions, settings controls, coach marks, toast, sha
 css/v04.css                 Power Pack mode: fifth lobby card, action-card faces, skip/reverse/wild FX + colour picker
 css/v06.css                 card set v3: deeper palette, glossy body + grain, raised oval, symbol corner indices
 css/v07.css                 turn-direction ring: three-arrow dial, mirrored on Reverse; the dial carries the active colour
+css/v08.css                 3D table scene: rendered table background (assets/table-3d.jpg) over the CSS scaffold
 js/config.js                constants, state, save/load, round autosave, stage fit
 js/audio.js                 synthesised SFX, ambient music loop, haptics
 js/fx.js                    card throws, deals, draws, particle + celebration effects
@@ -43,7 +44,7 @@ js/tutorial.js              first-round spotlight coach marks
 js/share.js                 canvas result card + Web Share / download / clipboard
 js/main.js                  boot, button bindings, keyboard, PWA registration
 fonts/                      Fredoka + Nunito variable woff2
-assets/                     room backdrop, OG image, PWA icons, sounds/ (play-card, draw-card, skip-card, reverse-card, color-red/blue/green/yellow)
+assets/                     table-3d.jpg (3D table scene), room.jpg (legacy), OG image, PWA icons, sounds/
 scripts/prepare-web.mjs     copies the web build into www/ for Capacitor
 ```
 

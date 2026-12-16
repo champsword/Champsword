@@ -1,0 +1,28 @@
+/* ============================================================
+   CHAMPSWORD v0.8.0 — 10 · 3D TABLE SCENE
+   A rendered 3D table (walnut rail inlaid with ivory letter tiles,
+   emerald crossword-felt top, warm library behind) replaces the
+   CSS-built table. The .table-plane scaffold stays in the DOM,
+   painted transparent, so every seat, card, FX and hit-test keeps
+   the same coordinates it always had.
+   ============================================================ */
+
+.room {
+  background: url("../assets/table-3d.jpg") center / 100% 100% no-repeat;
+}
+
+.room::after {
+  background:
+    radial-gradient(ellipse at 50% 52%, rgba(0, 0, 0, 0) 56%, rgba(0, 0, 0, 0.34) 100%),
+    linear-gradient(180deg, rgba(0, 0, 0, 0.22), rgba(0, 0, 0, 0) 24%);
+}
+
+/* CSS-built table becomes an invisible scaffold under the render */
+.table-rim { background: none; box-shadow: none; }
+.felt { background: none; box-shadow: none; }
+
+/* keep the felt's living layers but soften them over the painted scene */
+.felt-grain { opacity: 0.35; }
+.felt-light { opacity: 0.4; }
+.felt-logo { opacity: 0.07; }
+.felt-sweep { opacity: 0.6; }
