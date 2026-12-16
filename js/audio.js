@@ -257,6 +257,16 @@ function sfx(name) {
       noiseBurst(0.14, { freq: 1700, vol: 0.075, delay: 0.05 });
       tone(300, 0.16, { type: 'triangle', vol: 0.06, to: 190, delay: 0.13 });
       break;
+    case 'busted':
+      /* challenge won: a rising three-note sting */
+      [440, 587, 880].forEach((f, i) => tone(f, 0.16, { type: 'triangle', vol: 0.085, delay: i * 0.09 }));
+      noiseBurst(0.22, { freq: 3600, vol: 0.04, delay: 0.16 });
+      break;
+    case 'dud':
+      /* challenge lost: two dull thuds */
+      tone(300, 0.14, { type: 'square', vol: 0.055, to: 200 });
+      tone(170, 0.24, { type: 'square', vol: 0.06, delay: 0.13, to: 110 });
+      break;
   }
 }
 

@@ -36,6 +36,7 @@
   <link rel="stylesheet" href="./css/v06.css" />
   <link rel="stylesheet" href="./css/v07.css" />
   <link rel="stylesheet" href="./css/v08.css" />
+  <link rel="stylesheet" href="./css/v10.css" />
 </head>
 <body>
 <div id="viewport">
@@ -69,7 +70,7 @@
         <p id="bar-txt" class="bar-txt">Shuffling 76 Letter Cards... 0%</p>
       </div>
 
-      <span class="ver">v0.9.1</span>
+      <span class="ver">v0.10.0</span>
     </section>
 
     <!-- ============================ LOBBY ============================ -->
@@ -515,6 +516,28 @@
           <button class="wp-swatch sw-yellow" data-color="yellow" type="button" aria-label="Yellow"><span>YELLOW</span></button>
         </div>
         <div class="wp-hint">Tap a square · keys 1–4</div>
+      </div>
+    </div>
+
+    <!-- ===== Wild Draw Four — challenge or draw four ===== -->
+    <div id="wild4-ask" class="wild4-ask hidden" role="dialog" aria-modal="true" aria-label="Wild Draw Four — challenge or draw four">
+      <div class="w4-box" id="w4-box">
+        <div class="w4-kicker">WILD DRAW FOUR</div>
+        <div class="w4-title">CHALLENGE OR DRAW 4?</div>
+        <div class="w4-sub" id="w4-sub">They played Wild +4 and named a colour.</div>
+        <div class="w4-actions">
+          <button id="w4-challenge" class="w4-btn w4-challenge" type="button">
+            <span class="w4-ico">!</span>
+            <span class="w4-main">CHALLENGE</span>
+            <span class="w4-note" id="w4-note">If they held a card of that colour, they draw 4. If not, you draw 6.</span>
+          </button>
+          <button id="w4-take" class="w4-btn w4-take" type="button">
+            <span class="w4-ico">+4</span>
+            <span class="w4-main">DRAW 4</span>
+            <span class="w4-note">Take four cards and lose your turn.</span>
+          </button>
+        </div>
+        <div class="wp-hint">Keys 1–2</div>
       </div>
     </div>
 

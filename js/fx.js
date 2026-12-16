@@ -852,13 +852,13 @@ function wildColorFx(pl) {
 }
 
 /* ---------- Draw Two / Wild Draw Four (v0.5.0) ---------- */
-function stampSeat(pl, text) {
+function stampSeat(pl, text, extraClass) {
   const face = seatFace(pl);
   const layer = document.getElementById('fly-layer');
   if (!face || !layer) return;
   const r = toStage(face.getBoundingClientRect());
   const tag = document.createElement('span');
-  tag.className = 'seat-stamp penalty-stamp';
+  tag.className = 'seat-stamp penalty-stamp' + (extraClass ? ' ' + extraClass : '');
   tag.textContent = text;
   tag.style.left = (r.x + r.w / 2) + 'px';
   tag.style.top = (r.y + r.h / 2) + 'px';
@@ -877,9 +877,60 @@ function stampSeat(pl, text) {
 function penaltyFx(victim, n) {
   seatHaloOnce(victim, 560);
   stampSeat(victim, '+' + n);
-  noteMove(PLAYER_NAMES[victim] + ' draws ' + n + ' card' + (n > 1 ? 's' : '') + ' and misses a turn', '#ff8a6a');
+  noteMove(victim === 0
+    ? 'You draw ' + n + ' card' + (n > 1 ? 's' : '') + ' and lose your turn'
+    : PLAYER_NAMES[victim] + ' draws ' + n + ' card' + (n > 1 ? 's' : '') + ' and misses a turn', '#ff8a6a');
   sfx('penalty');
   haptic(15);
+}
+
+/* ---------- Wild +4 challenge (v0.10.0) ---------- */
+/* the victim chose to take the four cards: a quick "+4" stamp, no ruling */
+function wild4TakeFx(victim) {
+  seatHaloOnce(victim, 560);
+  stampSeat(victim, '+4');
+  noteMove(victim === 0 ? 'You took the 4 cards' : PLAYER_NAMES[victim] + ' takes the 4 cards', '#ffb26a');
+  sfx('penalty');
+  haptic(15);
+}
+
+/* the ruling: either the thrower was caught holding the colour on the table,
+   or the challenge was a bluff call and the challenger pays six cards */
+function wild4VerdictFx(info) {
+  const by = info.by, victim = info.victim;
+  const col = COLOR_NAMES[info.prevColor];
+  const byName = PLAYER_NAMES[by];
+  const vName = PLAYER_NAMES[victim];
+  haptic([25, 40, 25]);
+  if (info.hadColor) {
+    /* caught: the thrower still held the colour that was on the table */
+    sfx('busted');
+    seatHaloOnce(by, 720);
+    stampSeat(by, 'CAUGHT!', 'ruling');
+    if (victim === 0) {
+      noteMove('Caught! ' + byName + ' held ' + col + ' — draws 4', '#ffd447');
+      toast('Challenge won! ' + byName + ' was still holding ' + col + ' — they draw 4.');
+    } else if (by === 0) {
+      noteMove(vName + ' challenged — you held ' + col, '#ffd447');
+      toast(vName + ' challenged you — you were holding ' + col + '. You draw 4.');
+    } else {
+      noteMove(vName + ' challenged — ' + byName + ' held ' + col, '#ffd447');
+    }
+  } else {
+    /* the bluff was legal: the challenger draws six */
+    sfx('dud');
+    seatHaloOnce(victim, 720);
+    stampSeat(victim, '+6', 'ruling');
+    if (victim === 0) {
+      noteMove('No ' + col + ' in hand — you draw 6', '#ff8a6a');
+      toast('Challenge failed — ' + byName + ' had no ' + col + ' card. You draw 6.');
+    } else if (by === 0) {
+      noteMove(vName + ' challenged and lost — draws 6', '#ff8a6a');
+      toast(vName + ' challenged and lost — you were clean. They draw 6.');
+    } else {
+      noteMove(vName + ' challenged — no ' + col + ', draws 6', '#ff8a6a');
+    }
+  }
 }
 
 

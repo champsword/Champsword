@@ -1,4 +1,4 @@
-# Champsword — Letter UNO (v0.9.1)
+# Champsword — Letter UNO (v0.10.0)
 
 A standalone, installable four-player Letter UNO game. No build step, no dependencies, no third-party requests.
 
@@ -34,6 +34,7 @@ css/v04.css                 Power Pack mode: fifth lobby card, action-card faces
 css/v06.css                 card set v3: deeper palette, glossy body + grain, raised oval, symbol corner indices
 css/v07.css                 turn-direction ring: three-arrow dial, mirrored on Reverse; the dial carries the active colour
 css/v08.css                 Nepali table scene: Marigold Courtyard render (assets/table-3d.jpg) over the CSS scaffold
+css/v10.css                 Wild Draw Four challenge: "Challenge or Draw 4" dialog + ruling stamps
 js/config.js                constants, state, save/load, round autosave, stage fit
 js/audio.js                 synthesised SFX, ambient music loop, haptics
 js/fx.js                    card throws, deals, draws, particle + celebration effects
@@ -48,7 +49,7 @@ assets/                     table-3d.jpg (3D table scene), room.jpg (legacy), OG
 scripts/prepare-web.mjs     copies the web build into www/ for Capacitor
 ```
 
-Scripts load in this order: config → audio → fx → ui → game → missions → tutorial → share → main. Styles load: fonts → base → splash → lobby → game → overlays → v03 → v04.
+Scripts load in this order: config → audio → fx → ui → game → missions → tutorial → share → main. Styles load: fonts → base → splash → lobby → game → overlays → v03 → v04 → v06 → v07 → v08 → v10.
 
 ### Card design (v3)
 - Letter cards (A–I) show their letter in the centre and in both corners (bottom-right rotated 180°).
@@ -60,7 +61,10 @@ Scripts load in this order: config → audio → fx → ui → game → missions
 - **Reverse** (1 per colour) — play order flips for the rest of the round. The three-arrow dial on the felt mirrors and flips round, so its arrowheads point along the new direction.
 - **Draw Two +2** (2 per colour) — the next seat draws 2 cards from the deck and loses its turn. Match it by colour or by symbol (a +2 can be played on a +2).
 - **Colour Change** (4 cards, colourless, four-square symbol on the face) — playable on anything at any time. The player picks the new active colour from four squares; the felt washes and the played card turns into that colour.
-- **Wild Draw Four +4** (4 cards, colourless, four-square emblem with a "+4" tag) — playable on anything at any time. The player picks the colour, then the next seat draws 4 cards and loses its turn. (Any-time play is the house rule here; official UNO restricts it to hands with no card of the active colour.)
+- **Wild Draw Four +4** (4 cards, colourless, four-square emblem with a "+4" tag) — playable on anything at any time. The player picks the new colour; then the next seat chooses **Challenge** or **Draw 4**:
+  - **Draw 4** — takes 4 cards and loses the turn.
+  - **Challenge** — the play is checked against the colour that was active *before* the +4. If the thrower was still holding a card of that colour, the play was illegal: **the thrower draws 4** and the challenger plays on. If the thrower had no card of that colour, the challenge fails: **the challenger draws 6** and loses the turn.
+  Bots decide with a risk estimate (a thrower left holding many cards is challenged more often). A +4 that empties the thrower's hand wins outright, so no challenge follows.
 - Power cards never start the discard pile. A card that empties your hand ends the round at once — its penalty does not fire.
 - The AI holds colour cards back while a normal card fits, and always picks the colour it holds most of.
 - Deck balance: 72 letters + 4 Discard All + 8 Skip + 4 Reverse + 8 Draw Two + 4 Colour Change + 4 Wild Draw Four = 104.

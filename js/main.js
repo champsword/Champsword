@@ -131,7 +131,7 @@ document.getElementById('chat-btn').onclick = () => {
 };
 
 document.getElementById('draw-btn').onclick = () => {
-  if (st.turn !== 0 || st.over || st.pending || st.paused || st.choosingColor) return;
+  if (st.turn !== 0 || st.over || st.pending || st.paused || st.choosingColor || st.challenging) return;
   sfx('draw');
   haptic(10);
   noteMove('You drew a card', '#9fe8b5');
@@ -192,6 +192,10 @@ document.querySelectorAll('.wp-swatch').forEach(btn => {
   btn.onclick = () => resolveWild(btn.getAttribute('data-color'));
 });
 
+/* Wild +4: challenge the thrower or take the four cards */
+document.getElementById('w4-challenge').onclick = () => answerWild4(true);
+document.getElementById('w4-take').onclick = () => answerWild4(false);
+
 /* coach-mark buttons */
 document.getElementById('coach-next').onclick = advanceCoach;
 document.getElementById('coach-skip').onclick = () => { sfx('back'); finishTutorial(); };
@@ -203,6 +207,11 @@ window.addEventListener('keydown', (e) => {
       e.preventDefault();
       resolveWild(COLORS[parseInt(e.key, 10) - 1]);
     }
+    return;
+  }
+  if (st.challenging && st.wild4) {
+    if (e.key === '1') { e.preventDefault(); answerWild4(true); }
+    else if (e.key === '2') { e.preventDefault(); answerWild4(false); }
     return;
   }
   const modalOpen = !document.getElementById('modal').classList.contains('hidden');
@@ -219,7 +228,7 @@ window.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') document.getElementById('m-ok').click();
     return;
   }
-  if (pauseOpen || !gameOn || st.over || st.paused || st.pending) return;
+  if (pauseOpen || !gameOn || st.over || st.paused || st.pending || st.challenging) return;
 
   if (e.key >= '1' && e.key <= '9') {
     const idx = parseInt(e.key, 10) - 1;

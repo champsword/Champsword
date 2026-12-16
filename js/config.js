@@ -48,6 +48,8 @@ const st = {
   paused: false,
   pending: false,
   choosingColor: false,
+  challenging: false,   /* a Wild +4 is waiting for the next seat's challenge call */
+  wild4: null,          /* { by, prevColor, hadColor, victim } while that call is open */
   round: 0,
   timeUp: false,
   dir: 1,
@@ -137,6 +139,7 @@ function saveRound() {
       sec: st.sec,
       deckPeak: st.deckPeak,
       dir: st.dir,
+      wild4: (st.wild4 && st.wild4.victim !== undefined) ? st.wild4 : null,
       savedAt: Date.now()
     }));
   } catch (e) {}

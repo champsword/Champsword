@@ -205,6 +205,9 @@ function start(mode) {
   st.dir = 1;
   st.choosingColor = false;
   hideWildPick();
+  st.challenging = false;
+  st.wild4 = null;
+  hideWild4Ask();
   st.deck = build(mode);
   st.hands = [new Array(0), new Array(0), new Array(0), new Array(0)];
   st.turn = 0;
@@ -458,11 +461,11 @@ function render() {
   const h0 = document.getElementById('h-0');
   h0.innerHTML = '';
   getHand(0).forEach((c, i) => {
-    const can = st.turn === 0 && ok(c);
+    const can = st.turn === 0 && !st.challenging && ok(c);
     const el = mkCard(c, can);
     el.dataset.cid = c.id;
     el.onclick = () => {
-      if (st.over || st.pending || st.paused || st.choosingColor) return;
+      if (st.over || st.pending || st.paused || st.choosingColor || st.challenging) return;
       if (can) { play(0, i); return; }
       badTap(el, st.turn !== 0);
     };
@@ -595,6 +598,9 @@ function cardLabel(c) {
 
 function play(pl, idx) {
   if (st.over) return;
+  /* the colour that was live on the table before this card — a Wild +4 is
+     judged against it when the next seat challenges */
+  const prevColor = st.color;
   let srcEl = null;
   if (pl === 0) {
     const els = document.querySelectorAll('#h-0 .card');
@@ -608,6 +614,7 @@ function play(pl, idx) {
   const hand = getHand(pl);
   const c = hand.splice(idx, 1).pop();
   const isWild = c.t === 'wild' || c.t === 'wild4';
+  st.wild4 = null;
   st.discard.push(c);
   if (!isWild) st.color = c.c;
   st.val = c.v;
@@ -647,6 +654,17 @@ function play(pl, idx) {
   }
 
   const emptied = !getHand(pl).length;
+
+  /* Wild +4: remember the colour that was on the table and whether the
+     thrower was still holding it — the challenge ruling is decided on this.
+     A +4 that empties the hand wins outright, so no challenge follows. */
+  if (!emptied && c.t === 'wild4') {
+    st.wild4 = {
+      by: pl,
+      prevColor: prevColor,
+      hadColor: getHand(pl).some(x => x.c === prevColor)
+    };
+  }
 
   /* Power Pack effects resolve before the next player is handed the turn.
      A card that empties the hand still wins outright, so effects only run
@@ -694,8 +712,7 @@ function play(pl, idx) {
     haptic(15);
     wildColorFx(pl);
     if (c.t === 'wild4') {
-      applyDrawPenalty((pl + st.dir + 4) % 4, 4);
-      next(2);
+      startWild4Challenge();
     } else {
       next();
     }
@@ -771,16 +788,126 @@ function resolveWild(color) {
   wildColorFx(0);
   const top = st.discard.slice(-1).pop();
   if (top && top.t === 'wild4') {
-    applyDrawPenalty((0 + st.dir + 4) % 4, 4);
-    next(2);
+    startWild4Challenge();
   } else {
     next();
   }
 }
 
+/* ---------- Wild Draw Four: challenge or draw four (v0.10.0) ---------- */
+/* After a Wild +4 is played and its colour named, the next seat decides:
+   take 4 cards, or challenge the play. A challenge checks whether the thrower
+   was still holding a card of the colour that had been on the table:
+     · held it  → the play was illegal: the thrower draws 4, the challenger plays on
+     · held none → the challenge fails: the challenger draws 6 and loses the turn */
+function startWild4Challenge() {
+  const info = st.wild4;
+  if (!info) { next(); return; }
+  const victim = (info.by + st.dir + 4) % 4;
+  st.wild4 = { by: info.by, prevColor: info.prevColor, hadColor: info.hadColor, victim: victim };
+  st.challenging = true;
+  cancelTurnTimer();
+  clearAiTimers();
+  render();
+  const colName = COLOR_NAMES[st.wild4.prevColor];
+  noteMove(PLAYER_NAMES[victim] + ' — challenge the +4 or draw four?', '#ffd447');
+  if (victim === 0) {
+    showWild4Ask();
+  } else {
+    scheduleWild4Ai();
+  }
+}
+
+/* the bot that has to answer the +4: it cannot see a hand, so it weighs the
+   odds — a thrower left holding many cards was more likely to hold the colour */
+function aiChallengesWild4(info) {
+  const held = getHand(info.by).length;
+  const chance = Math.min(0.78, 0.34 + held * 0.055);
+  return Math.random() < chance;
+}
+
+function scheduleWild4Ai() {
+  const info = st.wild4;
+  if (!info || info.victim === 0) return;
+  clearAiTimers();
+  const think = 1500 + Math.random() * 1000;
+  startTurnTimer(info.victim, think, null);
+  st.aiTimers.push(setTimeout(() => {
+    if (st.over || st.paused || !st.wild4) return;
+    resolveWild4(aiChallengesWild4(st.wild4));
+  }, think + 80));
+}
+
+function showWild4Ask() {
+  const el = document.getElementById('wild4-ask');
+  const info = st.wild4;
+  if (!el || !info) return;
+  const byName = info.by === 0 ? 'You' : PLAYER_NAMES[info.by];
+  const hex = COLOR_HEX[info.prevColor];
+  const colName = COLOR_NAMES[info.prevColor];
+  const sub = document.getElementById('w4-sub');
+  if (sub) {
+    sub.innerHTML = (info.by === 0 ? 'You played' : byName + ' played')
+      + ' Wild +4 and named <b style="color:' + hex + '">' + colName + '</b>.';
+  }
+  const note = document.getElementById('w4-note');
+  if (note) {
+    note.textContent = 'If they held a ' + colName + ' card, they draw 4. If not, you draw 6.';
+  }
+  el.classList.remove('hidden');
+  const box = document.getElementById('w4-box');
+  if (box) {
+    box.classList.remove('pop-in');
+    void box.offsetWidth;
+    box.classList.add('pop-in');
+  }
+}
+
+function hideWild4Ask() {
+  const el = document.getElementById('wild4-ask');
+  if (el) el.classList.add('hidden');
+}
+
+/* the human answers the +4: true = challenge, false = take the four cards */
+function answerWild4(challenge) {
+  if (!st.challenging || !st.wild4 || st.wild4.victim !== 0) return;
+  sfx(challenge ? 'click' : 'draw');
+  haptic(12);
+  resolveWild4(!!challenge);
+}
+
+function resolveWild4(challenge) {
+  const info = st.wild4;
+  if (!info) return;
+  st.wild4 = null;
+  st.challenging = false;
+  clearAiTimers();
+  cancelTurnTimer();
+  hideWild4Ask();
+  const by = info.by;
+  const victim = info.victim;
+  const vName = victim === 0 ? 'You' : PLAYER_NAMES[victim];
+  if (!challenge) {
+    /* took the easy way out: four cards and the turn is gone */
+    wild4TakeFx(victim);
+    applyDrawPenalty(victim, 4, true);
+    next(2);
+    return;
+  }
+  wild4VerdictFx(info);
+  if (info.hadColor) {
+    applyDrawPenalty(by, 4, true);
+    next(1);                     /* the challenger plays on */
+  } else {
+    applyDrawPenalty(victim, 6, true);
+    next(2);                     /* six cards and the turn is lost */
+  }
+}
+
 /* ---------- Draw Two / Wild Draw Four penalty ---------- */
-/* The next seat takes 2 (or 4) cards from the deck and loses its turn. */
-function applyDrawPenalty(victim, count) {
+/* The next seat takes 2 (or 4) cards from the deck and loses its turn.
+   `quiet` skips the built-in stamp/ticker so the Wild +4 ruling can print its own. */
+function applyDrawPenalty(victim, count, quiet) {
   const hand = getHand(victim);
   let taken = 0;
   for (let i = 0; i < count; i++) {
@@ -797,7 +924,7 @@ function applyDrawPenalty(victim, count) {
       sfx('draw');
     }, 130 + i * 190);
   }
-  penaltyFx(victim, taken);
+  if (!quiet) penaltyFx(victim, taken);
   if (victim === 0) {
     const h0 = document.getElementById('h-0');
     if (h0) {
@@ -1007,7 +1134,10 @@ function showResult(w) {
     s.streak = 0;
   }
   st.choosingColor = false;
+  st.challenging = false;
+  st.wild4 = null;
   hideWildPick();
+  hideWild4Ask();
   st.lastResult = { won: won, cg: cg, tg: tg, streak: s.streak, mode: st.mode, round: st.round, timeUp: st.timeUp, winner: w };
   missionProgress('play_rounds', 1);
   if (won) missionProgress('win_rounds', 1);
@@ -1098,6 +1228,9 @@ function resumeRound() {
   st.pending = false;
   st.choosingColor = false;
   hideWildPick();
+  st.challenging = false;
+  st.wild4 = null;
+  hideWild4Ask();
   modalChoice = null;
   st.mode = r.mode;
   st.round = r.round || ((st.round || 0) + 1);
@@ -1112,6 +1245,12 @@ function resumeRound() {
   st.val = r.val;
   st.deckPeak = r.deckPeak || r.deck.length || 1;
   st.dir = r.dir === -1 ? -1 : 1;
+  /* a Wild +4 that was still waiting for its challenge ruling */
+  const w4 = r.wild4;
+  if (w4 && typeof w4.by === 'number' && typeof w4.victim === 'number' && COLOR_HEX[w4.prevColor]) {
+    st.wild4 = { by: w4.by | 0, prevColor: w4.prevColor, hadColor: !!w4.hadColor, victim: w4.victim | 0 };
+    st.challenging = true;
+  }
   st.dealt = true;
   st.shownColor = undefined;
   document.getElementById('mode-lbl').textContent = MODE_LABELS[st.mode] || MODE_LABELS.classic;
@@ -1124,7 +1263,11 @@ function resumeRound() {
   render();
   noteMove('Round ' + st.round + ' resumed — ' + (st.turn === 0 ? 'your move' : PLAYER_NAMES[st.turn] + ' is up'), '#ffd447');
   sfx('resume');
-  if (st.turn === 0) {
+  if (st.wild4) {
+    const v = st.wild4.victim;
+    if (v === 0) setTimeout(() => { if (st.wild4 && !st.paused) showWild4Ask(); }, 500);
+    else setTimeout(() => { if (st.wild4 && !st.paused) scheduleWild4Ai(); }, 500);
+  } else if (st.turn === 0) {
     setTimeout(() => { if (!st.over && st.turn === 0 && !st.paused) handOff(0); }, 500);
   } else {
     setTimeout(() => { if (!st.over && st.turn !== 0 && !st.paused) { handOff(st.turn); scheduleAi(); } }, 500);

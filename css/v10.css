@@ -1,0 +1,124 @@
+/* ============================================================
+   CHAMPSWORD v0.10.0 — WILD DRAW FOUR · CHALLENGE OR DRAW
+   When a Wild +4 lands, the next player chooses: challenge the
+   play (the thrower had a card of the colour on the table — they
+   draw 4) or simply draw 4. A failed challenge costs 6 cards.
+   ============================================================ */
+
+.wild4-ask {
+  position: absolute;
+  inset: -90px;
+  z-index: 104;
+  display: grid;
+  place-items: center;
+  background: rgba(10, 4, 2, 0.66);
+  backdrop-filter: blur(6px);
+  animation: fadeIn 0.2s ease-out both;
+}
+
+.wild4-ask.hidden { display: none; }
+
+.w4-box {
+  width: 600px;
+  padding: 22px 28px 16px;
+  border-radius: 28px;
+  text-align: center;
+  background: linear-gradient(180deg, #2c1a12, #120806);
+  border: 3px solid var(--gold-300);
+  box-shadow: 0 0 0 3px rgba(124, 74, 6, 0.85), 0 30px 60px rgba(0, 0, 0, 0.65), inset 0 2px 0 rgba(255, 240, 190, 0.28);
+}
+
+.w4-box.pop-in {
+  animation: wpPop 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.1) both;
+}
+
+.w4-kicker {
+  font: 800 12px/1 var(--font-b);
+  letter-spacing: 2.8px;
+  color: rgba(255, 214, 128, 0.85);
+}
+
+.w4-title {
+  margin: 9px 0 7px;
+  font: 800 33px/1 var(--font-d);
+  letter-spacing: 1px;
+  color: #fff3d6;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.5), 0 0 22px rgba(255, 150, 60, 0.35);
+}
+
+.w4-sub {
+  font: 700 14.5px/1.4 var(--font-b);
+  color: rgba(255, 236, 214, 0.86);
+}
+
+.w4-sub b {
+  font-weight: 800;
+}
+
+.w4-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-top: 16px;
+}
+
+.w4-btn {
+  display: grid;
+  grid-template-rows: auto auto auto;
+  justify-items: center;
+  gap: 8px;
+  padding: 14px 14px 13px;
+  border-radius: 20px;
+  border: 3px solid rgba(255, 255, 255, 0.9);
+  cursor: pointer;
+  color: #fff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 7px 0 rgba(0, 0, 0, 0.34), 0 16px 24px rgba(0, 0, 0, 0.45), inset 0 3px 0 rgba(255, 255, 255, 0.3);
+  transition: translate 0.15s ease, filter 0.15s ease, scale 0.15s ease;
+}
+
+.w4-btn:hover {
+  translate: 0 -4px;
+  scale: 1.025;
+  filter: brightness(1.08);
+}
+
+.w4-btn:active {
+  translate: 0 0;
+  scale: 0.97;
+}
+
+.w4-challenge {
+  background: linear-gradient(170deg, #ff8a3d, #c22d0c);
+}
+
+.w4-take {
+  background: linear-gradient(170deg, #3a6fa8, #143250);
+}
+
+.w4-ico {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.32);
+  border: 2px solid rgba(255, 255, 255, 0.7);
+  font: 800 19px/1 var(--font-d);
+}
+
+.w4-btn .w4-main {
+  font: 800 23px/1 var(--font-d);
+  letter-spacing: 1.4px;
+}
+
+.w4-btn .w4-note {
+  font: 700 12px/1.35 var(--font-b);
+  color: rgba(255, 255, 255, 0.9);
+}
+
+/* verdict stamps reuse the seat-stamp look but read bigger for the ruling */
+.seat-stamp.ruling {
+  font-size: 30px;
+  letter-spacing: 1px;
+}

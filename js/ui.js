@@ -267,7 +267,11 @@ function closePause(resume) {
   if (resume) {
     sfx('resume');
     resumeTurnTimer();
-    if (st.turn !== 0 && !st.over) scheduleAi();
+    if (st.wild4) {
+      /* a Wild +4 ruling is still open: the human overlay is already up,
+         a bot's decision timer has to be re-armed */
+      if (st.wild4.victim !== 0) scheduleWild4Ai();
+    } else if (st.turn !== 0 && !st.over) scheduleAi();
   }
 }
 
@@ -275,7 +279,10 @@ function quitToLobby() {
   st.paused = false;
   st.over = true;
   st.choosingColor = false;
+  st.challenging = false;
+  st.wild4 = null;
   if (typeof hideWildPick === 'function') hideWildPick();
+  if (typeof hideWild4Ask === 'function') hideWild4Ask();
   clearInterval(st.timerId);
   clearAiTimers();
   cancelTurnTimer();
