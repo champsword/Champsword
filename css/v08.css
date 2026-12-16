@@ -1,10 +1,11 @@
 /* ============================================================
-   CHAMPSWORD v0.8.0 — 10 · 3D TABLE SCENE
-   A rendered 3D table (walnut rail inlaid with ivory letter tiles,
-   emerald crossword-felt top, warm library behind) replaces the
-   CSS-built table. The .table-plane scaffold stays in the DOM,
-   painted transparent, so every seat, card, FX and hit-test keeps
-   the same coordinates it always had.
+   CHAMPSWORD v0.9.0 — 10 · NEPALI TABLE SCENE
+   "Marigold Courtyard": a hand-carved rosewood table with a deep
+   maroon wool-felt top, endless-knot (nepali) gold corner motifs,
+   a border of fresh marigold garlands and brass diyas, set on a
+   stone courtyard at dusk.
+   The .table-plane scaffold stays in the DOM, painted transparent,
+   so every seat, card, FX and hit-test keeps the same coordinates.
    ============================================================ */
 
 .room {
@@ -13,8 +14,12 @@
 
 .room::after {
   background:
-    radial-gradient(ellipse at 50% 52%, rgba(0, 0, 0, 0) 56%, rgba(0, 0, 0, 0.34) 100%),
-    linear-gradient(180deg, rgba(0, 0, 0, 0.22), rgba(0, 0, 0, 0) 24%);
+    /* candle warmth in the far corners */
+    radial-gradient(circle at 2% 12%, rgba(255, 186, 92, 0.30), rgba(255, 160, 60, 0) 17%),
+    radial-gradient(circle at 98% 12%, rgba(255, 186, 92, 0.30), rgba(255, 160, 60, 0) 17%),
+    /* dusk falling over the courtyard */
+    radial-gradient(ellipse at 50% 52%, rgba(0, 0, 0, 0) 58%, rgba(0, 0, 0, 0.42) 100%),
+    linear-gradient(180deg, rgba(14, 6, 2, 0.34), rgba(14, 6, 2, 0) 26%);
 }
 
 /* CSS-built table becomes an invisible scaffold under the render */
@@ -22,7 +27,20 @@
 .felt { background: none; box-shadow: none; }
 
 /* keep the felt's living layers but soften them over the painted scene */
-.felt-grain { opacity: 0.35; }
-.felt-light { opacity: 0.4; }
-.felt-logo { opacity: 0.07; }
-.felt-sweep { opacity: 0.6; }
+.felt-grain { opacity: 0.28; }
+
+/* a single warm pool of lamplight centred on the pile, dusk at the edges */
+.felt-light {
+  opacity: 1;
+  background:
+    radial-gradient(56% 50% at 50% 44%, rgba(255, 206, 150, 0.10), rgba(255, 206, 150, 0) 72%),
+    radial-gradient(78% 58% at 50% 114%, rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0) 68%),
+    radial-gradient(70% 62% at 50% 46%, rgba(0, 0, 0, 0) 62%, rgba(0, 0, 0, 0.26) 100%);
+}
+.felt-logo { opacity: 0.05; }
+.felt-sweep { opacity: 0.5; }
+
+/* gold dust drifts warmer over the maroon felt */
+.felt-motes .mote {
+  background: radial-gradient(circle, rgba(255, 210, 140, 0.95), rgba(255, 170, 80, 0) 72%);
+}

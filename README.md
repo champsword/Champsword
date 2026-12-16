@@ -1,4 +1,4 @@
-# Champsword — Letter UNO (v0.8.0)
+# Champsword — Letter UNO (v0.9.0)
 
 A standalone, installable four-player Letter UNO game. No build step, no dependencies, no third-party requests.
 
@@ -33,7 +33,7 @@ css/v03.css                 missions, settings controls, coach marks, toast, sha
 css/v04.css                 Power Pack mode: fifth lobby card, action-card faces, skip/reverse/wild FX + colour picker
 css/v06.css                 card set v3: deeper palette, glossy body + grain, raised oval, symbol corner indices
 css/v07.css                 turn-direction ring: three-arrow dial, mirrored on Reverse; the dial carries the active colour
-css/v08.css                 3D table scene: rendered table background (assets/table-3d.jpg) over the CSS scaffold
+css/v08.css                 Nepali table scene: Marigold Courtyard render (assets/table-3d.jpg) over the CSS scaffold
 js/config.js                constants, state, save/load, round autosave, stage fit
 js/audio.js                 synthesised SFX, ambient music loop, haptics
 js/fx.js                    card throws, deals, draws, particle + celebration effects

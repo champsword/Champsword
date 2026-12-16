@@ -1,9 +1,9 @@
 /* ============================================================
-   CHAMPSWORD v0.3.0 — SERVICE WORKER
+   CHAMPSWORD v0.9.0 — SERVICE WORKER
    Precache the whole app shell; offline-first for the game
    ============================================================ */
 
-const CACHE_VERSION = 'champsword-v0.8.0';
+const CACHE_VERSION = 'champsword-v0.9.0';
 const PRECACHE = [
   './',
   './index.html',
