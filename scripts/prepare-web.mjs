@@ -5,7 +5,7 @@ await rm(WWW, { recursive: true, force: true });
 await mkdir(WWW, { recursive: true });
 
 await copyFile('index.html', `${WWW}/index.html`);
-await copyFile('manifest.webmanifest', `${WWW}/manifest.webmanifest`);
+await copyFile('manifest.json', `${WWW}/manifest.json`);
 await copyFile('sw.js', `${WWW}/sw.js`);
 await cp('css', `${WWW}/css`, { recursive: true });
 await cp('js', `${WWW}/js`, { recursive: true });

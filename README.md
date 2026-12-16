@@ -14,14 +14,14 @@ python3 -m http.server 8080
 1. Create a **Static Site** on Render and connect this repository.
 2. **Publish Directory:** `.`
 3. **Build Command:** leave empty.
-4. Deploy. `sw.js`, `manifest.webmanifest` and all folders are served as-is.
+4. Deploy. `sw.js`, `manifest.json` and all folders are served as-is.
 
 ## Project layout
 Everything is split by concern and loaded with plain `<link>` / `<script>` tags — no bundler.
 
 ```
 index.html                  markup: splash, lobby, game table, overlays, coach marks
-manifest.webmanifest        PWA metadata, icons, Quick Play shortcut
+manifest.json        PWA metadata, icons, Quick Play shortcut
 sw.js                       service worker: precache app shell, offline-first
 css/fonts.css               self-hosted Fredoka + Nunito (variable woff2, latin)
 css/base.css                tokens, reset, stage shell, shared primitives
@@ -82,7 +82,7 @@ Scripts load in this order: config → audio → fx → ui → game → missions
 - Motion throughout: staggered lobby entrance, card shine, 3D throws with motion smear, discard-all shockwave, deal/draw flights, UNO shout, victory confetti and reward count-up.
 
 ## Mobile app
-See `MOBILE-APP.md`. `npm run prepare:web` copies `index.html`, `manifest.webmanifest`, `sw.js`, `css/`, `js/`, `fonts/` and `assets/` into `www/` for Capacitor.
+See `MOBILE-APP.md`. `npm run prepare:web` copies `index.html`, `manifest.json`, `sw.js`, `css/`, `js/`, `fonts/` and `assets/` into `www/` for Capacitor.
 
 ## Notes
 - AI think time is randomised; an AI plays the first legal card or draws one.

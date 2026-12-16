@@ -7,7 +7,7 @@ const CACHE_VERSION = 'champsword-v0.3.0';
 const PRECACHE = [
   './',
   './index.html',
-  './manifest.webmanifest',
+  './manifest.json',
   './css/fonts.css',
   './css/base.css',
   './css/splash.css',
