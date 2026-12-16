@@ -1,0 +1,33 @@
+/* ============================================================
+   CHAMPSWORD v0.11.0 — COMPACT HAND LAYOUT
+   The player's hand lives inside a fixed strip (layoutHand() in fx.js):
+   a short hand fans out airily, a long hand closes ranks and, past ~20
+   cards, the cards step down in size — the same read UNO! Mobile gives:
+   every card keeps a sliver showing its corner index, and the fan never
+   spills across the avatar or the UNO button.
+   ============================================================ */
+
+/* the card stays centred on the hand's anchor whatever its current width */
+.p-hand .card {
+  margin-left: calc(var(--cw) / -2);
+}
+
+/* the soft spotlight under the hand follows its width */
+.p-hand::before {
+  width: calc(var(--hand-w, 380px) + 140px);
+  margin-left: calc(var(--hand-w, 380px) / -2 - 70px);
+}
+
+/* a crowded hand: each card throws a soft shadow on the one behind it so the
+   strips read as separate cards instead of one long slab */
+.p-hand.compact .card {
+  box-shadow:
+    -9px 0 14px rgba(0, 0, 0, 0.42),
+    0 calc(var(--cw) * 0.03) 0 #cfc5ac,
+    0 calc(var(--cw) * 0.095) calc(var(--cw) * 0.125) rgba(0, 0, 0, 0.44),
+    inset 0 calc(var(--cw) * 0.008) 0 #ffffff,
+    inset 0 calc(var(--cw) * -0.015) calc(var(--cw) * 0.022) rgba(120, 100, 60, 0.22);
+}
+
+/* hovering a card lifts it above its neighbours so the whole face can be read */
+.p-hand .card:hover { z-index: 99 !important; }

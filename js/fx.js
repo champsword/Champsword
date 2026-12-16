@@ -409,15 +409,35 @@ function dealAnimate() {
 }
 
 /* opponent hands: straight rows; only z-order is set here */
+/* A bot's row keeps a tidy length: past a handful of cards the backs close
+   ranks like a dealer's fan instead of marching across the table. */
+const FAN_BACK_W = 88;
 function layoutFan(pl, n) {
   const host = document.getElementById('h-' + pl);
   if (!host) return;
   const cards = Array.from(host.children);
+  const count = cards.length;
+  const cap = pl === 2 ? 348 : 372;                 // stage px the row may span
+  const gap = count > 1 ? Math.max(14, Math.min(36, (cap - FAN_BACK_W) / (count - 1))) : 36;
   cards.forEach((el, i) => {
     // right row is reversed: the card furthest right must sit on top
-    el.style.zIndex = String(10 + (pl === 3 ? cards.length - 1 - i : i));
+    el.style.zIndex = String(10 + (pl === 3 ? count - 1 - i : i));
+    if (pl === 3) {
+      el.style.marginRight = (gap - FAN_BACK_W).toFixed(1) + 'px';
+    } else if (i > 0) {
+      el.style.marginLeft = (gap - FAN_BACK_W).toFixed(1) + 'px';
+    }
   });
 }
+
+/* The hand lives in a fixed strip between the avatar and the UNO button, the
+   way UNO! Mobile does it: a small hand fans out airily, a big hand closes
+   ranks so every card still shows a sliver with its corner index. Past ~20
+   cards the cards themselves shrink a step so the fan never runs off-screen. */
+const HAND_STRIP = 800;      // widest the player's hand may span (stage px)
+const HAND_GAP_MAX = 60;     // airy pitch for a short hand
+const HAND_CW = 137;         // base card width
+const HAND_SHOW = 0.25;      // smallest share of a card that stays uncovered
 
 function layoutHand() {
   const h0 = document.getElementById('h-0');
@@ -425,17 +445,33 @@ function layoutHand() {
   const cards = Array.from(h0.children);
   const n = cards.length;
   if (!n) return;
-  const pitch = n > 10 ? 46 : n > 8 ? 52 : 62;
-  const arcMax = Math.min(7.5, 2.2 + n * 0.45);
+
+  /* card width: only steps down once even a quarter-card overlap won't fit */
+  let cw = HAND_CW;
+  if (n > 1) cw = Math.min(HAND_CW, HAND_STRIP / (1 + (n - 1) * HAND_SHOW));
+  cw = Math.max(92, cw);
+
+  const pitch = n > 1 ? Math.min(HAND_GAP_MAX, (HAND_STRIP - cw) / (n - 1)) : 0;
+  const cardH = cw * 1.5536;
+  /* tilt only as far as the corner index can lean before it tucks under the
+     next card — the index sits about 10% in from the left edge */
+  const tiltCap = pitch > 0 ? Math.asin(Math.min(0.85, (pitch * 0.42) / cardH)) * 180 / Math.PI : 0;
+  const arcMax = Math.min(7.5, 2.2 + n * 0.45, tiltCap);
   const mid = (n - 1) / 2;
+  const riseK = mid ? Math.min(0.62, 44 / (mid * mid)) : 0.62;
+
   cards.forEach((el, i) => {
     const d = i - mid;
     const x = d * pitch;
-    const y = d * d * 0.62;                       // centre cards ride high, edges dip
+    const y = d * d * riseK;                      // centre cards ride high, edges dip
     const rot = mid ? (d / mid) * arcMax : 0;
+    el.style.setProperty('--cw', cw.toFixed(2) + 'px');
     el.style.transform = 'translateX(' + x.toFixed(1) + 'px) translateY(' + y.toFixed(1) + 'px) rotate(' + rot.toFixed(2) + 'deg)';
     el.style.zIndex = String(10 + i);
   });
+
+  h0.classList.toggle('compact', pitch < 50);
+  h0.style.setProperty('--hand-w', (n > 1 ? (n - 1) * pitch + cw : cw).toFixed(1) + 'px');
 }
 
 /* ---------- hand layout + FLIP animation ---------- */
