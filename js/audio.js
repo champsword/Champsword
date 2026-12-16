@@ -12,7 +12,9 @@ const SAMPLE_SOURCES = {
   'color-red': './assets/sounds/color-red.mp3',   // colour named: red
   'color-blue': './assets/sounds/color-blue.mp3', // colour named: blue
   'color-green': './assets/sounds/color-green.mp3', // colour named: green
-  'color-yellow': './assets/sounds/color-yellow.mp3' // colour named: yellow
+  'color-yellow': './assets/sounds/color-yellow.mp3', // colour named: yellow
+  skip: './assets/sounds/skip-card.mp3',            // Skip card lands
+  reverse: './assets/sounds/reverse-card.mp3'       // Reverse card lands
 };
 
 /* recorded samples run at double gain (2 × the old 1.2) so the voice lines
@@ -234,10 +236,14 @@ function sfx(name) {
       tone(700, 0.08, { type: 'triangle', vol: 0.045 });
       break;
     case 'skip':
+      /* recorded Skip hit, synth fallback underneath */
+      if (playSample('skip', { vol: 0.92 })) break;
       tone(560, 0.16, { type: 'triangle', vol: 0.08, to: 260 });
       noiseBurst(0.18, { freq: 850, vol: 0.1 });
       break;
     case 'revx':
+      /* recorded Reverse hit, synth fallback underneath */
+      if (playSample('reverse', { vol: 0.92 })) break;
       tone(330, 0.2, { type: 'triangle', vol: 0.075, to: 700 });
       tone(700, 0.22, { type: 'triangle', vol: 0.06, delay: 0.16, to: 480 });
       break;
