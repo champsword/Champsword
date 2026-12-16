@@ -151,7 +151,7 @@ document.getElementById('draw-btn').onclick = () => {
 
   // a drawn card that fits may be thrown immediately — the player decides
   if (ok(drawn)) {
-    st.pending = true;
+    st.pending = true;               // locks the hand & draw button at once
     setTimeout(() => showDrawPop(drawn), 240);
   } else {
     flyDrawToHand(() => next(), drawn.id);

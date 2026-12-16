@@ -139,10 +139,18 @@ function resumeTurnTimer() {
 function humanTimeout() {
   if (st.over || st.turn !== 0 || st.paused || st.choosingColor) return;
   const pop = document.getElementById('draw-pop');
-  if (pop && !pop.classList.contains('hidden')) {
-    pop.classList.add('hidden');
-    document.getElementById('dp-face').innerHTML = '';
+  if (st.pending) {
+    /* the drawn card is already in hand (the Keep / Play pop is open or about
+       to open) — time-up just keeps it and moves on */
     st.pending = false;
+    if (pop) {
+      pop.classList.add('hidden');
+      delete pop.dataset.cid;
+    }
+    const faceSlot = document.getElementById('dp-face');
+    if (faceSlot) faceSlot.innerHTML = '';
+    next();
+    return;
   }
   if (st.over || st.turn !== 0) return;
   sfx('draw');
@@ -496,12 +504,20 @@ function showDrawPop(card) {
   const slot = document.getElementById('dp-face');
   const panel = document.getElementById('dp-panel');
   if (!pop || !slot) return;
+  /* the turn may have ended in the 240 ms beat before the pop opens */
+  if (!st.pending || st.over || st.turn !== 0) { st.pending = false; return; }
+
+  /* the ring holds still while the player weighs Keep or Play */
+  pauseTurnTimer();
 
   slot.innerHTML = '';
   const el = mkCard(card, false);
   el.classList.remove('play');
   el.style.animation = 'none';
   slot.appendChild(el);
+  /* remember which card was drawn: the hand auto-sorts, so its slot can be
+     anywhere — never assume it sits last */
+  pop.dataset.cid = card.id;
   pop.classList.remove('hidden');
 
   const deck = toStage(document.querySelector('.deck-face').getBoundingClientRect());
@@ -530,23 +546,31 @@ function showDrawPop(card) {
 
 function resolveDraw(kind) {
   const pop = document.getElementById('draw-pop');
+  if (!pop || !st.pending) return;   // ignore a second tap while the draw is resolving
   const face = document.querySelector('#dp-face .card');
   const pile = toStage(document.getElementById('discard').getBoundingClientRect());
-  const hand = document.querySelectorAll('#h-0 .card');
-  const last = hand[hand.length - 1];
+  const cid = Number(pop.dataset.cid);
+  /* the drawn card was sorted into its colour/symbol group, so find it by id */
+  const slotEl = document.querySelector('#h-0 .card[data-cid="' + cid + '"]');
   const dest = kind === 'play'
     ? pile
-    : (last ? toStage(last.getBoundingClientRect()) : pile);
+    : (slotEl ? toStage(slotEl.getBoundingClientRect()) : pile);
 
   let done = false;
   const finish = () => {
     if (done) return;              // animation end and the fallback must not both fire
     done = true;
     pop.classList.add('hidden');
+    delete pop.dataset.cid;
     document.getElementById('dp-face').innerHTML = '';
     st.pending = false;
-    if (kind === 'play') play(0, getHand(0).length - 1);
-    else next();
+    if (kind === 'play') {
+      const idx = getHand(0).findIndex(x => x.id === cid);
+      if (idx >= 0) play(0, idx);
+      else next();
+    } else {
+      next();
+    }
   };
 
   if (!face) return finish();
