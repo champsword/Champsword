@@ -4,8 +4,8 @@
    discard-all shockwave, UNO shout, victory pulse, confetti
    ============================================================ */
 const FLAME = '<svg viewBox="0 0 48 48" aria-hidden="true">'
-  + '<path d="M24 4c7 7 12 12.5 12 21a12 12 0 0 1-24 0c0-4.4 1.8-7.3 4-9.4.7 4.1 2 6.2 4 6.2 3 0 4.2-3.4 4-9.8z" fill="#f4580a"/>'
-  + '<path d="M24 21c3.4 3.6 5.4 6.6 5.4 9.6a5.4 5.4 0 0 1-10.8 0c0-3 1.6-5.2 2.6-6.6.8 2.4 1.4 3.4 2.2 3.4.9 0 1.6-2 .6-6.4z" fill="#ffc02e"/>'
+  + '<path d="M24 3.5c7.6 7.6 13 13 13 21.5a13 13 0 0 1-26 0c0-4.6 1.9-7.7 4.3-9.9.7 4.3 2.1 6.5 4.2 6.5 3.2 0 4.5-3.6 4.5-18.1z" fill="#fff" stroke="var(--ink)" stroke-width="2.6" stroke-linejoin="round"/>'
+  + '<path d="M24 22c3.6 3.8 5.8 6.9 5.8 10a5.8 5.8 0 0 1-11.6 0c0-3.2 1.7-5.5 2.8-6.9.8 2.5 1.5 3.6 2.3 3.6 1 0 1.7-2.1.7-6.7z" fill="#ffb02e" stroke="var(--ink)" stroke-width="1.6"/>'
   + '</svg>';
 
 /* ---------- flight animations (deal / play / draw) ---------- */

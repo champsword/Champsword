@@ -1,4 +1,4 @@
-# Champsword — Letter UNO (v0.5.1)
+# Champsword — Letter UNO (v0.6.0)
 
 A standalone, installable four-player Letter UNO game. No build step, no dependencies, no third-party requests.
 
@@ -31,6 +31,7 @@ css/game.css                room, felt, seats, cards, hand, HUD
 css/overlays.css            draw prompt, modal, pause, result, rotate gate, effects
 css/v03.css                 missions, settings controls, coach marks, toast, share, colour-blind
 css/v04.css                 Power Pack mode: fifth lobby card, action-card faces, skip/reverse/wild FX + colour picker
+css/v06.css                 card set v3: deeper palette, glossy body + grain, raised oval, symbol corner indices
 js/config.js                constants, state, save/load, round autosave, stage fit
 js/audio.js                 synthesised SFX, ambient music loop, haptics
 js/fx.js                    card throws, deals, draws, particle + celebration effects
@@ -46,6 +47,11 @@ scripts/prepare-web.mjs     copies the web build into www/ for Capacitor
 ```
 
 Scripts load in this order: config → audio → fx → ui → game → missions → tutorial → share → main. Styles load: fonts → base → splash → lobby → game → overlays → v03 → v04.
+
+### Card design (v3)
+- Letter cards (A–I) show their letter in the centre and in both corners (bottom-right rotated 180°).
+- Action cards show a symbol, never a name: flame on Draw All, circle-slash on Skip, reverse arrows on Reverse, a mini four-square emblem on Colour Change, and the values "+2" / "+4" on Draw Two / Wild Draw Four. The big centre glyph uses the same symbol with a heavy ink outline.
+- Colour is carried by a 3-stop gradient body with a two-band gloss and fine card-stock grain, a raised white oval, and a warm-white bevelled frame.
 
 ### Power Pack rules (104 cards)
 - **Skip** (2 per colour) — the next seat in play order loses its turn.

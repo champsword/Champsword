@@ -274,18 +274,38 @@ function sortHand() {
 
 /* Power Pack glyphs (skip / reverse) drawn inline so they
    stay crisp at every card size and work offline */
+/* centre glyphs: white art over an ink underlay, like a printed UNO symbol */
 const POWER_GLYPH = {
   skip: '<svg viewBox="0 0 48 48" aria-hidden="true">'
-    + '<circle cx="24" cy="24" r="15" fill="none" stroke="#ffffff" stroke-width="6"/>'
-    + '<path d="M13.5 34.5L34.5 13.5" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/>'
+    + '<g fill="none" stroke="var(--ink)" stroke-linecap="round"><circle cx="24" cy="24" r="14.5" stroke-width="10.5"/><path d="M13.8 34.2 34.2 13.8" stroke-width="10.5"/></g>'
+    + '<g fill="none" stroke="#ffffff" stroke-linecap="round"><circle cx="24" cy="24" r="14.5" stroke-width="6.4"/><path d="M13.8 34.2 34.2 13.8" stroke-width="6.4"/></g>'
     + '</svg>',
   rev: '<svg viewBox="0 0 48 48" aria-hidden="true">'
-    + '<path d="M9.5 25a14.5 14.5 0 0 1 24.5-10.5" fill="none" stroke="#ffffff" stroke-width="5.6" stroke-linecap="round"/>'
-    + '<path d="M35.5 6.5l6.5 9.5-11.5 1.5z" fill="#ffffff"/>'
-    + '<path d="M38.5 23a14.5 14.5 0 0 1-24.5 10.5" fill="none" stroke="#ffffff" stroke-width="5.6" stroke-linecap="round"/>'
-    + '<path d="M12.5 41.5L6 32l11.5-1.5z" fill="#ffffff"/>'
+    + '<g fill="none" stroke="var(--ink)" stroke-width="10.5" stroke-linecap="round"><path d="M8.8 26.2A15.4 15.4 0 0 1 33.2 13.6"/><path d="M39.2 21.8A15.4 15.4 0 0 1 14.8 34.4"/></g>'
+    + '<g fill="none" stroke="#ffffff" stroke-width="6.4" stroke-linecap="round"><path d="M8.8 26.2A15.4 15.4 0 0 1 33.2 13.6"/><path d="M39.2 21.8A15.4 15.4 0 0 1 14.8 34.4"/></g>'
+    + '<g fill="#ffffff" stroke="var(--ink)" stroke-width="2.4" stroke-linejoin="round"><path d="M36.6 5.6 45 16.6 32 18.4z"/><path d="M11.4 42.4 3 31.4 16 29.6z"/></g>'
     + '</svg>',
 };
+
+/* corner indices for action cards: the same symbols, drawn heavier so they
+   read clearly at hand size. Only letter cards show a character. */
+const PIP_ICON = {
+  skip: '<svg class="pip-ico" viewBox="0 0 48 48" aria-hidden="true">'
+    + '<g fill="none" stroke="var(--ink)" stroke-linecap="round"><circle cx="24" cy="24" r="15" stroke-width="12"/><path d="M13.5 34.5 34.5 13.5" stroke-width="12"/></g>'
+    + '<g fill="none" stroke="#ffffff" stroke-linecap="round"><circle cx="24" cy="24" r="15" stroke-width="7.2"/><path d="M13.5 34.5 34.5 13.5" stroke-width="7.2"/></g>'
+    + '</svg>',
+  rev: '<svg class="pip-ico" viewBox="0 0 48 48" aria-hidden="true">'
+    + '<g fill="none" stroke="var(--ink)" stroke-width="12.5" stroke-linecap="round"><path d="M8.4 26.6A15.6 15.6 0 0 1 32.8 13.4"/><path d="M39.6 21.4A15.6 15.6 0 0 1 15.2 34.6"/></g>'
+    + '<g fill="none" stroke="#ffffff" stroke-width="7.4" stroke-linecap="round"><path d="M8.4 26.6A15.6 15.6 0 0 1 32.8 13.4"/><path d="M39.6 21.4A15.6 15.6 0 0 1 15.2 34.6"/></g>'
+    + '<g fill="#ffffff" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"><path d="M36.4 3.6 47.4 16.8 32 19z"/><path d="M11.6 44.4 0.6 31.2 16 29z"/></g>'
+    + '</svg>',
+  flame: '<svg class="pip-ico" viewBox="0 0 48 48" aria-hidden="true">'
+    + '<path d="M24 3.5c7.6 7.6 13 13 13 21.5a13 13 0 0 1-26 0c0-4.6 1.9-7.7 4.3-9.9.7 4.3 2.1 6.5 4.2 6.5 3.2 0 4.5-3.6 4.5-18.1z" fill="#ffffff" stroke="var(--ink)" stroke-width="4.4" stroke-linejoin="round"/>'
+    + '<path d="M24 22c3.6 3.8 5.8 6.9 5.8 10a5.8 5.8 0 0 1-11.6 0c0-3.2 1.7-5.5 2.8-6.9.8 2.5 1.5 3.6 2.3 3.6 1 0 1.7-2.1.7-6.7z" fill="#ffb02e" stroke="var(--ink)" stroke-width="2.6"/>'
+    + '</svg>'
+};
+
+const MINI_GRID_HTML = '<span class="mini-grid" aria-hidden="true"><i class="mg-red"></i><i class="mg-blue"></i><i class="mg-green"></i><i class="mg-yellow"></i></span>';
 
 function isPowerCard(c) {
   return c.t === 'skip' || c.t === 'rev';
@@ -306,10 +326,15 @@ function mkCard(card, play, faceColor) {
   const all = card.t === 'all';
   const colorWild = card.t === 'wild' || card.t === 'wild4';
   const power = isPowerCard(card);
-  const pip = all ? 'ALL' : card.t === 'wild4' ? '+4' : power ? card.t.toUpperCase() : card.v;
-  const pipHtml = card.t === 'wild'
-    ? '<span class="mini-grid" aria-hidden="true"><i class="mg-red"></i><i class="mg-blue"></i><i class="mg-green"></i><i class="mg-yellow"></i></span>'
-    : pip;
+  /* corner index: letters show their letter, action cards show their symbol */
+  let pipCls = 'letter';
+  let pipHtml = card.v;
+  if (card.t === 'all') { pipCls = 'ico'; pipHtml = PIP_ICON.flame; }
+  else if (card.t === 'skip') { pipCls = 'ico'; pipHtml = PIP_ICON.skip; }
+  else if (card.t === 'rev') { pipCls = 'ico'; pipHtml = PIP_ICON.rev; }
+  else if (card.t === 'draw2') { pipCls = 'num'; pipHtml = '+2'; }
+  else if (card.t === 'wild') { pipCls = 'ico'; pipHtml = MINI_GRID_HTML; }
+  else if (card.t === 'wild4') { pipCls = 'num'; pipHtml = '+4'; }
   /* once a colour is named, the colour-change card on the pile wears that
      colour instead of staying black */
   const shownColor = (colorWild && faceColor) ? faceColor : card.c;
@@ -326,8 +351,8 @@ function mkCard(card, play, faceColor) {
         ? '<div class="oval"><span class="pwr">' + POWER_GLYPH[card.t] + '</span></div>'
         : '<div class="oval"><span>' + card.v + '</span></div>';
   el.innerHTML = '<div class="body">' + face + '</div>'
-    + '<span class="tl">' + pipHtml + '</span>'
-    + '<span class="br">' + pipHtml + '</span>'
+    + '<span class="tl ' + pipCls + '">' + pipHtml + '</span>'
+    + '<span class="br ' + pipCls + '">' + pipHtml + '</span>'
     + '<span class="cb-shape" aria-hidden="true"></span>';
   return el;
 }
