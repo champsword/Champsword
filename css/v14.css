@@ -401,15 +401,21 @@
   transition: transform 0.16s ease, box-shadow 0.16s ease;
 }
 
-/* Match v13's small lift without scaling or changing overlap/z-order. */
-#game-screen #h-0:not(.locked) > .card:hover {
-  --lift: -8px;
+/* Keep legal cards slightly raised throughout play, even during other turns,
+   so the player can preview them. Increase the lift and hover range by about
+   10% without resizing the cards or changing their straight-row layout. */
+#game-screen #h-0 > .card.play {
+  --lift: calc(var(--cw) * -0.197);
+}
+
+#game-screen #h-0 > .card:hover {
+  --lift: -8.8px;
   --sc: 1;
   z-index: auto;
 }
 
-#game-screen #h-0:not(.locked) > .card.play:hover {
-  --lift: calc(var(--cw) * -0.179 - 8px);
+#game-screen #h-0 > .card.play:hover {
+  --lift: calc(var(--cw) * -0.197 - 8.8px);
   --sc: 1;
 }
 
