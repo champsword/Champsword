@@ -455,3 +455,15 @@ font-weight: 700;
 color: #ffd86b;
 text-shadow: 0 2px 0 #111111;
 }
+
+
+
+
+#viewport #stage #game-screen #h-0 > *:hover { transform: translateY(-20px) !important; box-shadow: 0 0 0 2px #000000, 0 18px 26px rgba(0, 0, 0, 0.88), 0 0 16px rgba(255, 255, 255, 0.65) !important; z-index: 70 !important; }
+#game-screen #uno-btn, #game-screen .uno-btn { position: fixed !important; bottom: 5% !important; right: 3.5% !important; border-radius: 50% !important; border: 3px solid #fff7bd !important; box-shadow: 0 5px 0 #8a3d00, 0 0 32px rgba(255, 204, 0, 0.95), 0 12px 24px rgba(0, 0, 0, 0.85) !important; z-index: 35 !important; }
+#game-screen .seat.turn .av-frame, #game-screen .seat.active .av-frame { box-shadow: 0 0 32px #ffd43b, 0 0 12px #ffffff !important; border-color: #ffe66d !important; }
+/* OPPONENT CARD BACKS */
+.cw-skin-back { background: linear-gradient(155deg, #2b2b2b 0%, #0d0d0d 100%) !important; border: 2.5px solid #ffffff !important; border-radius: 10px !important; box-shadow: 0 0 0 1.5px #000000, -4px 6px 12px rgba(0, 0, 0, 0.8), inset 0 1px 3px rgba(255, 255, 255, 0.45) !important; overflow: hidden !important; font-family: 'Fredoka', sans-serif !important; }
+.cw-skin-back::before { content: ''; position: absolute; top: -25%; left: -25%; width: 140%; height: 60%; background: linear-gradient(180deg, rgba(255, 255, 255, 0.25) 0%, rgba(255, 255, 255, 0) 100%); transform: rotate(-18deg); pointer-events: none; z-index: 3; }
+.cw-back-oval { position: absolute; inset: 15% 11%; border-radius: 50%; background: linear-gradient(160deg, #ff3b3b 0%, #b80000 100%); border: 2px solid #ffd86b; transform: rotate(25deg); display: flex; align-items: center; justify-content: center; box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.4); }
+.cw-back-crest { transform: rotate(-25deg); font-size: clamp(14px, 1.5vw, 22px); font-weight: 700; color: #ffd86b; text-shadow: 0 2px 0 #111111; }
