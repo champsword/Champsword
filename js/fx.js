@@ -425,7 +425,7 @@ function layoutFan(pl, n) {
   host.style.height = FAN_BACK_H + 'px';
   host.style.flexWrap = 'nowrap';
   host.style.position = 'absolute';
-  host.style.left = pl === 3 ? '84%' : pl === 2 ? '57%' : '5.5%';
+  host.style.left = pl === 3 ? '84%' : pl === 2 ? '57%' : '8.5%';
   host.style.top = pl === 3 ? '44%' : pl === 2 ? '1.8%' : '41%';
   host.style.right = 'auto';
   host.style.bottom = 'auto';
@@ -885,12 +885,6 @@ function powerReverseFx() {
       { filter: 'brightness(1.7) drop-shadow(0 0 28px rgba(120, 220, 255, .95))', offset: 0.34 },
       { filter: 'brightness(1) drop-shadow(0 4px 6px rgba(24, 16, 0, .28))' }
     ], { duration: 950, easing: 'ease-out' });
-    /* flip the whole dial through edge-on so the change of direction is visible */
-    ring.animate([
-      { transform: 'rotateX(38deg) scaleX(' + (-to) + ')' },
-      { transform: 'rotateX(38deg) scaleX(0)', offset: 0.42 },
-      { transform: 'rotateX(38deg) scaleX(' + to + ')' }
-    ], { duration: 520, easing: 'cubic-bezier(.3,.8,.3,1)' });
   }
   noteMove('Direction reversed — play order flipped', '#8fe6ff');
 }
