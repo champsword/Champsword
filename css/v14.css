@@ -113,8 +113,8 @@
 
 #game-screen .deck-wrap {
   position: absolute !important;
-  top: 17% !important;
-  left: 27% !important;
+  top: 9% !important;
+  left: 21% !important;
   right: auto !important;
   bottom: auto !important;
   transform: scale(0.76) !important;
@@ -148,7 +148,7 @@
   justify-content: center !important;
   flex-wrap: nowrap !important;
   transform: translateX(-50%) !important;
-  clip-path: inset(0 0 20% 0) !important;
+  clip-path: none !important;
   z-index: 31 !important;
 }
 

@@ -486,7 +486,7 @@ function layoutHand() {
   h0.classList.toggle('compact', pitch < 50);
   h0.style.setProperty('--hand-w', (n > 1 ? (n - 1) * pitch + cw : cw).toFixed(1) + 'px');
   /* Crop the lower edge slightly past the stage bottom to keep the cards tucked in. */
-  h0.style.setProperty('--bleed', (cw * 0.30).toFixed(1) + 'px');
+  h0.style.setProperty('--bleed', (cw * 0.69).toFixed(1) + 'px');
 }
 
 /* ---------- hand layout + FLIP animation ---------- */
