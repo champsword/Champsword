@@ -98,10 +98,12 @@
 }
 
 #game-screen .last-move {
-  position: fixed !important;
-  top: 19.5% !important;
-  left: 50% !important;
-  transform: translateX(-50%) !important;
+  position: absolute !important;
+  top: 10px !important;
+  right: 78px !important;
+  left: auto !important;
+  transform: none !important;
+  max-width: min(330px, 38vw) !important;
   background: rgba(24, 6, 6, 0.92) !important;
   border: 1.5px solid rgba(255, 200, 75, 0.75) !important;
   border-radius: 20px !important;
@@ -146,6 +148,7 @@
   justify-content: center !important;
   flex-wrap: nowrap !important;
   transform: translateX(-50%) !important;
+  clip-path: inset(0 0 20% 0) !important;
   z-index: 31 !important;
 }
 
@@ -269,6 +272,24 @@
   margin: 0 !important;
   transform: translate(-50%, -50%) !important;
   z-index: 22 !important;
+}
+
+/* Place the draw cue over the draw stack, not beneath the discard pile. */
+#game-screen .pile > .pile-pointer {
+  display: none !important;
+}
+
+#game-screen .deck-wrap > .draw-indicator {
+  position: absolute !important;
+  left: 50% !important;
+  top: -18px !important;
+  width: 32px !important;
+  height: 21px !important;
+  transform: translateX(-50%) rotate(180deg) !important;
+  background: linear-gradient(180deg, #fff0a0, #ffc21d) !important;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .55)) !important;
+  z-index: 8 !important;
+  pointer-events: none !important;
 }
 
 /* Leave .pile-glow's base --turn color intact; gameplay updates it per card. */
