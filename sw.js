@@ -3,7 +3,7 @@
    Precache the whole app shell; offline-first for the game
    ============================================================ */
 
-const CACHE_VERSION = 'champsword-v0.14.0';
+const CACHE_VERSION = 'champsword-v0.14.1';
 const PRECACHE = [
   './',
   './index.html',
@@ -23,6 +23,7 @@ const PRECACHE = [
   './css/v11.css',
   './css/v12.css',
   './css/v13.css',
+'./css/v14.css',
   './js/config.js',
   './js/audio.js',
   './js/fx.js',
