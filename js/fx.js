@@ -425,7 +425,7 @@ function layoutFan(pl, n) {
   host.style.height = FAN_BACK_H + 'px';
   host.style.flexWrap = 'nowrap';
   host.style.position = 'absolute';
-  host.style.left = pl === 3 ? '84%' : pl === 2 ? '57%' : '8.5%';
+  host.style.left = pl === 3 ? '84%' : pl === 2 ? '50%' : '8.5%';
   host.style.top = pl === 3 ? '44%' : pl === 2 ? '1.8%' : '41%';
   host.style.right = 'auto';
   host.style.bottom = 'auto';
