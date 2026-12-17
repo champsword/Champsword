@@ -408,40 +408,56 @@ function dealAnimate() {
   });
 }
 
-/* opponent hands: straight rows; only z-order is set here */
-/* A bot's row keeps a tidy length: past a handful of cards the backs close
-   ranks like a dealer's fan instead of marching across the table. */
-const FAN_BACK_W = 88;
+/* Opponent hands stay inside one seven-card-wide strip. Extra cards overlap
+   more as the hand grows; card size stays uniform within each hand. */
+const FAN_BACK_W = 82;
+const FAN_BACK_H = 127;
+const FAN_BACK_PITCH = 28;
+const FAN_BACK_STRIP = FAN_BACK_W + 6 * FAN_BACK_PITCH;
 function layoutFan(pl, n) {
   const host = document.getElementById('h-' + pl);
   if (!host) return;
   const cards = Array.from(host.children);
   const count = cards.length;
-  const cap = pl === 2 ? 348 : 372;                 // stage px the row may span
-  const gap = count > 1 ? Math.max(14, Math.min(36, (cap - FAN_BACK_W) / (count - 1))) : 36;
+  if (!count) return;
+  host.style.width = FAN_BACK_STRIP + 'px';
+  host.style.maxWidth = 'none';
+  host.style.height = FAN_BACK_H + 'px';
+  host.style.flexWrap = 'nowrap';
+  host.style.position = 'absolute';
+  host.style.left = pl === 3 ? '84%' : pl === 2 ? '57%' : '5.5%';
+  host.style.top = pl === 3 ? '44%' : pl === 2 ? '1.8%' : '41%';
+  host.style.right = 'auto';
+  host.style.bottom = 'auto';
+  host.style.transformOrigin = pl === 1 ? '0 50%' : pl === 3 ? '100% 50%' : 'center center';
+  host.style.transform = pl === 1
+    ? 'rotate(-28deg)'
+    : pl === 2
+      ? 'translateX(-50%)'
+      : 'translateX(-100%) rotate(28deg)';
+  const pitch = count > 1
+    ? Math.min(FAN_BACK_PITCH, (FAN_BACK_STRIP - FAN_BACK_W) / (count - 1))
+    : 0;
+  const margin = (pitch - FAN_BACK_W).toFixed(2) + 'px';
+
   cards.forEach((el, i) => {
-    // right row is reversed: the card furthest right must sit on top
+    el.style.width = FAN_BACK_W + 'px';
+    el.style.height = FAN_BACK_H + 'px';
+    el.style.flex = '0 0 ' + FAN_BACK_W + 'px';
+    // The right seat is row-reversed; preserve its outer-to-inner stacking.
     el.style.zIndex = String(10 + (pl === 3 ? count - 1 - i : i));
-    if (pl === 3) {
-      el.style.marginRight = (gap - FAN_BACK_W).toFixed(1) + 'px';
-    } else if (i > 0) {
-      el.style.marginLeft = (gap - FAN_BACK_W).toFixed(1) + 'px';
-    }
+    el.style.marginLeft = pl === 3 || i === 0 ? '0px' : margin;
+    el.style.marginRight = pl === 3 && i > 0 ? margin : '0px';
+    el.style.transform = 'none';
   });
 }
 
-/* The hand lives in a fixed strip between the avatar and the UNO button, the
-   way UNO! Mobile does it: one flat row of cards, a short hand spaced airily,
-   a big hand closing ranks so every card still shows a sliver with its corner
-   index. Past ~20 cards the cards themselves shrink a step so the row never
-   runs off-screen. */
-const HAND_GAP_MAX = 60;     // airy pitch for a short hand
-const HAND_CW = 154;         // base card width
-/* the hand is locked to the width of a 9-card hand (a full hand plus the
-   draws a turn or two brings): every extra card is squeezed into that same
-   section instead of growing the row. Seven cards simply sit centred in it. */
-const HAND_STRIP = HAND_CW + 8 * HAND_GAP_MAX;   // 634 px
-const HAND_SHOW = 0.30;      // smallest share of a card that stays uncovered
+/* Bottom hand: centered in a fixed strip exactly as wide as seven cards at
+   the normal pitch. Any cards beyond seven compress into that same strip. */
+const HAND_GAP_MAX = 56;     // airy pitch for a short hand
+const HAND_CW = 146;         // slightly smaller front cards
+const HAND_SEVEN_CARDS = 7;
+const HAND_STRIP = HAND_CW + (HAND_SEVEN_CARDS - 1) * HAND_GAP_MAX;
 
 function layoutHand() {
   const h0 = document.getElementById('h-0');
@@ -450,12 +466,11 @@ function layoutHand() {
   const n = cards.length;
   if (!n) return;
 
-  /* card width: only steps down once even a quarter-card overlap won't fit */
-  let cw = HAND_CW;
-  if (n > 1) cw = Math.min(HAND_CW, HAND_STRIP / (1 + (n - 1) * HAND_SHOW));
-  cw = Math.max(76, cw);
-
-  const pitch = n > 1 ? Math.min(HAND_GAP_MAX, (HAND_STRIP - cw) / (n - 1)) : 0;
+  /* Keep the card width consistent: only the overlap tightens beyond seven. */
+  const cw = HAND_CW;
+  const pitch = n > 1
+    ? Math.min(HAND_GAP_MAX, (HAND_STRIP - cw) / (n - 1))
+    : 0;
   const mid = (n - 1) / 2;
 
   /* a straight row, the way UNO! Mobile lays it out: no arc, no tilt —
@@ -470,8 +485,8 @@ function layoutHand() {
 
   h0.classList.toggle('compact', pitch < 50);
   h0.style.setProperty('--hand-w', (n > 1 ? (n - 1) * pitch + cw : cw).toFixed(1) + 'px');
-  /* the row sits a sixth of a card below the bottom line, like UNO! */
-  h0.style.setProperty('--bleed', (cw * 0.264).toFixed(1) + 'px');
+  /* Crop the lower edge slightly past the stage bottom to keep the cards tucked in. */
+  h0.style.setProperty('--bleed', (cw * 0.30).toFixed(1) + 'px');
 }
 
 /* ---------- hand layout + FLIP animation ---------- */

@@ -138,7 +138,8 @@
   left: 57% !important;
   right: auto !important;
   bottom: auto !important;
-  max-width: 31vw !important;
+  width: 250px !important;
+  max-width: none !important;
   display: flex !important;
   flex-direction: row !important;
   align-items: center !important;
@@ -151,6 +152,9 @@
 #game-screen #h-2 > *,
 #game-screen .fan-top > * {
   position: relative !important;
+  width: 82px !important;
+  height: 127px !important;
+  flex: 0 0 82px !important;
   border: 2.5px solid #ffffff !important;
   border-radius: 9px !important;
   box-shadow: -2px 0 0 #000000, -4px 4px 10px rgba(0, 0, 0, 0.78) !important;
@@ -185,14 +189,16 @@
   left: 5.5% !important;
   right: auto !important;
   bottom: auto !important;
-  max-width: 22vw !important;
+  width: 250px !important;
+  max-width: none !important;
+  height: 127px !important;
   display: flex !important;
   flex-direction: row !important;
   align-items: center !important;
   justify-content: center !important;
   flex-wrap: nowrap !important;
   transform: rotate(-28deg) !important;
-  transform-origin: center center !important;
+  transform-origin: 0 50% !important;
   z-index: 22 !important;
 }
 
@@ -202,14 +208,16 @@
   left: 84% !important;
   right: auto !important;
   bottom: auto !important;
-  max-width: 24vw !important;
+  width: 250px !important;
+  max-width: none !important;
+  height: 127px !important;
   display: flex !important;
-  flex-direction: row !important;
+  flex-direction: row-reverse !important;
   align-items: center !important;
-  justify-content: center !important;
+  justify-content: flex-start !important;
   flex-wrap: nowrap !important;
-  transform: translate(-50%, -50%) rotate(42deg) !important;
-  transform-origin: center center !important;
+  transform: translateX(-100%) rotate(28deg) !important;
+  transform-origin: 100% 50% !important;
   z-index: 22 !important;
 }
 
@@ -359,14 +367,23 @@
    backplates only; the established .p-hand / layoutHand geometry owns spacing. */
 #game-screen #h-0 {
   z-index: 40;
+  max-width: 482px;
 }
 
 #game-screen #h-0 > .card {
   transition: transform 0.16s ease, box-shadow 0.16s ease;
 }
 
+/* Match v13's small lift without scaling or changing overlap/z-order. */
 #game-screen #h-0:not(.locked) > .card:hover {
-  z-index: 70 !important;
+  --lift: -8px;
+  --sc: 1;
+  z-index: auto;
+}
+
+#game-screen #h-0:not(.locked) > .card.play:hover {
+  --lift: calc(var(--cw) * -0.179 - 8px);
+  --sc: 1;
 }
 
 #game-screen #uno-btn {

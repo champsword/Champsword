@@ -26,21 +26,16 @@
   transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
 }
 
-/* previous hover effect: 16px lift + 1.055 scale, no jump to front */
+/* Hover preserves the hand's scale and lifts cards only slightly; do not
+   expand a card to full-size or bring it in front of the hand. */
 .p-hand:not(.locked) .card:hover {
   translate: none;
   scale: none;
-  --lift: -16px;
-  --sc: 1.055;
+  --lift: -8px;
+  --sc: 1;
 }
 
-/* in a squeezed hand a 16px lift hides the corner index under the next card:
-   hover lifts by a quarter of the card so the whole index clears the row */
-.p-hand.compact:not(.locked) .card:hover {
-  --lift: calc(var(--cw) * -0.26);
-}
-
-/* a playable card starts higher, so its hover adds on top of its own lift */
-.p-hand.compact:not(.locked) .card.play:hover {
-  --lift: calc(var(--cw) * -0.439);
+.p-hand:not(.locked) .card.play:hover {
+  --lift: calc(var(--cw) * -0.179 - 8px);
+  --sc: 1;
 }
