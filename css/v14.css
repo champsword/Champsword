@@ -1,1 +1,457 @@
 
+/* ==========================================================================
+   CHAMPSWORD v0.16.1 — COMPLETE CLEAN CSS (WITH FIXED HOVER LIFT & ZONE LOCKS)
+   ========================================================================== */
+
+/* 1. STUDIO VIEWPORT & 3D CRIMSON FELT TABLE */
+#game-screen .scene {
+  background: radial-gradient(ellipse at 50% 45%, #7a0909 0%, #330202 72%, #120101 100%) !important;
+  overflow: hidden !important;
+}
+
+#game-screen .room,
+#game-screen .sofa {
+  opacity: 0.16 !important;
+}
+
+#game-screen .table-plane {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  transform: none !important;
+  perspective: 1200px !important;
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+}
+
+#game-screen .table-rim {
+  position: relative !important;
+  width: 95% !important;
+  height: 85% !important;
+  top: 5% !important;
+  transform: rotateX(14deg) !important;
+  border-radius: 30px !important;
+  padding: 6px !important;
+  background: linear-gradient(180deg, #ffe07d 0%, #e09619 52%, #7d4500 100%) !important;
+  box-shadow: 0 18px 0 #4a2600, 0 34px 60px rgba(0, 0, 0, 0.92) !important;
+}
+
+#game-screen .felt {
+  position: relative !important;
+  width: 100% !important;
+  height: 100% !important;
+  border-radius: 24px !important;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 600 180'%3E%3Cpath d='M20 160 L110 45 L170 115 L210 75 L280 160 Z' fill='%23380202' opacity='0.34'/%3E%3Cpath d='M320 160 L410 40 L475 110 L515 70 L585 160 Z' fill='%23380202' opacity='0.34'/%3E%3C/svg%3E") center 46% / 60% no-repeat,
+    radial-gradient(circle at 50% 45%, #b81414 0%, #7d0808 60%, #470303 100%) !important;
+  box-shadow: inset 0 0 55px rgba(0, 0, 0, 0.78) !important;
+  overflow: hidden !important;
+}
+
+#game-screen .felt::before {
+  content: '';
+  position: absolute;
+  inset: 12px 18px;
+  border: 2px solid rgba(255, 214, 92, 0.85);
+  border-radius: 18px;
+  box-shadow: 0 0 12px rgba(255, 190, 40, 0.35), inset 0 0 16px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+  z-index: 2;
+}
+
+#game-screen .felt::after {
+  content: '';
+  position: absolute;
+  inset: 17px 23px;
+  border: 1.5px dashed rgba(255, 226, 138, 0.5);
+  border-radius: 14px;
+  pointer-events: none;
+  z-index: 2;
+}
+
+#game-screen .felt-logo {
+  display: none !important;
+}
+
+/* 2. TOP HUD BAR & TOP ROW SEATING */
+#game-screen .hud-top {
+  position: absolute !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  height: 13% !important;
+  padding: 10px 20px 0 !important;
+  background: linear-gradient(to bottom, rgba(16, 3, 3, 0.94) 0%, rgba(42, 6, 6, 0.7) 72%, transparent 100%) !important;
+  z-index: 30 !important;
+  pointer-events: none !important;
+}
+
+#game-screen .hud-top button,
+#game-screen .hud-top .btn {
+  pointer-events: auto !important;
+}
+
+#game-screen .last-move {
+  position: fixed !important;
+  top: 19.5% !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  background: rgba(24, 6, 6, 0.92) !important;
+  border: 1.5px solid rgba(255, 200, 75, 0.75) !important;
+  border-radius: 20px !important;
+  padding: 4px 16px !important;
+  z-index: 45 !important;
+}
+
+#game-screen .deck-wrap {
+  position: fixed !important;
+  top: 3.6% !important;
+  left: 24.5% !important;
+  right: auto !important;
+  bottom: auto !important;
+  transform: scale(0.76) !important;
+  transform-origin: top center !important;
+  z-index: 32 !important;
+}
+
+#game-screen #seat-2,
+#game-screen .s-top {
+  position: fixed !important;
+  top: 1.8% !important;
+  left: 35.5% !important;
+  right: auto !important;
+  bottom: auto !important;
+  transform: translateX(-50%) scale(0.92) !important;
+  z-index: 34 !important;
+}
+
+#game-screen #h-2,
+#game-screen .fan-top {
+  position: fixed !important;
+  top: 1.8% !important;
+  left: 57% !important;
+  right: auto !important;
+  bottom: auto !important;
+  max-width: 31vw !important;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-wrap: nowrap !important;
+  transform: translateX(-50%) !important;
+  z-index: 31 !important;
+}
+
+#game-screen #h-2 > *,
+#game-screen .fan-top > * {
+  position: relative !important;
+  border: 2.5px solid #ffffff !important;
+  border-radius: 9px !important;
+  box-shadow: -2px 0 0 #000000, -4px 4px 10px rgba(0, 0, 0, 0.78) !important;
+}
+
+/* 3. LEFT & RIGHT SEATS + CURVED DIAGONAL INWARD HANDS */
+#game-screen #seat-1,
+#game-screen .s-left {
+  position: fixed !important;
+  top: 14.5% !important;
+  left: 8.5% !important;
+  right: auto !important;
+  bottom: auto !important;
+  transform: scale(0.95) !important;
+  z-index: 26 !important;
+}
+
+#game-screen #seat-3,
+#game-screen .s-right {
+  position: fixed !important;
+  top: 14.5% !important;
+  right: 8.5% !important;
+  left: auto !important;
+  bottom: auto !important;
+  transform: scale(0.95) !important;
+  z-index: 26 !important;
+}
+
+#viewport #stage #game-screen #h-1.fan.fan-left {
+  position: fixed !important;
+  top: 41% !important;
+  left: 5.5% !important;
+  right: auto !important;
+  bottom: auto !important;
+  max-width: 22vw !important;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-wrap: nowrap !important;
+  transform: rotate(-28deg) !important;
+  transform-origin: center center !important;
+  z-index: 22 !important;
+}
+
+#viewport #stage #game-screen #h-3.fan.fan-right {
+  position: fixed !important;
+  top: 44% !important;
+  left: 84% !important;
+  right: auto !important;
+  bottom: auto !important;
+  max-width: 24vw !important;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-wrap: nowrap !important;
+  transform: translate(-50%, -50%) rotate(42deg) !important;
+  transform-origin: center center !important;
+  z-index: 22 !important;
+}
+
+#game-screen #h-1 > *,
+#game-screen #h-3 > * {
+  position: relative !important;
+  border: 2.5px solid #ffffff !important;
+  border-radius: 9px !important;
+  box-shadow: -2px 0 0 #000000, -4px 6px 10px rgba(0, 0, 0, 0.78) !important;
+}
+
+/* 4. CENTER DISCARD PILE & CLEAN CIRCULAR DIRECTION RING */
+#game-screen #ring {
+  position: fixed !important;
+  top: 47% !important;
+  left: 50% !important;
+  right: auto !important;
+  bottom: auto !important;
+  margin: 0 !important;
+  transform: translate(-50%, -50%) !important;
+  background: transparent !important;
+  border-radius: 50% !important;
+  filter: none !important;
+  --ar-hi: #99ddff !important;
+  --ar-c1: #2998ff !important;
+  --ar-c2: #0055dd !important;
+  --ar-ink: #002666 !important;
+  z-index: 16 !important;
+}
+
+#game-screen #ring::before,
+#game-screen #ring::after {
+  display: none !important;
+  background: transparent !important;
+}
+
+#game-screen .pile {
+  position: fixed !important;
+  top: 47% !important;
+  left: 50% !important;
+  right: auto !important;
+  bottom: auto !important;
+  margin: 0 !important;
+  transform: translate(-50%, -50%) !important;
+  z-index: 22 !important;
+}
+
+#game-screen .pile-glow {
+  background: radial-gradient(circle, rgba(41, 152, 255, 0.45) 0%, transparent 70%) !important;
+}
+
+/* 5. GLOSSY OFFICIAL FRONT CARD SKIN */
+.cw-skin-card {
+  border: 4px solid #ffffff !important;
+  border-radius: 13px !important;
+  box-shadow:
+    0 0 0 1.5px #000000,
+    -5px 8px 16px rgba(0, 0, 0, 0.82),
+    inset 0 2px 5px rgba(255, 255, 255, 0.65) !important;
+  overflow: hidden !important;
+  font-family: 'Fredoka', sans-serif !important;
+}
+
+.cw-skin-card::before {
+  content: '';
+  position: absolute;
+  top: -25%;
+  left: -25%;
+  width: 140%;
+  height: 65%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0) 100%);
+  transform: rotate(-18deg);
+  pointer-events: none;
+  z-index: 3;
+}
+
+.cw-skin-red    { background: linear-gradient(160deg, #ff3b3b 0%, #b80000 100%) !important; }
+.cw-skin-blue   { background: linear-gradient(160deg, #2998ff 0%, #0047b3 100%) !important; }
+.cw-skin-green  { background: linear-gradient(160deg, #32d74b 0%, #118222 100%) !important; }
+.cw-skin-yellow { background: linear-gradient(160deg, #ffe033 0%, #d99b00 100%) !important; }
+.cw-skin-wild   { background: linear-gradient(160deg, #363636 0%, #0d0d0d 100%) !important; }
+
+.cw-skin-oval {
+  position: absolute;
+  inset: 14% 10%;
+  border: 3px solid rgba(255, 255, 255, 0.95);
+  border-radius: 50%;
+  transform: rotate(25deg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.25), 0 2px 4px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+}
+
+.cw-skin-watermark {
+  position: absolute;
+  font-size: clamp(34px, 3.8vw, 54px);
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.13);
+  transform: rotate(-25deg);
+  pointer-events: none;
+}
+
+.cw-skin-corner {
+  position: absolute;
+  font-size: clamp(13px, 1.4vw, 19px);
+  font-weight: 700;
+  color: #ffffff;
+  text-shadow: 0 2px 0 #111111, 0 3px 6px rgba(0, 0, 0, 0.65);
+  z-index: 4;
+  line-height: 1;
+  pointer-events: none;
+}
+.cw-skin-tl { top: 6px; left: 8px; }
+.cw-skin-br { bottom: 6px; right: 8px; transform: rotate(180deg); }
+
+.cw-skin-center {
+  transform: rotate(-25deg);
+  font-size: clamp(30px, 3.4vw, 48px);
+  font-weight: 700;
+  color: #ffffff;
+  text-shadow: 0 3px 0 #111111, 0 6px 12px rgba(0, 0, 0, 0.6);
+  z-index: 2;
+  line-height: 1;
+  pointer-events: none;
+}
+
+/* 6. BOTTOM HERO SEAT (CHAMP), FLUSH-BOTTOM TALLER HAND & UNO! BUTTON */
+#game-screen #seat-0,
+#game-screen .s-me,
+#game-screen .s-bottom {
+  position: fixed !important;
+  bottom: 4.5% !important;
+  left: 7.5% !important;
+  z-index: 35 !important;
+}
+
+#game-screen #h-0,
+#game-screen .fan-bot,
+#game-screen #hand,
+#game-screen .hand,
+#game-screen .my-hand {
+  position: fixed !important;
+  bottom: 0px !important;
+  left: 50% !important;
+  right: auto !important;
+top: auto !important;
+width: auto !important;
+height: auto !important;
+max-width: 54vw !important;
+display: flex !important;
+flex-direction: row !important;
+align-items: flex-end !important;
+justify-content: center !important;
+flex-wrap: nowrap !important;
+transform: translateX(-50%) !important;
+z-index: 40 !important;
+}
+#game-screen #h-0 > *,
+#game-screen .fan-bot > *,
+#game-screen #hand > *,
+#game-screen .hand > *,
+#game-screen .my-hand > * {
+position: relative !important;
+flex-shrink: 0 !important;
+width: clamp(60px, 6.4vw, 88px) !important;
+height: clamp(98px, 10.6vw, 146px) !important;
+min-width: 0 !important;
+min-height: 0 !important;
+top: 0 !important;
+bottom: 0 !important;
+border-bottom-left-radius: 6px !important;
+border-bottom-right-radius: 6px !important;
+transition: transform 0.16s ease, box-shadow 0.16s ease !important;
+}
+#game-screen #h-0 > *:hover,
+#game-screen .fan-bot > *:hover,
+#game-screen #hand > *:hover,
+#game-screen .hand > *:hover,
+#game-screen .my-hand > *:hover {
+transform: translateY(-20px) !important;
+box-shadow:
+0 0 0 2px #000000,
+0 18px 26px rgba(0, 0, 0, 0.88),
+0 0 16px rgba(255, 255, 255, 0.65) !important;
+z-index: 70 !important;
+}
+#game-screen #uno-btn,
+#game-screen .uno-btn {
+position: fixed !important;
+bottom: 5% !important;
+right: 3.5% !important;
+border-radius: 50% !important;
+border: 3px solid #fff7bd !important;
+box-shadow:
+0 5px 0 #8a3d00,
+0 0 32px rgba(255, 204, 0, 0.95),
+0 12px 24px rgba(0, 0, 0, 0.85) !important;
+z-index: 35 !important;
+}
+#game-screen .seat.turn .av-frame,
+#game-screen .seat.active .av-frame {
+box-shadow: 0 0 32px #ffd43b, 0 0 12px #ffffff !important;
+border-color: #ffe66d !important;
+}
+/* 7. UNIFIED GLOSSY OPPONENT CARD BACKS & DRAW DECK */
+.cw-skin-back {
+background: linear-gradient(155deg, #2b2b2b 0%, #0d0d0d 100%) !important;
+border: 2.5px solid #ffffff !important;
+border-radius: 10px !important;
+box-shadow:
+0 0 0 1.5px #000000,
+-4px 6px 12px rgba(0, 0, 0, 0.8),
+inset 0 1px 3px rgba(255, 255, 255, 0.45) !important;
+overflow: hidden !important;
+font-family: 'Fredoka', sans-serif !important;
+}
+.cw-skin-back::before {
+content: '';
+position: absolute;
+top: -25%;
+left: -25%;
+width: 140%;
+height: 60%;
+background: linear-gradient(180deg, rgba(255, 255, 255, 0.25) 0%, rgba(255, 255, 255, 0) 100%);
+transform: rotate(-18deg);
+pointer-events: none;
+z-index: 3;
+}
+.cw-back-oval {
+position: absolute;
+inset: 15% 11%;
+border-radius: 50%;
+background: linear-gradient(160deg, #ff3b3b 0%, #b80000 100%);
+border: 2px solid #ffd86b;
+transform: rotate(25deg);
+display: flex;
+align-items: center;
+justify-content: center;
+box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.4);
+}
+.cw-back-crest {
+transform: rotate(-25deg);
+font-size: clamp(14px, 1.5vw, 22px);
+font-weight: 700;
+color: #ffd86b;
+text-shadow: 0 2px 0 #111111;
+}
