@@ -185,8 +185,8 @@
 
 #viewport #stage #game-screen #h-1.fan.fan-left {
   position: absolute !important;
-  top: 41% !important;
-  left: 8.5% !important;
+  top: 44% !important;
+  left: 16% !important;
   right: auto !important;
   bottom: auto !important;
   width: 250px !important;
@@ -237,7 +237,7 @@
   right: auto !important;
   bottom: auto !important;
   margin: 0 !important;
-  transform: translate(-50%, -50%) rotateX(38deg) scaleX(1) !important;
+  transform: translate(-50%, -50%) scaleX(1) !important;
   transition: transform 520ms cubic-bezier(.3,.8,.3,1);
   background: transparent !important;
   border-radius: 50% !important;
@@ -249,17 +249,15 @@
   z-index: 16 !important;
 }
 
-/* Keep the mirror transform more specific than the centered base-ring rule. */
+/* Mirror the flat, centered dial to show the reversed direction. */
 #game-screen #ring.reverse {
-  transform: translate(-50%, -50%) rotateX(38deg) scaleX(-1) !important;
+  transform: translate(-50%, -50%) scaleX(-1) !important;
 }
 
-#game-screen #ring::before {
-  display: block;
-}
-
+#game-screen #ring::before,
 #game-screen #ring::after {
-  display: block;
+  display: none !important;
+  background: transparent !important;
 }
 
 #game-screen .pile {
