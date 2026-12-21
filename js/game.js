@@ -185,7 +185,13 @@ function build(mode) {
     for (let w = 0; w < 4; w++) d.push({ c: 'wild', v: 'wild4', t: 'wild4' });
   }
   d.forEach((c, i) => { c.id = i; });
-  return d.sort(() => Math.random() - 0.5);
+
+  /* Fisher–Yates gives every possible card order equal probability. */
+  for (let i = d.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [d[i], d[j]] = [d[j], d[i]];
+  }
+  return d;
 }
 
 function start(mode) {
@@ -217,8 +223,10 @@ function start(mode) {
 
   document.getElementById('mode-lbl').textContent = MODE_LABELS[mode] || MODE_LABELS.classic;
 
+  /* Deal one card to each seat per pass, seven passes in total. */
   for (let r = 0; r < 7; r++) {
-    for (let pl = 0; pl < 4; pl++) {
+    for (let offset = 0; offset < 4; offset++) {
+      const pl = offset;
       getHand(pl).push(st.deck.pop());
     }
   }

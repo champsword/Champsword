@@ -395,7 +395,18 @@ function dealAnimate() {
   const deckEl = document.querySelector('.deck-face');
   if (!deckEl) return;
   const deck = toStage(deckEl.getBoundingClientRect());
-  const cards = Array.from(document.querySelectorAll('#h-0 .card, .fan > div'));
+  const hands = [
+    Array.from(document.querySelectorAll('#h-0 .card')),
+    Array.from(document.querySelectorAll('#h-1 > div')),
+    Array.from(document.querySelectorAll('#h-2 > div')),
+    Array.from(document.querySelectorAll('#h-3 > div'))
+  ];
+  const cards = [];
+  for (let pass = 0; pass < 7; pass++) {
+    for (let player = 0; player < 4; player++) {
+      if (hands[player][pass]) cards.push(hands[player][pass]);
+    }
+  }
   cards.forEach((el, i) => {
     const r = toStage(el.getBoundingClientRect());
     el.animate(
