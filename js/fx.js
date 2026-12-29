@@ -837,6 +837,50 @@ function burstConfetti(n) {
    POWER PACK EFFECTS (v0.4.0)
    Effects for Power Pack action cards: skip, reverse, wild colour change
    ============================================================ */
+const seatReactionTimers = Object.create(null);
+
+/* Brief in-game reaction, anchored to a seat rather than a bot identity. */
+function seatReaction(pl, message) {
+  if (!message) return;
+  if (st.reduceMotion) {
+    const reducedOld = document.getElementById('seat-reaction-' + pl);
+    if (reducedOld) reducedOld.remove();
+    clearTimeout(seatReactionTimers[pl]);
+    return;
+  }
+  const face = seatFace(pl);
+  const layer = document.getElementById('fly-layer');
+  if (!face || !layer) return;
+
+  const id = 'seat-reaction-' + pl;
+  const old = document.getElementById(id);
+  if (old) old.remove();
+  clearTimeout(seatReactionTimers[pl]);
+
+  const r = toStage(face.getBoundingClientRect());
+  const bubble = document.createElement('span');
+  bubble.id = id;
+  bubble.className = 'seat-reaction';
+  bubble.textContent = message;
+  bubble.setAttribute('aria-hidden', 'true');
+  bubble.style.left = Math.max(100, Math.min(STAGE_W - 100, r.x + r.w / 2)) + 'px';
+  bubble.style.top = Math.max(68, r.y - 8) + 'px';
+  layer.appendChild(bubble);
+
+  bubble.animate([
+    { transform: 'translate(-50%,-92%) scale(.78)', opacity: 0 },
+    { transform: 'translate(-50%,-100%) scale(1)', opacity: 1 }
+  ], { duration: 220, easing: 'cubic-bezier(.2,.9,.3,1)', fill: 'forwards' });
+
+  seatReactionTimers[pl] = setTimeout(() => {
+    const fade = bubble.animate([
+      { transform: 'translate(-50%,-100%) scale(1)', opacity: 1 },
+      { transform: 'translate(-50%,-112%) scale(.96)', opacity: 0 }
+    ], { duration: 220, easing: 'ease-in', fill: 'forwards' });
+    fade.onfinish = () => bubble.remove();
+  }, 1180);
+}
+
 function seatHaloOnce(pl, ms) {
   const face = seatFace(pl);
   if (!face) return;

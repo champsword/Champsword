@@ -638,6 +638,13 @@ function play(pl, idx) {
   const who = PLAYER_NAMES[pl];
   const playedName = isWild ? cardName(c) : COLOR_NAMES[c.c] + ' ' + cardName(c);
   noteMove(who + ' played ' + playedName, isWild ? '#f4f4f6' : COLOR_HEX[c.c]);
+  if (getHand(pl).length === 1) seatReaction(pl, 'UNO! One card left!');
+  else if (c.t === 'skip') seatReaction(pl, 'Not this turn!');
+  else if (c.t === 'rev') seatReaction(pl, 'Switching it up!');
+  else if (c.t === 'draw2') seatReaction(pl, 'Take two!');
+  else if (c.t === 'wild4') seatReaction(pl, 'Pick a colour!');
+  else if (c.t === 'wild') seatReaction(pl, 'New colour!');
+  else if (c.t === 'all') seatReaction(pl, 'Clear the colour!');
 
   let blowItems = [];
   if (c.t === 'all') {
