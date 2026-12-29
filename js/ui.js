@@ -38,7 +38,9 @@ let modalChoice = null;
 
 function modal(t, h, opts) {
   document.getElementById('m-title').textContent = t;
+  document.getElementById('modal').classList.toggle('cosmetics-open', t === 'Card Back Shop');
   document.getElementById('m-body').innerHTML = h;
+
   const ok = document.getElementById('m-ok');
   const no = document.getElementById('m-no');
   if (opts && opts.onYes) {
@@ -56,6 +58,7 @@ function modal(t, h, opts) {
 
 function closeModal() {
   document.getElementById('modal').classList.add('hidden');
+  document.getElementById('modal').classList.remove('cosmetics-open');
   document.getElementById('m-no').classList.add('hidden');
 }
 

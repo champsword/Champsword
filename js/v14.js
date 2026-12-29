@@ -33,6 +33,8 @@
   function run() {
     document.querySelectorAll('#h-0 > .card, #discard > .card').forEach(skinFrontCard);
     skinCardBacks();
+    if (typeof refreshCosmeticBacks === 'function') refreshCosmeticBacks();
+    if (typeof refreshCosmeticBacks === 'function') refreshCosmeticBacks();
   }
 
   function scheduleRun() {

@@ -94,6 +94,15 @@
 #sfx-btn.off { opacity: 0.62; }
 #sfx-btn.off .wave { opacity: 0.2; }
 
+
+.shop-btn {
+  color: #ffe28a;
+  border-color: rgba(255, 213, 108, 0.68);
+  background: linear-gradient(180deg, rgba(95, 52, 13, 0.94), rgba(47, 25, 7, 0.96));
+}
+.shop-btn > span:first-child { color: #ffd447; font-size: 18px; }
+.shop-btn:hover { box-shadow: 0 0 14px rgba(255, 205, 72, 0.28), inset 0 1px 0 rgba(255, 236, 190, 0.28); }
+
 .f-btn {
   display: inline-flex;
   align-items: center;

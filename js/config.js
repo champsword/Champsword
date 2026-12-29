@@ -33,7 +33,9 @@ const st = {
   reduceMotion: false,
   tutorialDone: false,
   coins: 2450,
+  cosmetics: { owned: ['back-classic'], equipped: 'back-classic' },
   trophies: 15684,
+
   mode: 'classic',
   deck: new Array(0),
   discard: new Array(0),
@@ -70,7 +72,9 @@ function writeSave() {
   try {
     localStorage.setItem(SAVE_KEY, JSON.stringify({
       coins: st.coins,
+      cosmetics: st.cosmetics || { owned: ['back-classic'], equipped: 'back-classic' },
       trophies: st.trophies,
+
       sfx: st.sfx,
       sfxVol: st.sfxVol,
       musicOn: st.musicOn,
@@ -90,7 +94,14 @@ function writeSave() {
 function applySave() {
   const s = loadSave();
   if (typeof s.coins === 'number') st.coins = s.coins;
+  if (s.cosmetics && Array.isArray(s.cosmetics.owned)) {
+    const valid = ['back-classic', 'back-royal', 'back-ember', 'back-forest', 'back-ocean'];
+    const owned = s.cosmetics.owned.filter((id) => valid.includes(id));
+    if (!owned.includes('back-classic')) owned.unshift('back-classic');
+    st.cosmetics = { owned, equipped: owned.includes(s.cosmetics.equipped) ? s.cosmetics.equipped : 'back-classic' };
+  }
   if (typeof s.trophies === 'number') st.trophies = s.trophies;
+
   if (typeof s.sfx === 'boolean') st.sfx = s.sfx;
   if (typeof s.sfxVol === 'number') st.sfxVol = Math.min(1, Math.max(0, s.sfxVol));
   if (typeof s.musicOn === 'boolean') st.musicOn = s.musicOn;

@@ -41,6 +41,7 @@
   <link rel="stylesheet" href="./css/v12.css" />
   <link rel="stylesheet" href="./css/v13.css" />
   <link rel="stylesheet" href="./css/v14.css" />
+  <link rel="stylesheet" href="./css/cosmetics.css" />
 </head>
 <body>
 <div id="viewport">
@@ -102,14 +103,15 @@
         </div>
 
         <div class="nav-right">
-          <div class="pill gold">
+          <button id="shop-btn" class="pill gold btn shop-btn" type="button" aria-label="Open card-back shop">
             <svg class="ico-coin" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#ffd447"/><circle cx="12" cy="12" r="10" fill="none" stroke="#c98a15" stroke-width="2"/><path d="M12 6l1.8 4 4.2.4-3.2 2.9 1 4.2-3.8-2.3-3.8 2.3 1-4.2L6 10.4l4.2-.4z" fill="#fff3b8"/></svg>
-            <span id="coins">2,450</span>
-          </div>
+            <span id="coins">2,450</span><span>SHOP</span>
+          </button>
           <div class="pill gem">
             <svg class="ico-gem" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10l4 6-9 12L3 9z" fill="#63d6ff"/><path d="M7 3l5 6 5-6" fill="none" stroke="#d8f6ff" stroke-width="1.6"/><path d="M3 9h18l-9 12z" fill="#2aa8e0" opacity=".7"/></svg>
             300
           </div>
+
           <button id="sfx-btn" class="pill btn" type="button" aria-label="Toggle sound effects">
             <svg class="ico-sfx" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h3l4-3.5v13L7 15H4z" fill="#cfe8d6" stroke="#8fd3a6" stroke-width="1.2" stroke-linejoin="round"/><path class="wave" d="M15 8.5a5 5 0 0 1 0 7M17.6 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="#8fd3a6" stroke-width="2" stroke-linecap="round"/></svg>
             <span id="sfx-lbl">SFX ON</span>
@@ -645,6 +647,8 @@
 <script src="./js/tutorial.js"></script>
 <script src="./js/share.js"></script>
 <script src="./js/main.js"></script>
+<script src="./js/cosmetics.js"></script>
 <script src="./js/v14.js"></script>
+
 </body>
 </html>
