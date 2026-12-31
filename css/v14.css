@@ -589,3 +589,13 @@
 }
 .fan .card.partner-card .oval { inset: 12% 9%; }
 .fan .card.partner-card .tl, .fan .card.partner-card .br { font-size: 13px; }
+
+/* settings got three new rows: tighten them so the list stays scannable */
+.set-row { padding: 7px 14px; }
+.set-group { margin: 7px 0 2px; }
+#m-body { max-height: 470px; }
+#m-body::after { content: ""; }
+#m-body.scrollable {
+  -webkit-mask-image: linear-gradient(#000 calc(100% - 24px), transparent);
+  mask-image: linear-gradient(#000 calc(100% - 24px), transparent);
+}

@@ -39,7 +39,10 @@ let modalChoice = null;
 function modal(t, h, opts) {
   document.getElementById('m-title').textContent = t;
   document.getElementById('modal').classList.toggle('cosmetics-open', t === 'Card Back Shop');
-  document.getElementById('m-body').innerHTML = h;
+  const body = document.getElementById('m-body');
+  body.innerHTML = h;
+  /* long lists fade at the cut so it reads as "more below" */
+  body.classList.toggle('scrollable', body.scrollHeight > body.clientHeight + 4);
 
   const ok = document.getElementById('m-ok');
   const no = document.getElementById('m-no');
