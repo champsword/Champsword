@@ -431,7 +431,10 @@ function layoutFan(pl, n) {
   const cards = Array.from(host.children);
   const count = cards.length;
   if (!count) return;
-  host.style.width = FAN_BACK_STRIP + 'px';
+  /* a face-up partner hand needs more air than a row of backs */
+  const faceUp = st.mode === 'duo' && pl === 2;
+  const stripW = faceUp ? Math.min(760, FAN_BACK_W + Math.max(0, count - 1) * 52) : FAN_BACK_STRIP;
+  host.style.width = stripW + 'px';
   host.style.maxWidth = 'none';
   host.style.height = FAN_BACK_H + 'px';
   host.style.flexWrap = 'nowrap';
@@ -447,7 +450,7 @@ function layoutFan(pl, n) {
       ? 'translateX(-50%)'
       : 'translateX(-100%) rotate(28deg)';
   const pitch = count > 1
-    ? Math.min(FAN_BACK_PITCH, (FAN_BACK_STRIP - FAN_BACK_W) / (count - 1))
+    ? Math.min(faceUp ? 52 : FAN_BACK_PITCH, (stripW - FAN_BACK_W) / (count - 1))
     : 0;
   const margin = (pitch - FAN_BACK_W).toFixed(2) + 'px';
 

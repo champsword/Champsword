@@ -16,7 +16,9 @@ const MODE_LABELS = {
   gowild: 'GO WILD • 2× REWARDS',
   funpack: 'FUN PACK • EXTRA DISCARD ALL',
   contest: 'CONTEST • +150 TROPHIES',
-  powerpack: 'POWER PACK • 104 CARDS'
+  powerpack: 'POWER PACK • 104 CARDS',
+  daily: 'DAILY DEAL • SAME SHUFFLE FOR EVERYONE',
+  duo: 'DUO • YOU AND NATHALIA AGAINST THE TABLE'
 };
 const TURN_SECONDS = 20;
 const SAVE_KEY = 'champsword.save.v2';

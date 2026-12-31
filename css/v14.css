@@ -578,3 +578,14 @@
 .res-board .rb-row i { font-style: normal; font-family: var(--font-d); font-size: 15px; color: #ffd447; }
 .res-board-foot { font-family: var(--font-d); font-size: 12.5px; color: #ffe6a3; letter-spacing: 0.04em; }
 .res-note { font-size: 12px; opacity: 0.72; margin-top: 4px; }
+
+/* duo: the partner's hand is open on the table, at fan-card size */
+.fan .card.partner-card {
+  width: 88px !important;
+  height: 137px !important;
+  min-width: 0;
+  font-size: 0.72em;
+  pointer-events: none;
+}
+.fan .card.partner-card .oval { inset: 12% 9%; }
+.fan .card.partner-card .tl, .fan .card.partner-card .br { font-size: 13px; }

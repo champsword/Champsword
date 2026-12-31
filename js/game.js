@@ -166,6 +166,29 @@ function humanTimeout() {
   flyDrawToHand(() => { if (!st.over && st.turn === 0 && !st.paused) next(); }, drawn.id);
 }
 
+/* a seeded shuffle: everyone who opens the daily gets the same deal */
+let seededRng = null;
+
+function seedRng(seed) {
+  let a = seed >>> 0;
+  seededRng = function () {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function dailySeed() {
+  const key = todayKey();
+  let h = 2166136261;
+  for (let i = 0; i < key.length; i++) {
+    h ^= key.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
 function build(mode) {
   const d = new Array(0);
   COLORS.forEach(c => {
@@ -188,8 +211,9 @@ function build(mode) {
   d.forEach((c, i) => { c.id = i; });
 
   /* Fisher–Yates gives every possible card order equal probability. */
+  const rng = seededRng || Math.random;
   for (let i = d.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
+    const j = Math.floor(rng() * (i + 1));
     [d[i], d[j]] = [d[j], d[i]];
   }
   return d;
@@ -219,7 +243,10 @@ function start(mode) {
   clearUnoWatch();
   st.wild4 = null;
   hideWild4Ask();
+  /* the daily deal is the same shuffle for every player, today */
+  if (mode === 'daily') seedRng(dailySeed()); else seededRng = null;
   st.deck = build(mode);
+  seededRng = null;
   st.hands = [new Array(0), new Array(0), new Array(0), new Array(0)];
   /* the stake goes on the table before the deal */
   st.stakeLive = 0;
@@ -476,7 +503,16 @@ function render() {
     document.getElementById('c-' + pl).textContent = hData.length;
     const h = document.getElementById('h-' + pl);
     h.innerHTML = '';
-    hData.forEach(() => h.appendChild(document.createElement('div')));
+    if (st.mode === 'duo' && pl === 2) {
+      /* your partner's cards are open on the table */
+      hData.forEach(card => {
+        const el = mkCard(card, false);
+        el.classList.add('partner-card');
+        h.appendChild(el);
+      });
+    } else {
+      hData.forEach(() => h.appendChild(document.createElement('div')));
+    }
     layoutFan(pl, hData.length);
     const seat = document.getElementById('seat-' + pl);
     if (seat) seat.classList.toggle('turn', st.turn === pl);
@@ -734,7 +770,9 @@ function play(pl, idx) {
     st.over = true;
     clearInterval(st.timerId);
     cancelTurnTimer();
-    win(pl);
+    /* in duo the pair shares the win: seats 0+2 are yours, 1+3 the table's */
+    const w = st.mode === 'duo' ? ((pl === 0 || pl === 2) ? 0 : 3) : pl;
+    win(w);
     return;
   }
   if (getHand(pl).length === 1) {

@@ -47,6 +47,16 @@ document.querySelectorAll('.m-card').forEach(c => {
   };
 });
 
+document.getElementById('daily-btn').onclick = () => {
+  sfx('click');
+  start('daily');
+};
+
+document.getElementById('duo-btn').onclick = () => {
+  sfx('click');
+  start('duo');
+};
+
 document.getElementById('qck-btn').onclick = () => {
   sfx('click');
   start('classic');
