@@ -171,6 +171,8 @@ function openSettings() {
     + setSlider('musicVol', 'Music volume', 'Loudness of the background loop')
     + '<div class="set-group">GAMEPLAY</div>'
     + setCycle('aiTier', 'Bot skill', 'Easy makes mistakes, Hard punishes a short hand', ['easy', 'normal', 'hard'], ['EASY', 'NORMAL', 'HARD'])
+    + setCycle('stake', 'Coin stake', 'Coins on the table — a win pays double', [0, 100, 250, 500], ['OFF', '100', '250', '500'])
+    + setRow('showOdds', 'Card odds', 'Shows how many of each colour are still unseen')
     + setRow('cbMode', 'Colour-blind markers', 'Adds a distinct shape to every card colour')
     + setRow('haptics', 'Vibration feedback', 'Short buzz on play, invalid tap, UNO and win')
     + setRow('reduceMotion', 'Reduced motion', 'Shortens animations across the game')
@@ -197,17 +199,21 @@ function openSettings() {
     };
   });
 
+  const CYCLE_VALUES = { aiTier: ['easy', 'normal', 'hard'], stake: [0, 100, 250, 500] };
+  const CYCLE_LABELS = { aiTier: ['EASY', 'NORMAL', 'HARD'], stake: ['OFF', '100', '250', '500'] };
   document.querySelectorAll('.set-row[data-cycle]').forEach(row => {
     row.onclick = () => {
       const k = row.getAttribute('data-cycle');
-      const order = ['easy', 'normal', 'hard'];
-      const next = order[(order.indexOf(st[k]) + 1) % order.length];
-      st[k] = next;
+      const order = CYCLE_VALUES[k] || [];
+      const at = order.indexOf(st[k]);
+      const nextIdx = (at + 1) % order.length;
+      st[k] = order[nextIdx];
       const val = row.querySelector('.set-val');
-      if (val) val.textContent = next.toUpperCase();
+      if (val) val.textContent = (CYCLE_LABELS[k] || order.map(String))[nextIdx];
       writeSave();
       sfx('click');
-      toast('Bots: ' + next.toUpperCase());
+      if (k === 'aiTier') toast('Bots: ' + String(st[k]).toUpperCase());
+      if (k === 'stake') toast(st.stake ? 'Stake: ' + st.stake + ' coins a round' : 'Stake off');
     };
   });
 

@@ -33,6 +33,9 @@ const st = {
   reduceMotion: false,
   tutorialDone: false,
   aiTier: 'normal',
+  showOdds: false,
+  stake: 0,
+  matchScore: [0, 0, 0, 0],
   coins: 2450,
   cosmetics: { owned: ['back-classic'], equipped: 'back-classic' },
   trophies: 15684,
@@ -85,6 +88,9 @@ function writeSave() {
       reduceMotion: st.reduceMotion,
       tutorialDone: st.tutorialDone,
       aiTier: st.aiTier,
+      showOdds: st.showOdds,
+      stake: st.stake,
+      matchScore: st.matchScore,
       dailyDate: st.dailyDate,
       dailyStreak: st.dailyStreak,
       stats: st.stats,
@@ -113,6 +119,9 @@ function applySave() {
   if (typeof s.reduceMotion === 'boolean') st.reduceMotion = s.reduceMotion;
   if (typeof s.tutorialDone === 'boolean') st.tutorialDone = s.tutorialDone;
   if (['easy', 'normal', 'hard'].indexOf(s.aiTier) !== -1) st.aiTier = s.aiTier;
+  if (typeof s.showOdds === 'boolean') st.showOdds = s.showOdds;
+  if ([0, 100, 250, 500].indexOf(s.stake) !== -1) st.stake = s.stake;
+  if (Array.isArray(s.matchScore) && s.matchScore.length === 4) st.matchScore = s.matchScore.map(n => Number(n) || 0);
   if (typeof s.dailyDate === 'string') st.dailyDate = s.dailyDate;
   if (typeof s.dailyStreak === 'number') st.dailyStreak = s.dailyStreak;
   if (s.stats && typeof s.stats === 'object') {

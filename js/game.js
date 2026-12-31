@@ -221,6 +221,20 @@ function start(mode) {
   hideWild4Ask();
   st.deck = build(mode);
   st.hands = [new Array(0), new Array(0), new Array(0), new Array(0)];
+  /* the stake goes on the table before the deal */
+  st.stakeLive = 0;
+  if (st.stake > 0 && st.coins >= st.stake) {
+    st.coins -= st.stake;
+    st.stakeLive = st.stake;
+    writeSave();
+    refreshLobby();
+  }
+  const stakePill = document.getElementById('stake-pill');
+  if (stakePill) {
+    stakePill.hidden = !st.stakeLive;
+    const amt = document.getElementById('stake-amt');
+    if (amt) amt.textContent = st.stakeLive;
+  }
   st.turn = 0;
   st.over = false;
 
@@ -504,6 +518,8 @@ function render() {
   }
   const ring = document.getElementById('ring');
   if (ring) ring.classList.toggle('reverse', st.dir < 0);
+  renderOdds();
+  renderMatchHud();
   if (!st.over) saveRound();
 }
 
@@ -1203,6 +1219,62 @@ function takeStack(pl) {
   next(1);
 }
 
+/* ---------- match scoring ---------- */
+const CARD_POINTS = { num: 5, all: 30, skip: 20, rev: 20, draw2: 20, wild: 50, wild4: 50 };
+const MATCH_TARGET = 500;
+
+function handPoints(hand) {
+  return (hand || []).reduce((n, c) => n + (CARD_POINTS[c.t] || 5), 0);
+}
+
+/* the winner banks whatever the other three are still holding */
+function awardRoundPoints(w) {
+  if (!Array.isArray(st.matchScore) || st.matchScore.length !== 4) st.matchScore = [0, 0, 0, 0];
+  let pts = 0;
+  for (let i = 0; i < 4; i++) if (i !== w) pts += handPoints(getHand(i));
+  st.matchScore[w] += pts;
+  return pts;
+}
+
+/* cards the player cannot see yet: the whole deck minus the pile and their hand */
+function unseenByColor() {
+  const mode = st.mode;
+  const total = { red: 0, blue: 0, green: 0, yellow: 0, wild: 0 };
+  COLORS.forEach(c => {
+    total[c] = 18 + 1 + (mode === 'funpack' ? 1 : 0);
+    if (mode === 'powerpack') total[c] += 5;          /* 2 skip, 1 reverse, 2 draw two */
+  });
+  if (mode === 'powerpack') total.wild = 8;
+  (st.discard || []).concat(getHand(0) || []).forEach(c => {
+    if (total[c.c] !== undefined) total[c.c] = Math.max(0, total[c.c] - 1);
+  });
+  return total;
+}
+
+function renderOdds() {
+  const el = document.getElementById('odds');
+  if (!el) return;
+  if (!st.showOdds || st.mode === 'duo' || st.mode === 'daily') {
+    /* the daily deal is seeded but still a normal deck, so counts hold */
+  }
+  el.classList.toggle('hidden', !st.showOdds);
+  if (!st.showOdds) return;
+  const u = unseenByColor();
+  const chip = (c, n) => '<span class="odd"><i class="' + c + '"></i>' + n + '</span>';
+  el.innerHTML = chip('red', u.red) + chip('blue', u.blue) + chip('green', u.green)
+    + chip('yellow', u.yellow) + '<span class="odd"><i class="wild"></i>' + u.wild + '</span>';
+}
+
+function renderMatchHud() {
+  const pill = document.getElementById('match-pill');
+  if (!pill) return;
+  const score = Array.isArray(st.matchScore) ? st.matchScore : [0, 0, 0, 0];
+  const top = Math.max(...score);
+  pill.hidden = top === 0;
+  const pts = document.getElementById('match-pts');
+  if (pts) pts.textContent = score[0];
+}
+
 function win(w) {
   clearAiTimers();
   cancelTurnTimer();
@@ -1237,12 +1309,25 @@ function showResult(w) {
     st.coins += cg;
     s.streak = 0;
   }
+  /* the stake came off before the deal; a win returns it doubled */
+  let pot = 0;
+  if (st.stakeLive) {
+    if (won) { pot = st.stakeLive; st.coins += st.stakeLive * 2; cg += pot; }
+    st.stakeLive = 0;
+    const stakePill = document.getElementById('stake-pill');
+    if (stakePill) stakePill.hidden = true;
+  }
   st.choosingColor = false;
   st.challenging = false;
   st.wild4 = null;
   hideWildPick();
   hideWild4Ask();
-  st.lastResult = { won: won, cg: cg, tg: tg, streak: s.streak, mode: st.mode, round: st.round, timeUp: st.timeUp, winner: w };
+  /* round points: the winner banks whatever the other three are holding */
+  const roundPts = awardRoundPoints(w);
+  const scores = st.matchScore.slice();
+  const champion = scores[w] >= MATCH_TARGET;
+  if (champion) st.matchScore = [0, 0, 0, 0];
+  st.lastResult = { won: won, cg: cg, tg: tg, streak: s.streak, mode: st.mode, round: st.round, timeUp: st.timeUp, winner: w, pts: roundPts, champion: champion };
   missionProgress('play_rounds', 1);
   if (won) missionProgress('win_rounds', 1);
   missionSet('win_streak', s.streak);
@@ -1257,9 +1342,11 @@ function showResult(w) {
   box.classList.remove('hidden', 'win', 'lose');
   box.classList.add(won ? 'win' : 'lose');
 
-  document.getElementById('res-kicker').textContent = st.timeUp
-    ? 'TIME UP · ROUND ' + st.round
-    : 'ROUND ' + st.round + (won ? ' WON' : ' OVER');
+  document.getElementById('res-kicker').textContent = champion
+    ? 'MATCH WON · ' + MATCH_TARGET + ' CLUB'
+    : (st.timeUp
+      ? 'TIME UP · ROUND ' + st.round
+      : 'ROUND ' + st.round + (won ? ' WON' : ' OVER'));
 
   document.getElementById('res-title').textContent = won ? 'VICTORY!' : (st.timeUp ? 'TIME UP' : 'SO CLOSE!');
 
@@ -1275,13 +1362,15 @@ function showResult(w) {
   if (rewardEls[1]) rewardEls[1].hidden = !won;
 
   const extra = document.getElementById('res-extra');
-  if (won) {
-    extra.textContent = s.streak >= 2
-      ? s.streak + ' wins in a row — keep the streak alive!'
-      : 'Win rate ' + Math.round((s.wins / s.games) * 100) + '% · Best streak ' + s.bestStreak;
-  } else {
-    extra.textContent = 'Win rate ' + Math.round((s.wins / s.games) * 100) + '% · Best streak ' + s.bestStreak;
-  }
+  const note = won && s.streak >= 2
+    ? s.streak + ' wins in a row — keep the streak alive!'
+    : 'Win rate ' + Math.round((s.wins / s.games) * 100) + '% · Best streak ' + s.bestStreak;
+  const board = scores.map((n, i) =>
+    '<span class="rb-row' + (i === w ? ' on' : '') + '"><b>' + (i === 0 ? 'You' : PLAYER_NAMES[i]) + '</b><i>' + n + '</i></span>'
+  ).join('');
+  extra.innerHTML = '<div class="res-board">' + board + '</div>'
+    + '<div class="res-board-foot">' + (champion ? 'You took the match at ' + MATCH_TARGET + '!' : 'Round points +' + roundPts + ' · first to ' + MATCH_TARGET) + '</div>'
+    + '<div class="res-note">' + note + '</div>';
 
   show('lobby-screen');
   const ls = document.getElementById('lobby-screen');

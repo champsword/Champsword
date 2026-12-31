@@ -513,3 +513,68 @@
   border: 1.5px solid rgba(255, 216, 107, 0.55);
   background: rgba(255, 216, 107, 0.08);
 }
+
+/* ---------- match scoring, stake, odds ---------- */
+.hud-match, .hud-stake {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 3px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-family: var(--font-d);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  color: #ffe6a3;
+  background: rgba(40, 12, 6, 0.72);
+  border: 1.5px solid rgba(255, 200, 90, 0.42);
+}
+.hud-match b, .hud-stake b { font-size: 14px; color: #ffd447; }
+.hud-match small { font-size: 10px; opacity: 0.65; }
+.hud-stake i { font-style: normal; color: #ffd447; }
+
+.odds {
+  position: absolute;
+  left: 1.2%;
+  top: 56%;
+  z-index: 22;
+  display: flex;
+  gap: 6px;
+  padding: 5px 8px;
+  border-radius: 12px;
+  background: rgba(18, 6, 4, 0.78);
+  border: 1px solid rgba(255, 210, 120, 0.22);
+  pointer-events: none;
+}
+.odds.hidden { display: none; }
+.odds .odd {
+  display: inline-flex; align-items: center; gap: 3px;
+  font-family: var(--font-d); font-size: 12.5px; color: #f6ecd8;
+}
+.odds .odd i {
+  width: 9px; height: 9px; border-radius: 50%; display: inline-block;
+}
+.odds .odd i.red { background: #e0342a; }
+.odds .odd i.blue { background: #2f7fe0; }
+.odds .odd i.green { background: #2fa74a; }
+.odds .odd i.yellow { background: #e0b62a; }
+.odds .odd i.wild { background: linear-gradient(135deg, #e0342a 0 25%, #e0b62a 25% 50%, #2fa74a 50% 75%, #2f7fe0 75% 100%); }
+
+.res-board {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin: 8px auto 6px;
+  max-width: 460px;
+}
+.res-board .rb-row {
+  display: flex; flex-direction: column; align-items: center; gap: 1px;
+  padding: 5px 4px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.res-board .rb-row.on { border-color: rgba(255, 212, 71, 0.6); background: rgba(255, 212, 71, 0.12); }
+.res-board .rb-row b { font-family: var(--font-d); font-size: 11px; opacity: 0.8; }
+.res-board .rb-row i { font-style: normal; font-family: var(--font-d); font-size: 15px; color: #ffd447; }
+.res-board-foot { font-family: var(--font-d); font-size: 12.5px; color: #ffe6a3; letter-spacing: 0.04em; }
+.res-note { font-size: 12px; opacity: 0.72; margin-top: 4px; }
