@@ -138,6 +138,7 @@ function resumeTurnTimer() {
 /* a human who runs out of time draws one card and the turn passes on */
 function humanTimeout() {
   if (st.over || st.turn !== 0 || st.paused || st.choosingColor) return;
+  if (st.stack && st.stack.to === 0) { takeStack(0); return; }
   const pop = document.getElementById('draw-pop');
   if (st.pending) {
     /* the drawn card is already in hand (the Keep / Play pop is open or about
@@ -214,6 +215,8 @@ function start(mode) {
   st.choosingColor = false;
   hideWildPick();
   st.challenging = false;
+  st.stack = null;
+  clearUnoWatch();
   st.wild4 = null;
   hideWild4Ask();
   st.deck = build(mode);
@@ -260,6 +263,8 @@ function start(mode) {
 }
 
 function ok(card) {
+  /* a Draw Two waiting on you can only be answered with another Draw Two */
+  if (st.stack && st.stack.to === st.turn) return card.t === st.stack.t;
   if (card.t === 'wild' || card.t === 'wild4') return true;
   return card.c === st.color || card.v === st.val;
 }
@@ -716,7 +721,10 @@ function play(pl, idx) {
     win(pl);
     return;
   }
-  if (getHand(pl).length === 1) unoCall(pl);
+  if (getHand(pl).length === 1) {
+    unoCall(pl);
+    if (pl === 0) armUnoWatch();
+  }
 
   if (wildPending) {
     /* the turn clock is already paused and the pile card stays neutral until the
@@ -736,8 +744,12 @@ function play(pl, idx) {
     return;
   }
   if (c.t === 'draw2') {
-    applyDrawPenalty((pl + st.dir + 4) % 4, 2);
-    next(2);
+    /* the next seat gets a chance to answer it with their own Draw Two */
+    const victim = (pl + st.dir + 4) % 4;
+    const carry = (st.stack && st.stack.t === 'draw2') ? st.stack.n : 0;
+    st.stack = { t: 'draw2', n: carry + 2, to: victim };
+    noteMove(PLAYER_NAMES[victim] + ' owes ' + st.stack.n + ' or can stack', '#ffd447');
+    next(1);
     return;
   }
   if (c.t === 'skip') {
@@ -1033,6 +1045,12 @@ function next(steps) {
 function ai(pl) {
   if (st.over || st.turn !== pl) return;
   const hand = getHand(pl);
+  if (st.stack && st.stack.to === pl) {
+    const answer = hand.findIndex(c => c.t === st.stack.t);
+    if (answer !== -1) { play(pl, answer); return; }
+    takeStack(pl);
+    return;
+  }
   /* hold the wild back while a normal card fits — spend it only when stuck */
   let idx = hand.findIndex(c => c.t !== 'wild' && ok(c));
   if (idx === -1) idx = hand.findIndex(c => c.t === 'wild');
@@ -1111,16 +1129,41 @@ function unoCall(pl) {
       ], { duration: 1100, delay: 260, easing: 'cubic-bezier(.2,.8,.3,1)' });
     }
   }
-  sfx('uno');
-  if (pl === 0) {
-    missionProgress('call_uno', 1);
-    haptic([25, 40, 25]);
-  }
+  if (pl !== 0) sfx('uno');
+}
+
+/* the human has to call it: miss the beat and a bot catches them */
+function armUnoWatch() {
+  clearUnoWatch();
+  st.unoWatch = setTimeout(() => {
+    st.unoWatch = null;
+    if (st.over || st.paused) return;
+    if (getHand(0).length !== 1) return;
+    seatReaction(1, 'No UNO call — draw two!');
+    noteMove('You forgot to call UNO — caught for 2', '#ff6a4d');
+    applyDrawPenalty(0, 2);
+  }, 3000);
+}
+
+function clearUnoWatch() {
+  if (st.unoWatch) clearTimeout(st.unoWatch);
+  st.unoWatch = null;
+}
+
+/* take the whole Draw Two pile and lose the turn */
+function takeStack(pl) {
+  const n = st.stack ? st.stack.n : 0;
+  st.stack = null;
+  if (!n) return;
+  noteMove(PLAYER_NAMES[pl] + ' takes ' + n + ' cards', '#ff6a4d');
+  applyDrawPenalty(pl, n);
+  next(1);
 }
 
 function win(w) {
   clearAiTimers();
   cancelTurnTimer();
+  clearUnoWatch();
   /* the winning card is still in the air, so the celebration waits for it */
   setTimeout(() => victoryPulse(w), 380);
   setTimeout(() => showResult(w), 1320);

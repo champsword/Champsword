@@ -122,6 +122,11 @@ document.getElementById('uno-btn').onclick = () => {
   sayBubble('UNO! 🔥');
   noteMove('You shouted UNO!', '#ff6a4d');
   tutorialOnUno();
+  if (st.unoWatch) {
+    clearUnoWatch();
+    missionProgress('call_uno', 1);
+    haptic([25, 40, 25]);
+  }
 };
 
 document.getElementById('chat-btn').onclick = () => {
@@ -132,6 +137,8 @@ document.getElementById('chat-btn').onclick = () => {
 
 document.getElementById('draw-btn').onclick = () => {
   if (st.turn !== 0 || st.over || st.pending || st.paused || st.choosingColor || st.challenging || st.drew) return;
+  /* a Draw Two waiting on you: the deck means "I'll take them" */
+  if (st.stack && st.stack.to === 0) { takeStack(0); return; }
   st.drew = true;                    /* one card per turn — extra taps do nothing */
   sfx('draw');
   haptic(10);
