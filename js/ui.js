@@ -151,6 +151,15 @@ function setSlider(key, title, desc) {
     + '<input class="set-range" type="range" min="0" max="100" step="5" value="' + val + '" aria-label="' + title + '" /></label>';
 }
 
+/* a row that cycles through a list of values instead of toggling */
+function setCycle(key, title, desc, values, labels) {
+  const cur = values.indexOf(st[key]);
+  const label = labels[cur === -1 ? 0 : cur];
+  return '<button class="set-row cycle" data-cycle="' + key + '" type="button">'
+    + '<span><b>' + title + '</b><small>' + desc + '</small></span>'
+    + '<i class="set-val">' + label + '</i></button>';
+}
+
 function openSettings() {
   sfx('click');
   modal('Settings',
@@ -161,6 +170,7 @@ function openSettings() {
     + setRow('musicOn', 'Ambient music', 'Soft lounge pad, generated live')
     + setSlider('musicVol', 'Music volume', 'Loudness of the background loop')
     + '<div class="set-group">GAMEPLAY</div>'
+    + setCycle('aiTier', 'Bot skill', 'Easy makes mistakes, Hard punishes a short hand', ['easy', 'normal', 'hard'], ['EASY', 'NORMAL', 'HARD'])
     + setRow('cbMode', 'Colour-blind markers', 'Adds a distinct shape to every card colour')
     + setRow('haptics', 'Vibration feedback', 'Short buzz on play, invalid tap, UNO and win')
     + setRow('reduceMotion', 'Reduced motion', 'Shortens animations across the game')
@@ -184,6 +194,20 @@ function openSettings() {
       if (k === 'haptics' && st.haptics) haptic(20);
       writeSave();
       sfx('click');
+    };
+  });
+
+  document.querySelectorAll('.set-row[data-cycle]').forEach(row => {
+    row.onclick = () => {
+      const k = row.getAttribute('data-cycle');
+      const order = ['easy', 'normal', 'hard'];
+      const next = order[(order.indexOf(st[k]) + 1) % order.length];
+      st[k] = next;
+      const val = row.querySelector('.set-val');
+      if (val) val.textContent = next.toUpperCase();
+      writeSave();
+      sfx('click');
+      toast('Bots: ' + next.toUpperCase());
     };
   });
 

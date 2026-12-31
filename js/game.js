@@ -1051,9 +1051,7 @@ function ai(pl) {
     takeStack(pl);
     return;
   }
-  /* hold the wild back while a normal card fits — spend it only when stuck */
-  let idx = hand.findIndex(c => c.t !== 'wild' && ok(c));
-  if (idx === -1) idx = hand.findIndex(c => c.t === 'wild');
+  const idx = aiChoose(pl, hand);
   if (idx !== -1) {
     play(pl, idx);
   } else {
@@ -1076,6 +1074,51 @@ function ai(pl) {
       }
     });
   }
+}
+
+/* ---------- bot brains ---------- */
+/* each seat has a temperament; the tier decides how carefully it plays */
+const BOT_STYLE = { 1: 'attacker', 2: 'saver', 3: 'speedy' };
+
+function aiScore(pl, hand, card, tier, style) {
+  const nextSeat = (pl + st.dir + 4) % 4;
+  const nextCount = getHand(nextSeat).length;
+  const wild = card.t === 'wild' || card.t === 'wild4';
+  let s = 0;
+  /* wilds are the last resort — every bot holds them while a colour card fits */
+  if (wild) s -= 40;
+  if (card.t === 'draw2') s += nextCount <= 2 ? 34 : 8;
+  if (card.t === 'skip') s += nextCount <= 2 ? 26 : 6;
+  if (card.t === 'rev') s += 5;
+  if (card.t === 'all') s += hand.length >= 4 ? 20 : -10;
+  const same = hand.filter(x => x.c === card.c).length;
+  s += same * 3;
+  if (style === 'attacker' && !wild && card.t !== 'num') s += 12;
+  if (style === 'saver' && wild) s -= 26;
+  if (style === 'speedy') s += same * 2;
+  if (tier === 'hard') {
+    /* sit on the seat that is about to go out */
+    if ((card.t === 'draw2' || card.t === 'skip') && nextCount <= 1) s += 22;
+    if (card.t === 'all' && hand.length >= 3) s += 14;
+    if (card.t === 'num' && nextCount <= 1) s -= 6;
+  }
+  return s;
+}
+
+function aiChoose(pl, hand) {
+  const idxs = [];
+  hand.forEach((c, i) => { if (ok(c)) idxs.push(i); });
+  if (!idxs.length) return -1;
+  const tier = st.aiTier || 'normal';
+  if (tier === 'easy') return idxs[Math.floor(Math.random() * idxs.length)];
+  const style = BOT_STYLE[pl] || 'speedy';
+  let best = idxs[0];
+  let bestS = -1e9;
+  idxs.forEach(i => {
+    const s = aiScore(pl, hand, hand[i], tier, style);
+    if (s > bestS) { bestS = s; best = i; }
+  });
+  return best;
 }
 
 /* down to one card: the seat shouts UNO and the badge goes hot */

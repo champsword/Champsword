@@ -32,6 +32,7 @@ const st = {
   cbMode: false,
   reduceMotion: false,
   tutorialDone: false,
+  aiTier: 'normal',
   coins: 2450,
   cosmetics: { owned: ['back-classic'], equipped: 'back-classic' },
   trophies: 15684,
@@ -83,6 +84,7 @@ function writeSave() {
       cbMode: st.cbMode,
       reduceMotion: st.reduceMotion,
       tutorialDone: st.tutorialDone,
+      aiTier: st.aiTier,
       dailyDate: st.dailyDate,
       dailyStreak: st.dailyStreak,
       stats: st.stats,
@@ -110,6 +112,7 @@ function applySave() {
   if (typeof s.cbMode === 'boolean') st.cbMode = s.cbMode;
   if (typeof s.reduceMotion === 'boolean') st.reduceMotion = s.reduceMotion;
   if (typeof s.tutorialDone === 'boolean') st.tutorialDone = s.tutorialDone;
+  if (['easy', 'normal', 'hard'].indexOf(s.aiTier) !== -1) st.aiTier = s.aiTier;
   if (typeof s.dailyDate === 'string') st.dailyDate = s.dailyDate;
   if (typeof s.dailyStreak === 'number') st.dailyStreak = s.dailyStreak;
   if (s.stats && typeof s.stats === 'object') {
